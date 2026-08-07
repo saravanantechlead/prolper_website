@@ -1,0 +1,146 @@
+/* ──────────────────────────────────────────────────────────
+   Hero service search — white pill on the teal-tinted hero,
+   with a typewriter placeholder and a suggestions dropdown.
+   ────────────────────────────────────────────────────────── */
+.ss {
+  --ss-accent: #14b8a6;
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  z-index: 5;
+}
+
+.ss-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 2px solid #e6edeb;
+  border-radius: 22px;
+  padding: 8px 8px 8px 24px;
+  box-shadow: 0 26px 56px -24px rgba(15, 23, 42, 0.34);
+  transition: border-color 0.16s, box-shadow 0.2s;
+}
+.ss-bar.is-focused {
+  border-color: var(--ss-accent);
+  box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.16), 0 28px 56px -22px rgba(15, 23, 42, 0.34);
+}
+.ss-icon { color: var(--ss-accent); font-size: 24px; flex: none; }
+
+.ss-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  color: #0f172a;
+  padding: 21px 0;
+}
+
+/* Primary Search button inside the bar */
+.ss-go {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: none; cursor: pointer; font-family: inherit;
+  font-size: 16px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #14b8a6, #0d9488);
+  padding: 14px 24px; border-radius: 15px;
+  box-shadow: 0 12px 24px -10px rgba(20, 184, 166, 0.6);
+  transition: transform 0.12s, box-shadow 0.2s, filter 0.15s;
+}
+.ss-go:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -10px rgba(20, 184, 166, 0.7); filter: brightness(1.03); }
+.ss-go:active { transform: scale(0.98); }
+.ss-input::placeholder { color: #94a3b8; opacity: 1; }
+
+.ss-clear {
+  flex: none;
+  width: 34px; height: 34px;
+  border: none; border-radius: 50%;
+  background: #f1f5f4; color: #64748b;
+  cursor: pointer; display: grid; place-items: center;
+  font-size: 13px; margin-right: 4px;
+  transition: background 0.15s, color 0.15s;
+}
+.ss-clear:hover { background: #e2e8e6; color: #0f172a; }
+
+/* ── Suggestions dropdown ─────────────────────────────────── */
+.ss-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 8px;
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  z-index: 30;
+  background: #fff;
+  border: 1px solid #e6edeb;
+  border-radius: 16px;
+  box-shadow: 0 26px 54px -18px rgba(15, 23, 42, 0.34);
+  text-align: left;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.ss-opt {
+  --opt: #14b8a6;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.13s;
+}
+.ss-opt.is-active { background: color-mix(in srgb, var(--opt) 9%, #fff); }
+.ss-opt-ic {
+  flex: none;
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  display: grid; place-items: center;
+  font-size: 18px;
+  color: var(--opt);
+  background: color-mix(in srgb, var(--opt) 13%, #fff);
+}
+.ss-opt-name { font-size: 15.5px; font-weight: 700; color: #1e293b; flex: 1; }
+.ss-opt-arrow { color: #cbd5e1; font-size: 15px; transition: transform 0.13s, color 0.13s; }
+.ss-opt.is-active .ss-opt-arrow { color: var(--opt); transform: translateX(3px); }
+
+.ss-empty { padding: 14px 12px; font-size: 14px; color: #64748b; }
+.ss-empty button {
+  border: none; background: none; padding: 0;
+  color: var(--ss-accent); font-weight: 700; cursor: pointer; font-size: 14px;
+}
+.ss-empty button:hover { text-decoration: underline; }
+
+/* ── Popular quick-search chips ───────────────────────────── */
+.ss-chips {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 9px; margin-top: 16px;
+}
+.ss-chips-label {
+  font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #94a3b8; margin-right: 2px;
+}
+.ss-chip {
+  font-family: inherit; font-size: 14px; font-weight: 600; color: #334155;
+  background: #fff; border: 1.5px solid #e2e8e6;
+  padding: 8px 15px; border-radius: 100px; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.2s, transform 0.12s;
+}
+.ss-chip:hover {
+  border-color: var(--ss-accent); color: #0f766e;
+  box-shadow: 0 8px 18px -12px rgba(20, 184, 166, 0.5);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 560px) {
+  .ss-bar { padding-left: 18px; gap: 10px; }
+  .ss-input { font-size: 16px; padding: 17px 0; }
+  .ss-icon { font-size: 20px; }
+  .ss-go { padding: 13px 16px; }
+  .ss-go span { display: none; }
+  .ss-chips-label { width: 100%; margin-bottom: 2px; }
+}

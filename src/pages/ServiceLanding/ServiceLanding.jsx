@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import customerAppImg from "../../assets/iphone customer app.png";
+import { useParams, Link } from "react-router-dom";
+import BookingFlow from "../../components/BookingFlow/BookingFlow";
+import useQrLinks from "../../hooks/useQrLinks";
 import { SERVICE_CONTENT, relatedServices } from "../../data/services";
 import { NEIGHBORHOODS, NEIGHBORHOOD_SLUGS, LOCAL_SERVICE_IDS } from "../../data/neighborhoods";
 import useAppLinks from "../../hooks/useAppLinks";
+import { trackAppDownloadClick } from "../../analytics";
 import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./ServiceLanding.css";
@@ -12,8 +14,8 @@ const SITE = "https://www.prolper.com";
 
 const ServiceLanding = () => {
   const { id, area } = useParams();
-  const navigate = useNavigate();
   const appLinks = useAppLinks();
+  const qr = useQrLinks();
   const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => { window.scrollTo(0, 0); setOpenFaq(0); }, [id]);
@@ -104,7 +106,7 @@ const ServiceLanding = () => {
           ? `${svc.title} in ${hood.name}, Mississauga | Book a Local Pro | Prolper`
           : `${svc.title} in Mississauga, ON | Book a Local Pro | Prolper`}
         description={hood
-          ? `Book ${svc.title.toLowerCase()} in ${hood.name}, Mississauga. Get matched with a trusted local pro serving ${hood.name} — request online in minutes, finish in the app.`
+          ? `Book ${svc.title.toLowerCase()} in ${hood.name}, Mississauga. Get matched with a trusted local pro serving ${hood.name}. Request online in minutes, then finish in the app.`
           : svc.intro}
         path={path}
         jsonLd={jsonLd}
@@ -131,39 +133,53 @@ const ServiceLanding = () => {
             <p className="sl-desc">{svc.intro}</p>
             {hood && (
               <p className="sl-desc sl-hood-context">
-                {hood.context} Prolper connects you with {svc.title.toLowerCase()} pros who serve {hood.name} and the surrounding Mississauga area — book online and a local pro sends you a quote.
+                {hood.context} Prolper connects you with {svc.title.toLowerCase()} pros who serve {hood.name} and the surrounding Mississauga area. Book online and a local pro sends you a quote.
               </p>
             )}
 
-            <div className="sl-book-cta">
-              <Link to={`/book/${svc.id}`} className="sl-book-btn">
-                <i className="bi bi-calendar-check"></i> Book {svc.title} now
-              </Link>
-            </div>
             <div className="sl-cta">
-              <a href={appLinks.customer_ios} className="sl-store-btn" target="_blank" rel="noopener noreferrer">
+              <a href={appLinks.customer_ios} className="sl-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "service_landing_hero", "customer")}>
                 <i className="bi bi-apple"></i>
                 <div><small>Download on the</small><strong>App Store</strong></div>
               </a>
-              <a href={appLinks.customer_android} className="sl-store-btn" target="_blank" rel="noopener noreferrer">
+              <a href={appLinks.customer_android} className="sl-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "service_landing_hero", "customer")}>
                 <i className="bi bi-google-play"></i>
                 <div><small>GET IT ON</small><strong>Google Play</strong></div>
               </a>
             </div>
             <p className="sl-cta-note">
               <i className="bi bi-patch-check-fill"></i>
-              Book <strong>{svc.title}</strong> online in minutes — then finish in the app with secure payment.
+              Book <strong>{svc.title}</strong> online in minutes, then finish in the app with secure payment.
             </p>
+
+            {qr?.customer && (
+              <div className="sl-qr">
+                <img src={qr.customer} alt="Scan to download the Prolper app" loading="lazy" />
+                <div className="sl-qr-text">
+                  <strong>Scan to get the Prolper app</strong>
+                  <span>Book in seconds and finish your request right in the app: chat, quote and pay.</span>
+                </div>
+              </div>
+            )}
           </div>
 
-          <div className="sl-hero-right">
-            <div className="sl-phone-glow" />
-            <div className="sl-icon-float">
-              <i className={`bi ${svc.icon}`}></i>
-            </div>
-            <div className="sl-phone">
-              <div className="sl-phone-island" />
-              <img src={customerAppImg} alt={`Book ${svc.title} on the Prolper app`} width="280" height="580" />
+          <div className="sl-hero-right sl-hero-book">
+            <div className="sl-bookcard" id="sl-book">
+              <div className="sl-bookcard-head">
+                <div className="sl-bookcard-title">
+                  <span className="sl-bookcard-ic"><i className={`bi ${svc.icon}`}></i></span>
+                  <div>
+                    <span className="sl-bookcard-kicker">Book {svc.title}</span>
+                    <strong>Request a local pro</strong>
+                  </div>
+                </div>
+                <ul className="sl-bookcard-trust">
+                  <li><i className="bi bi-lightning-charge-fill"></i> Free to request</li>
+                  <li><i className="bi bi-people-fill"></i> Matched in minutes</li>
+                  <li><i className="bi bi-shield-lock-fill"></i> Pay securely in-app</li>
+                </ul>
+              </div>
+              <BookingFlow variant="card" initialServiceId={svc.id} accent={svc.accent} />
             </div>
           </div>
         </div>
@@ -212,7 +228,7 @@ const ServiceLanding = () => {
           <div className="nh-section-inner">
             <div className="sl-head">
               <span className="sl-head-eyebrow">Questions</span>
-              <h2 className="sl-head-title">{svc.title} in {place} — FAQs</h2>
+              <h2 className="sl-head-title">{svc.title} FAQs in {place}</h2>
             </div>
             <div className="sl-faq-list">
               {svc.faqs.map((f, i) => (
@@ -277,18 +293,18 @@ const ServiceLanding = () => {
         <div className="nh-section-inner">
           <div className="sl-final-card">
             <h2 className="sl-final-title">Ready to book {svc.title}?</h2>
-            <p className="sl-final-sub">Request a local pro online in minutes — no app needed to start.</p>
+            <p className="sl-final-sub">Request a local pro online in minutes. No app needed to start.</p>
             <div className="sl-book-cta">
               <Link to={`/book/${svc.id}`} className="sl-book-btn sl-book-btn-light">
                 <i className="bi bi-calendar-check"></i> Book {svc.title} now
               </Link>
             </div>
             <div className="sl-cta">
-              <a href={appLinks.customer_ios} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer">
+              <a href={appLinks.customer_ios} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "service_landing_final", "customer")}>
                 <i className="bi bi-apple"></i>
                 <div><small>Download on the</small><strong>App Store</strong></div>
               </a>
-              <a href={appLinks.customer_android} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer">
+              <a href={appLinks.customer_android} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "service_landing_final", "customer")}>
                 <i className="bi bi-google-play"></i>
                 <div><small>GET IT ON</small><strong>Google Play</strong></div>
               </a>

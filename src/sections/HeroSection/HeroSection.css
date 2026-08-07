@@ -21,8 +21,8 @@
   .nh-hero-eyebrow { margin-bottom: 12px; }
   .nh-hero-title { margin-bottom: 8px; }
   .nh-hero-sub { margin-bottom: 16px; }
-  .nh-hero-panel-head { padding: 12px 20px; }
-  .nh-hero-services { padding: 15px; gap: 11px; }
+  .nh-hero-services { gap: 10px; }
+  .nh-hero-svc-img { height: clamp(92px, 11vh, 128px); }
 }
 
 /* Playful background shapes ------------------------------------------------ */
@@ -81,13 +81,27 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 940px;
+  max-width: 1200px;
   margin: 0 auto;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: clamp(30px, 4.5vw, 64px);
   align-items: center;
 }
+.nh-hero-left { display: flex; flex-direction: column; align-items: flex-start; }
+.nh-hero-right { position: relative; z-index: 1; width: 100%; }
+
+/* Left-align the search inside the hero column */
+.nh-hero-left .ss { margin: 0; max-width: 100%; }
+.nh-hero-left .ss-below { justify-content: flex-start; }
+
+.nh-hero-services-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #0a7f76; margin-bottom: 14px;
+}
+.nh-hero-services-kicker i { font-size: 0.95rem; }
 
 .nh-hero-eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
@@ -159,9 +173,9 @@
 /* Service icon row --------------------------------------------------------- */
 .nh-hero-services {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 14px;
-  padding: 22px;
+  padding: 0;
 }
 .nh-hero-svc {
   position: relative;
@@ -182,7 +196,7 @@
 }
 .nh-hero-svc-img {
   display: block; position: relative; overflow: hidden;
-  height: clamp(110px, 16.5vh, 205px);
+  height: clamp(104px, 13vh, 150px);
 }
 .nh-hero-svc-img img {
   width: 100%; height: 100%; object-fit: cover; display: block;
@@ -202,8 +216,8 @@
 .nh-hero-svc:hover .nh-hero-svc-img::before { transform: scaleX(1); }
 .nh-hero-svc-label {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
-  padding: 8px 6px 9px;
-  font-size: 0.78rem; font-weight: 700; color: #fff; line-height: 1.15; text-align: center;
+  padding: 9px 10px 10px;
+  font-size: 0.82rem; font-weight: 700; color: #fff; line-height: 1.15; text-align: left;
   text-shadow: 0 1px 5px rgba(0,0,0,0.45);
 }
 
@@ -257,9 +271,10 @@
 
 /* Responsive --------------------------------------------------------------- */
 @media (max-width: 900px) {
-  .nh-hero-panel { max-width: 500px; }
-  .nh-hero-services { grid-template-columns: repeat(4, 1fr); }
-  .nh-hero-panel-foot { flex-direction: column; align-items: flex-start; }
+  /* Stack the two columns; search leads, service cards follow. */
+  .nh-hero-inner { grid-template-columns: 1fr; gap: 34px; }
+  .nh-hero-right { max-width: 620px; }
+  .nh-hero-services { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 560px) {
   /* Flow content from the top (not vertically centered) so there are no big
@@ -276,15 +291,9 @@
   .nh-hero-title { font-size: clamp(2rem, 9vw, 2.6rem); margin-bottom: 12px; max-width: 15ch; }
   .nh-hero-sub { font-size: 1rem; line-height: 1.55; margin-bottom: 18px; max-width: 400px; }
 
-  .nh-hero-panel { margin-bottom: 0; }
-  .nh-hero-services { grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 16px 14px 4px; }
-  .nh-hero-svc { border-radius: 13px; }
-  .nh-hero-svc-label { font-size: 0.68rem; padding: 6px 4px 7px; }
-  .nh-hero-panel-head { font-size: 0.92rem; padding: 13px 16px; }
-  .nh-hero-panel-foot { padding: 12px 14px 16px; }
-}
-@media (max-width: 380px) {
-  .nh-hero-services { grid-template-columns: repeat(3, 1fr); }
+  .nh-hero-services { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .nh-hero-svc { border-radius: 14px; }
+  .nh-hero-svc-label { font-size: 0.78rem; padding: 8px 9px 9px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

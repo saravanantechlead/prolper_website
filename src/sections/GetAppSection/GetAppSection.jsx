@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import useAppLinks from "../../hooks/useAppLinks";
 import useQrLinks from "../../hooks/useQrLinks";
+import { trackAppDownloadClick } from "../../analytics";
 import customerAppImg from "../../assets/iphone customer app.png";
 import businessAppImg from "../../assets/iphone business icon.png";
 import "./GetAppSection.css";
@@ -126,11 +127,11 @@ const GetAppSection = () => {
             </div>
 
             <div className="nh-getapp-stores">
-              <a href={appLinks[v.ios]} className="nh-getapp-store" target="_blank" rel="noopener noreferrer">
+              <a href={appLinks[v.ios]} className="nh-getapp-store" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "get_app_section", variant === "customer" ? "customer" : "provider")}>
                 <i className="bi bi-apple"></i>
                 <div><small>Download on the</small><strong>App Store</strong></div>
               </a>
-              <a href={appLinks[v.android]} className="nh-getapp-store" target="_blank" rel="noopener noreferrer">
+              <a href={appLinks[v.android]} className="nh-getapp-store" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "get_app_section", variant === "customer" ? "customer" : "provider")}>
                 <i className="bi bi-google-play"></i>
                 <div><small>GET IT ON</small><strong>Google Play</strong></div>
               </a>

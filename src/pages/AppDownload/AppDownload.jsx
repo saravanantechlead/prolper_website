@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../../firebase";
 import { doc, getDocFromServer } from "firebase/firestore";
+import { trackAppDownloadClick } from "../../analytics";
 import "./AppDownload.css";
 
 const detectOS = () => {
@@ -129,11 +130,11 @@ const AppDownload = ({ appType = "customer" }) => {
               </div>
             ) : null}
             <div className="ad-store-btns">
-              <a href={customerIos}     className="ad-store-btn-sm" target="_blank" rel="noreferrer">
+              <a href={customerIos}     className="ad-store-btn-sm" target="_blank" rel="noreferrer" onClick={() => trackAppDownloadClick("ios", "app_download_page", "customer")}>
                 <i className="bi bi-apple"></i>
                 <span><small>Download on the</small>App Store</span>
               </a>
-              <a href={customerAndroid} className="ad-store-btn-sm" target="_blank" rel="noreferrer">
+              <a href={customerAndroid} className="ad-store-btn-sm" target="_blank" rel="noreferrer" onClick={() => trackAppDownloadClick("android", "app_download_page", "customer")}>
                 <i className="bi bi-google-play"></i>
                 <span><small>GET IT ON</small>Google Play</span>
               </a>
@@ -164,11 +165,11 @@ const AppDownload = ({ appType = "customer" }) => {
               </div>
             ) : null}
             <div className="ad-store-btns">
-              <a href={businessIos}     className="ad-store-btn-sm ad-store-btn-indigo" target="_blank" rel="noreferrer">
+              <a href={businessIos}     className="ad-store-btn-sm ad-store-btn-indigo" target="_blank" rel="noreferrer" onClick={() => trackAppDownloadClick("ios", "app_download_page", "provider")}>
                 <i className="bi bi-apple"></i>
                 <span><small>Download on the</small>App Store</span>
               </a>
-              <a href={businessAndroid} className="ad-store-btn-sm ad-store-btn-indigo" target="_blank" rel="noreferrer">
+              <a href={businessAndroid} className="ad-store-btn-sm ad-store-btn-indigo" target="_blank" rel="noreferrer" onClick={() => trackAppDownloadClick("android", "app_download_page", "provider")}>
                 <i className="bi bi-google-play"></i>
                 <span><small>GET IT ON</small>Google Play</span>
               </a>

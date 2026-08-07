@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { SERVICES } from "../../data/siteContent";
+import ServiceSearch from "../../components/ServiceSearch/ServiceSearch";
 import "./HeroSection.css";
 
 const HeroSection = () => {
@@ -33,43 +34,30 @@ const HeroSection = () => {
       <span className="nh-hero-dots" aria-hidden="true"></span>
 
       <div className="nh-hero-inner">
-        <span className="nh-hero-eyebrow">
-          <i className="bi bi-geo-alt-fill"></i>
-          Now serving Mississauga, ON · more areas soon
-        </span>
+        {/* Left — pitch + search */}
+        <div className="nh-hero-left">
+          <span className="nh-hero-eyebrow">
+            <i className="bi bi-geo-alt-fill"></i>
+            Now serving Mississauga, ON · more areas soon
+          </span>
 
-        <h1 className="nh-hero-title">
-          Find Your <span className="nh-teal">Pro&nbsp;Helper.</span>
-        </h1>
+          <h1 className="nh-hero-title">
+            Find Your <span className="nh-teal">Pro&nbsp;Helper.</span>
+          </h1>
 
-        <p className="nh-hero-sub">
-          Tell us what you need and get matched with a trusted local pro —
-          book online in minutes, no app required to start.
-        </p>
+          <p className="nh-hero-sub">
+            Tell us what you need and get matched with a trusted local pro.
+            Book online in minutes, no app required to start.
+          </p>
 
-        <div className="nh-hero-cta">
-          <button className="nh-hero-book-btn" onClick={() => navigate("/book")}>
-            <i className="bi bi-calendar-check"></i>
-            <span>Book a service</span>
-            <i className="bi bi-arrow-right nh-hero-book-arrow"></i>
-          </button>
-          <a href="/#services" className="nh-hero-book-ghost">
-            <i className="bi bi-grid-3x3-gap-fill"></i> Browse services
-          </a>
+          <ServiceSearch />
         </div>
-        <p className="nh-hero-trust">
-          <span><i className="bi bi-shield-check"></i> Verified local pros</span>
-          <span><i className="bi bi-lightning-charge-fill"></i> Free to request</span>
-          <span><i className="bi bi-phone"></i> No app needed to start</span>
-        </p>
 
-        {/* Branded service picker panel — services right from the get-go */}
-        <div className="nh-hero-panel" id="services">
-          <div className="nh-hero-panel-head">
-            <i className="bi bi-ui-checks-grid"></i>
-            Our services
-          </div>
-
+        {/* Right — services as cards */}
+        <div className="nh-hero-right" id="services">
+          <span className="nh-hero-services-kicker">
+            <i className="bi bi-ui-checks-grid"></i> Our services
+          </span>
           <div className="nh-hero-services">
             {SERVICES.map((s, i) => (
               <button

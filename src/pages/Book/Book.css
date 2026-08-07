@@ -79,6 +79,9 @@
 /* ── Step card ─────────────────────────────────────────────────────────── */
 .bk-card { background: #fff; border: 1px solid var(--bk-line); border-radius: 22px; box-shadow: 0 24px 50px -22px rgba(15,23,42,0.22); padding: 22px 26px 24px; }
 
+/* Hidden submit — lets Enter in any field submit the step (Continue / Send code) */
+.bk-hidden-submit { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+
 /* Step entrance animation */
 .bk-step-anim { animation: bk-in 0.34s cubic-bezier(0.16,1,0.3,1); }
 @keyframes bk-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -148,6 +151,15 @@
 .bk-addr-soon strong { display: block; font-size: 14px; color: #92400e; margin-bottom: 3px; }
 .bk-addr-soon span { font-size: 13px; color: #a16207; line-height: 1.5; }
 .bk-addr-soon b { color: #92400e; }
+
+/* Address reassurance list — keeps the (otherwise short) address step full */
+.bk-addr-perks {
+  list-style: none; margin: 16px 0 0; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 11px;
+  background: #f7f9fb; border: 1px solid var(--bk-line); border-radius: 14px;
+}
+.bk-addr-perks li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #475569; line-height: 1.4; }
+.bk-addr-perks i { color: var(--bk-accent); font-size: 15px; margin-top: 1px; flex: none; }
 
 /* Search */
 .bk-search { position: relative; margin-bottom: 12px; }
@@ -221,10 +233,10 @@
 .bk-demo-note { text-align: center; font-size: 12px; color: #94a3b8; margin-top: 14px; }
 .bk-demo-note i { color: var(--bk-accent); }
 
-/* Review */
-.bk-review { display: flex; flex-direction: column; }
-.bk-review-row { display: flex; gap: 14px; padding: 14px 4px; border-bottom: 1px solid #f1f4f7; align-items: flex-start; }
-.bk-review-row:last-child { border-bottom: none; }
+/* Review — compact 2-column grid so it fits without scrolling */
+.bk-review { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+.bk-review-row { display: flex; gap: 12px; padding: 9px 2px; align-items: flex-start; }
+.bk-review-row.is-wide { grid-column: 1 / -1; }
 .bk-review-row i { color: var(--bk-accent); font-size: 17px; margin-top: 2px; width: 22px; text-align: center; }
 .bk-review-row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bk-review-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 700; }

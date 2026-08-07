@@ -28,15 +28,15 @@
 
 /* ── HERO ── */
 .sl-hero {
-  padding: 140px 24px 72px;
+  padding: 140px 24px 56px;
   background:
     radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--sl-accent) 12%, transparent) 0%, transparent 46%),
     radial-gradient(ellipse at 92% 90%, rgba(129,140,248,0.08) 0%, transparent 46%),
     #ffffff;
 }
 .sl-hero-inner {
-  max-width: 1080px; margin: 0 auto;
-  display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: center; gap: 48px;
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 56px;
 }
 
 .sl-crumbs {
@@ -88,6 +88,50 @@
   margin-top: 18px; font-size: 0.86rem; color: var(--nh-muted);
 }
 .sl-cta-note i { color: var(--sl-accent); }
+
+/* Download QR (left column) */
+.sl-qr {
+  display: flex; align-items: center; gap: 18px;
+  margin-top: 30px; padding: 18px 22px; max-width: 100%;
+  background: #fff; border: 1px solid #e8edf2; border-radius: 18px;
+  box-shadow: 0 22px 46px -30px rgba(15, 23, 42, 0.24);
+}
+.sl-qr img {
+  flex: none; width: 108px; height: 108px; border-radius: 12px;
+  background: #fff; padding: 6px; border: 1px solid #eef1f4; object-fit: contain;
+}
+.sl-qr-text strong { display: block; font-size: 1rem; font-weight: 800; color: #0f172a; margin-bottom: 5px; }
+.sl-qr-text span { font-size: 0.86rem; color: #64748b; line-height: 1.5; }
+@media (max-width: 560px) {
+  .sl-qr { gap: 14px; padding: 14px; }
+  .sl-qr img { width: 88px; height: 88px; }
+}
+
+/* ── Booking card (right column) ─────────────────────────────────────────── */
+.sl-hero-book { display: block; }
+.sl-bookcard {
+  background: #fff;
+  border: 1px solid #e8edf2;
+  border-radius: 22px;
+  box-shadow: 0 30px 60px -28px rgba(15, 23, 42, 0.28);
+  padding: 22px 22px 20px;
+}
+.sl-bookcard-head { border-bottom: 1px solid #eef1f4; padding-bottom: 16px; margin-bottom: 18px; }
+.sl-bookcard-title { display: flex; align-items: center; gap: 12px; }
+.sl-bookcard-ic {
+  flex: none; width: 46px; height: 46px; border-radius: 13px;
+  display: grid; place-items: center; font-size: 22px;
+  color: var(--sl-accent);
+  background: color-mix(in srgb, var(--sl-accent) 12%, #fff);
+}
+.sl-bookcard-kicker { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--sl-accent); }
+.sl-bookcard-title strong { display: block; font-size: 1.15rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+.sl-bookcard-trust {
+  list-style: none; margin: 16px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 8px 14px;
+}
+.sl-bookcard-trust li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: #475569; }
+.sl-bookcard-trust i { color: var(--sl-accent); font-size: 0.9rem; }
 
 /* Hero visual */
 .sl-hero-right { position: relative; display: flex; justify-content: center; align-items: center; }
@@ -207,6 +251,8 @@
 @media (max-width: 900px) {
   .sl-hero-inner { grid-template-columns: 1fr; gap: 40px; }
   .sl-hero-right { order: -1; }
+  /* Booking card: let the service intro lead, card follows. */
+  .sl-hero-book { order: 0; }
   .sl-steps-grid { grid-template-columns: repeat(2, 1fr); }
   .sl-related-grid { grid-template-columns: repeat(2, 1fr); }
 }

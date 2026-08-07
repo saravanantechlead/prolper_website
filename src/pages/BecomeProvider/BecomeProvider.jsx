@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import useAppLinks from "../../hooks/useAppLinks";
 import useQrLinks from "../../hooks/useQrLinks";
+import { trackAppDownloadClick } from "../../analytics";
 import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./BecomeProvider.css";
@@ -269,11 +270,11 @@ const BecomeProvider = () => {
               <h2 className="bp-final-title">Ready to put your skills to work?</h2>
               <p className="bp-final-sub">Download the Prolper Pro app and start receiving job requests today.</p>
               <div className="bp-final-actions">
-                <a href={appLinks.business_ios} className="bp-store-btn" target="_blank" rel="noopener noreferrer">
+                <a href={appLinks.business_ios} className="bp-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "become_provider_page", "provider")}>
                   <i className="bi bi-apple"></i>
                   <div><small>Download on the</small><strong>App Store</strong></div>
                 </a>
-                <a href={appLinks.business_android} className="bp-store-btn" target="_blank" rel="noopener noreferrer">
+                <a href={appLinks.business_android} className="bp-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "become_provider_page", "provider")}>
                   <i className="bi bi-google-play"></i>
                   <div><small>GET IT ON</small><strong>Google Play</strong></div>
                 </a>

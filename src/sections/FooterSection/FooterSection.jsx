@@ -4,6 +4,7 @@ import { db } from "../../firebase";
 import { collection, addDoc, query, where, getDocs } from "firebase/firestore";
 import Swal from "sweetalert2";
 import useAppLinks from "../../hooks/useAppLinks";
+import { trackAppDownloadClick, trackSignupClick } from "../../analytics";
 import "./FooterSection.css";
 
 const FooterSection = () => {
@@ -139,11 +140,11 @@ const FooterSection = () => {
                 <span>Mississauga, Ontario, Canada</span>
               </div>
               <div className="nh-footer-apps">
-                <a href={appLinks.customer_ios} target="_blank" rel="noreferrer" className="nh-footer-app">
+                <a href={appLinks.customer_ios} target="_blank" rel="noreferrer" className="nh-footer-app" onClick={() => trackAppDownloadClick("ios", "footer", "customer")}>
                   <i className="bi bi-apple"></i>
                   <span><small>Download on the</small><strong>App Store</strong></span>
                 </a>
-                <a href={appLinks.customer_android} target="_blank" rel="noreferrer" className="nh-footer-app">
+                <a href={appLinks.customer_android} target="_blank" rel="noreferrer" className="nh-footer-app" onClick={() => trackAppDownloadClick("android", "footer", "customer")}>
                   <i className="bi bi-google-play"></i>
                   <span><small>Get it on</small><strong>Google Play</strong></span>
                 </a>
@@ -156,7 +157,7 @@ const FooterSection = () => {
                 <li><a href="/#how-it-works" onClick={(e) => goToSection(e, "how-it-works")}>How it works</a></li>
                 <li><a href="/#why-us" onClick={(e) => goToSection(e, "why-us")}>Why us</a></li>
                 <li><a href="/#get-app" onClick={(e) => goToSection(e, "get-app")}>Get the app</a></li>
-                <li><Link to="/become-a-provider">Become a Pro</Link></li>
+                <li><Link to="/become-a-provider" onClick={() => trackSignupClick("provider", "footer")}>Become a Pro</Link></li>
                 <li><a href="/#contact-section" onClick={(e) => goToSection(e, "contact-section")}>Contact us</a></li>
               </ul>
             </div>
