@@ -12,12 +12,15 @@
   --bk-line: #e8edf2;
   display: flex;
   flex-direction: column;
+  min-height: 0;          /* allow the inner step body to scroll when capped */
+  flex: 1 1 auto;
   color: var(--bk-ink);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
 }
 
 /* Progress row (replaces the page header) */
 .bkc-progress-row {
+  flex: none;
   display: flex; align-items: center; gap: 12px;
   padding: 2px 2px 12px;
 }
@@ -25,21 +28,51 @@
 .bkc-step-count em { font-style: normal; font-weight: 500; opacity: 0.7; }
 .bkc-progress { flex: 1; width: auto; max-width: none; margin: 0; }
 
-/* Step card — the host panel is already the card, so flatten this one. */
+/* Step card — the host panel is already the card, so flatten this one.
+   It's the scrollable region: when the card is height-capped (desktop), only
+   this part scrolls, keeping the progress row + Continue button always in view. */
 .bkc-card {
-  border: none; border-radius: 0; box-shadow: none; padding: 0;
+  border: none; border-radius: 0; box-shadow: none;
   background: transparent;
-  /* Keep short steps (address, verify) from collapsing so the card height
-     stays steady between steps and aligns with the page's left column. */
-  min-height: 288px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 2px 0;
 }
-.bkc-card .bk-title { font-size: 19px; }
-.bkc-card .bk-sub { font-size: 13.5px; }
+/* Slimmer scrollbar so it doesn't crowd the content */
+.bkc-card::-webkit-scrollbar { width: 6px; }
+.bkc-card::-webkit-scrollbar-thumb { background: #d3dcdd; border-radius: 100px; }
 
-/* Footer nav — compact, no blur bar. */
-.bkc-nav { background: transparent; border-top: 1px solid var(--bk-line); margin-top: 18px; }
-.bkc-nav .bk-nav-inner { max-width: none; margin: 0; padding: 14px 0 0; }
-.bkc-nav .bk-btn { padding: 13px 18px; font-size: 14.5px; }
+/* Compact the step chrome tightly so every step fits the screen without scroll */
+.bkc-card .bk-step-ic { width: 30px; height: 30px; font-size: 15px; border-radius: 9px; margin-bottom: 6px; }
+.bkc-card .bk-title { font-size: 16px; margin-bottom: 2px; }
+.bkc-card .bk-sub { font-size: 12.5px; margin-bottom: 8px; line-height: 1.4; }
+.bkc-card .bk-body { gap: 9px; }
+.bkc-card .bk-field { gap: 5px; }
+.bkc-card .bk-field > span,
+.bkc-card .bk-field-label { font-size: 12.5px; }
+.bkc-card .bk-field input,
+.bkc-card .bk-input-icon input,
+.bkc-card .bk-field textarea { padding: 11px 14px; font-size: 14px; border-radius: 12px; }
+.bkc-card .bk-input-icon input { padding-left: 40px; }
+.bkc-card .bk-input-icon i { font-size: 15px; }
+.bkc-card .bk-field textarea { min-height: 74px; }
+.bkc-card .bk-slots { gap: 8px; }
+.bkc-card .bk-slot { padding: 10px 12px; border-radius: 12px; }
+.bkc-card .bk-slot i { font-size: 17px; margin-bottom: 0; }
+.bkc-card .bk-hint { font-size: 11.5px; }
+.bkc-card .bk-when-date { margin-top: 2px; }
+/* Keep card height stable when an address is confirmed: drop the tall
+   reassurance box, keep the compact green confirmation line. */
+.bkc-card .bk-addr-momentum { display: none; }
+.bkc-card .bk-addr-ok { margin-top: 6px; font-size: 12.5px; }
+.bkc-card .bk-addr-soon { padding: 10px 12px; }
+
+/* Footer nav — compact, no blur bar; stays pinned below the scroll area. */
+.bkc-nav { flex: none; background: transparent; border-top: 1px solid var(--bk-line); margin-top: 10px; }
+.bkc-nav .bk-nav-inner { max-width: none; margin: 0; padding: 11px 0 0; }
+.bkc-nav .bk-btn { padding: 11px 16px; font-size: 14px; }
 .bkc-nav .bk-btn-primary { min-width: 0; flex: 1; }
 .bkc-nav .bk-nav-spacer { flex: none; }
 
@@ -63,6 +96,7 @@
 .bk-qr-strip-success { margin-top: 16px; background: #fff; }
 
 /* Embedded success — reuse the card look but drop the full-screen framing. */
+.bkc-success { overflow-y: auto; min-height: 0; }
 .bkc-success .bk-success-card {
   max-width: none; width: 100%; margin: 0; padding: 8px 2px 2px;
   border: none; border-radius: 0; box-shadow: none;

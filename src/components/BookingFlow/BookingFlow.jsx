@@ -5,16 +5,38 @@ import useAppLinks from "../../hooks/useAppLinks";
 import useGoogleMaps from "../../hooks/useGoogleMaps";
 import useQrLinks from "../../hooks/useQrLinks";
 import Seo from "../Seo/Seo";
+import { auth, functions, storage } from "../../firebase";
+import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
+import { httpsCallable } from "firebase/functions";
+import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import "../../pages/Book/Book.css";
 import "./BookingFlow.css";
 
 // We currently only serve this city; everything else shows "coming soon".
 const SUPPORTED_CITY = "mississauga";
 
+// Fallback coordinates (Mississauga city centre). Used when address autocomplete
+// is unavailable (restricted key / ad-blocker) but the user typed a Mississauga
+// address, so the booking stays submittable. The geoPoint only drives provider
+// fan-out; the typed address is what the pro actually navigates to.
+const MISSISSAUGA_CENTER = { lat: 43.589, lng: -79.6441 };
+
+// Selectable phone country codes, keyed off the Firebase environment (project).
+// PROD (prolper-apps) is Canada-only — our only market. Every other environment
+// (dev/testing) also allows India so testers can verify with an Indian number.
+const IS_PROD_ENV = import.meta.env.VITE_FIREBASE_PROJECT_ID === "prolper-apps";
+const PHONE_COUNTRIES = IS_PROD_ENV
+  ? [{ code: "+1", label: "Canada", flag: "🇨🇦" }]
+  : [
+      { code: "+1", label: "Canada", flag: "🇨🇦" },
+      { code: "+91", label: "India", flag: "🇮🇳" },
+    ];
+
 /*
- * Reusable web booking flow — DESIGN ONLY (no backend yet).
- * OTP + submit are mocked locally so the whole funnel is clickable.
- * Wiring later: OTP → Firebase phone auth, Confirm → processBooking callable.
+ * Reusable web booking flow.
+ * OTP is real Firebase Phone Auth; Confirm calls the processWebBooking callable,
+ * which stages the request in pending_web_bookings (promoted to a live job when
+ * the customer signs in on the app with the same verified number).
  *
  * Props:
  *   variant           "page" (full-page, own header + summary rail) |
@@ -57,11 +79,9 @@ const DETAIL_HINTS = {
 
 const STEP_META = [
   { key: "service", label: "Service", icon: "bi-grid-3x3-gap-fill" },
-  { key: "address", label: "Location", icon: "bi-geo-alt-fill" },
-  { key: "schedule", label: "Date & time", icon: "bi-calendar3" },
+  { key: "when", label: "Location & time", icon: "bi-geo-alt-fill" }, // address + date/time
   { key: "details", label: "Details", icon: "bi-card-text" },
-  { key: "contact", label: "Your info", icon: "bi-person-fill" },
-  { key: "verify", label: "Verify", icon: "bi-shield-check" },
+  { key: "contact", label: "Your info", icon: "bi-person-fill" },     // name + mobile + OTP
   { key: "review", label: "Review", icon: "bi-check2-circle" },
 ];
 
@@ -85,6 +105,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     address: "",
     city: "",
     province: "",
+    postalCode: "",
     lat: null,
     lng: null,
     date: "",
@@ -97,10 +118,19 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     otp: ["", "", "", "", "", ""],
   });
   const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+
+  // Firebase Phone Auth handles: the invisible reCAPTCHA verifier and the
+  // confirmationResult returned by signInWithPhoneNumber (used to confirm the code).
+  const recaptchaRef = useRef(null);
+  const confirmationRef = useRef(null);
+  const e164 = () => `${form.countryCode}${form.phone.replace(/\D/g, "")}`;
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   // Full-page flow scrolls to top on each step; the embedded card stays put.
@@ -129,35 +159,35 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     : "Describe the work you need done…";
 
   const phoneOk = form.phone.replace(/\D/g, "").length >= 10;
-  const otpOk = form.otp.join("").length === 6;
 
   const stepKey = steps[step].key;
 
+  const addressReady = !!form.address && form.city.toLowerCase() === SUPPORTED_CITY;
+  const contactReady = form.name.trim().length > 1 && phoneOk; // name + valid number
   const canContinue = () => {
     switch (stepKey) {
       case "service": return !!form.serviceId;
-      case "address": return !!form.address && form.city.toLowerCase() === SUPPORTED_CITY;
-      case "schedule": return !!form.date && !!form.timeSlot && !(form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(form.date));
+      case "when":
+        return !!form.address && form.city.toLowerCase() === SUPPORTED_CITY
+          && !!form.date && !!form.timeSlot
+          && !(form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(form.date));
       case "details": return form.details.trim().length > 2; // text required; photos optional
-      case "contact": return form.name.trim().length > 1 && phoneOk;
-      case "verify": return otpSent && otpOk;
+      case "contact": return contactReady && otpSent && otpVerified; // must verify to proceed
       default: return true;
     }
   };
 
-  const goNext = () => {
-    setError("");
-    if (stepKey === "contact") { sendOtp(); setStep(step + 1); return; }
-    setStep((s) => Math.min(s + 1, steps.length - 1));
-  };
+  const goNext = () => { setError(""); setStep((s) => Math.min(s + 1, steps.length - 1)); };
   const goBack = () => { setError(""); setStep((s) => Math.max(s - 1, 0)); };
   const jumpTo = (i) => { if (i < step) { setError(""); setStep(i); } };
 
-  // Enter inside a field submits the step: Continue / Send code, or Confirm on
-  // the review step. (Textareas keep Enter for new lines and don't submit.)
+  // Enter inside a field runs the step's primary action: Continue / Send code /
+  // Confirm. (Textareas keep Enter for new lines and don't submit.)
   const onSubmitStep = (e) => {
     e.preventDefault();
     if (stepKey === "review") { if (!submitting) submit(); return; }
+    // On the contact step, if the code hasn't been sent yet, Enter sends it.
+    if (stepKey === "contact" && !otpSent) { if (contactReady) sendOtp(); return; }
     if (canContinue()) goNext();
   };
 
@@ -175,32 +205,123 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     setTimeout(() => setStep((s) => (s === 0 ? 1 : s)), 220);
   };
 
-  const sendOtp = () => { setOtpSent(true); setResendIn(30); set({ otp: ["", "", "", "", "", ""] }); };
+  // Real OTP via Firebase Phone Auth. signInWithPhoneNumber texts the code and
+  // returns a confirmationResult we later confirm() with the entered code. The
+  // verifier is an invisible reCAPTCHA rendered into #bk-recaptcha.
+  const sendOtp = async () => {
+    if (sendingOtp) return;
+    setError(""); setSendingOtp(true);
+    try {
+      if (!recaptchaRef.current) {
+        recaptchaRef.current = new RecaptchaVerifier(auth, "bk-recaptcha", { size: "invisible" });
+      }
+      confirmationRef.current = await signInWithPhoneNumber(auth, e164(), recaptchaRef.current);
+      setOtpSent(true); setOtpVerified(false); setResendIn(30); set({ otp: ["", "", "", "", "", ""] });
+    } catch (err) {
+      console.error("[sendOtp]", err);
+      setError("We couldn't send the code. Check the number and try again.");
+      // Reset the verifier so the next attempt gets a fresh challenge.
+      try { recaptchaRef.current?.clear(); } catch (_) { /* noop */ }
+      recaptchaRef.current = null;
+    } finally {
+      setSendingOtp(false);
+    }
+  };
   const otpRefs = useRef([]);
-  // Auto-focus the first OTP box when the verify step opens, so you can type
-  // the code immediately without clicking into the field.
+  // Auto-focus the first OTP box the moment the code is sent, so you can type
+  // it immediately without clicking into the field.
   useEffect(() => {
-    if (stepKey !== "verify") return;
+    if (stepKey !== "contact" || !otpSent) return;
     const t = setTimeout(() => otpRefs.current[0]?.focus(), 80);
     return () => clearTimeout(t);
-  }, [stepKey]);
+  }, [stepKey, otpSent]);
   const setOtpDigit = (i, v) => {
     const d = v.replace(/\D/g, "").slice(-1);
     const next = [...form.otp]; next[i] = d; set({ otp: next });
     if (d && i < 5) otpRefs.current[i + 1]?.focus();
-    // All 6 digits in → move to review automatically.
-    if (next.join("").length === 6) advanceSoon(420);
+    // All 6 digits in → verify with Firebase, then advance to review on success.
+    if (next.join("").length === 6) verifyOtp(next.join(""));
+  };
+
+  const verifyOtp = async (code) => {
+    if (!confirmationRef.current || verifyingOtp) return;
+    setVerifyingOtp(true); setError("");
+    try {
+      await confirmationRef.current.confirm(code);
+      setOtpVerified(true);
+      advanceSoon(320);
+    } catch (err) {
+      console.error("[verifyOtp]", err);
+      setError("That code didn't match. Please try again.");
+      set({ otp: ["", "", "", "", "", ""] });
+      setTimeout(() => otpRefs.current[0]?.focus(), 60);
+    } finally {
+      setVerifyingOtp(false);
+    }
   };
 
   const onPickPhotos = (e) => {
     const files = Array.from(e.target.files || []).slice(0, 4 - form.photos.length);
-    const added = files.map((f) => ({ url: URL.createObjectURL(f), name: f.name }));
+    // Keep the File object too — needed to upload to Storage on submit.
+    const added = files.map((f) => ({ url: URL.createObjectURL(f), name: f.name, file: f }));
     set({ photos: [...form.photos, ...added] });
     e.target.value = "";
   };
+
+  // Uploads the picked photos to Storage (same path the app uses:
+  // job_images/{uid}/…) and returns their download URLs for jobImages.
+  const uploadWebPhotos = async (uid) => {
+    const urls = [];
+    const ts = Date.now();
+    for (let i = 0; i < form.photos.length; i++) {
+      const file = form.photos[i]?.file;
+      if (!file) continue;
+      const r = storageRef(storage, `job_images/${uid}/${ts}_${i}.jpg`);
+      await uploadBytes(r, file);
+      urls.push(await getDownloadURL(r));
+    }
+    return urls;
+  };
   const removePhoto = (i) => set({ photos: form.photos.filter((_, x) => x !== i) });
 
-  const submit = () => { setSubmitting(true); setError(""); setTimeout(() => { setSubmitting(false); setDone(true); }, 1400); };
+  const submit = async () => {
+    if (submitting) return;
+    setSubmitting(true); setError("");
+    try {
+      // Upload any job photos first so their URLs ride along in the payload.
+      let jobImages = [];
+      const uid = auth.currentUser?.uid;
+      if (uid && form.photos.length) {
+        try {
+          jobImages = await uploadWebPhotos(uid);
+        } catch (upErr) {
+          console.error("[web photo upload]", upErr);
+          // Non-fatal — proceed without photos rather than block the booking.
+        }
+      }
+      const call = httpsCallable(functions, "processWebBooking");
+      await call({
+        customerName: form.name.trim(),
+        phone: e164(),
+        serviceCategory: form.serviceId,
+        serviceName: svc?.title || form.serviceId,
+        serviceAddress: form.address,
+        serviceCity: form.city,
+        serviceProvince: form.province,
+        servicePostalCode: form.postalCode,
+        serviceGeoPoint: { lat: form.lat, lng: form.lng },
+        scheduledDate: form.date,
+        scheduledTimeSlot: form.timeSlot,
+        details: form.details,
+        jobImages,
+      });
+      setSubmitting(false); setDone(true);
+    } catch (err) {
+      console.error("[processWebBooking]", err);
+      setSubmitting(false);
+      setError(err?.message || "Something went wrong submitting your booking. Please try again.");
+    }
+  };
 
   if (done) return <SuccessView form={form} svc={svc} appLinks={appLinks} onHome={() => navigate("/")} variant={variant} accent={accent} />;
 
@@ -231,11 +352,14 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
         </StepShell>
       )}
 
-      {stepKey === "address" && <AddressStep form={form} set={set} onConfirm={() => advanceSoon(550)} />}
+      {stepKey === "when" && (
+        <StepShell icon="bi-geo-alt-fill" title="Where and when?" sub="Your address and a preferred time. We currently serve Mississauga, ON only.">
+          <AddressStep form={form} set={set} onConfirm={() => {
+            // Address just picked — if date + time are already set, move on.
+            if (form.date && form.timeSlot && !(form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(form.date))) advanceSoon(500);
+          }} />
 
-      {stepKey === "schedule" && (
-        <StepShell icon="bi-calendar3" title="When works for you?" sub="Pick a preferred date and time window.">
-          <label className="bk-field">
+          <label className="bk-field bk-when-date">
             <span>Date</span>
             <div className="bk-input-icon">
               <i className="bi bi-calendar3" />
@@ -244,6 +368,11 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
                 min={new Date().toISOString().split("T")[0]}
                 max={new Date(Date.now() + MAX_ADVANCE_DAYS * 864e5).toISOString().split("T")[0]}
                 value={form.date}
+                // Open the native calendar on a click/focus anywhere in the field,
+                // not just the small icon (supported browsers). Guarded: showPicker
+                // throws NotAllowedError when called without a direct user gesture.
+                onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* needs gesture */ } }}
+                onFocus={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* needs gesture */ } }}
                 onChange={(e) => {
                   const v = e.target.value;
                   // Clear a now-blocked morning slot, exactly like the app.
@@ -251,8 +380,8 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
                   const clears = form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(v);
                   if (clears) patch.timeSlot = "";
                   set(patch);
-                  // Date completes the pair (a slot was already chosen) → advance.
-                  if (v && form.timeSlot && !clears) advanceSoon();
+                  // Date completes the trio (address + slot already set) → advance.
+                  if (v && !clears && form.timeSlot && addressReady) advanceSoon();
                 }}
               />
             </div>
@@ -270,8 +399,8 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
                   onClick={() => {
                     if (blocked) return;
                     set({ timeSlot: t.id });
-                    // Slot completes the pair (a date was already picked) → advance.
-                    if (form.date) advanceSoon();
+                    // Slot completes the trio (address + date already set) → advance.
+                    if (addressReady && form.date) advanceSoon();
                   }}
                 >
                   <i className={`bi ${t.icon}`} />
@@ -305,7 +434,13 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
       )}
 
       {stepKey === "contact" && (
-        <StepShell icon="bi-person-fill" title="Almost done" sub="We'll text a code to confirm your number, no password needed.">
+        <StepShell
+          icon="bi-person-fill"
+          title="Almost done"
+          sub={otpSent
+            ? `Enter the 6-digit code we texted to ${form.countryCode} ${form.phone}.`
+            : "We'll text a code to confirm your number, no password needed."}
+        >
           <label className="bk-field">
             <span>Your name</span>
             <div className="bk-input-icon">
@@ -316,31 +451,50 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
           <label className="bk-field">
             <span>Mobile number</span>
             <div className="bk-phone">
-              <span className="bk-cc">{form.countryCode}</span>
+              {PHONE_COUNTRIES.length > 1 ? (
+                <select
+                  className="bk-cc bk-cc-select"
+                  value={form.countryCode}
+                  onChange={(e) => set({ countryCode: e.target.value })}
+                  aria-label="Country code"
+                >
+                  {PHONE_COUNTRIES.map((c) => (
+                    <option key={c.code} value={c.code}>{c.flag} {c.code}</option>
+                  ))}
+                </select>
+              ) : (
+                <span className="bk-cc">{form.countryCode}</span>
+              )}
               <input inputMode="tel" placeholder="123 456 7890" value={form.phone} onChange={(e) => set({ phone: e.target.value })} />
             </div>
             <small className="bk-hint">You'll use this same number to sign in on the app and continue.</small>
           </label>
-          <ul className="bk-addr-perks">
-            <li><i className="bi bi-shield-lock-fill" /> Your number is only used to confirm this request.</li>
-            <li><i className="bi bi-chat-dots-fill" /> Your matched pro reaches you in-app once you book.</li>
-          </ul>
-        </StepShell>
-      )}
 
-      {stepKey === "verify" && (
-        <StepShell icon="bi-shield-check" title="Verify your number" sub={`Enter the 6-digit code sent to ${form.countryCode} ${form.phone}.`}>
-          <div className="bk-otp">
-            {form.otp.map((d, i) => (
-              <input key={i} ref={(el) => (otpRefs.current[i] = el)} inputMode="numeric" maxLength={1} value={d}
-                onChange={(e) => setOtpDigit(i, e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Backspace" && !d && i > 0) otpRefs.current[i - 1]?.focus(); }} />
-            ))}
-          </div>
-          <div className="bk-resend">
-            {resendIn > 0 ? <span>Resend code in {resendIn}s</span> : <button type="button" onClick={sendOtp}>Resend code</button>}
-          </div>
-          <p className="bk-demo-note"><i className="bi bi-info-circle" /> Demo: enter any 6 digits.</p>
+          {otpSent ? (
+            <div className="bk-verify">
+              <span className="bk-field-label">Verification code</span>
+              <div className="bk-otp">
+                {form.otp.map((d, i) => (
+                  <input key={i} ref={(el) => (otpRefs.current[i] = el)} inputMode="numeric" maxLength={1} value={d}
+                    onChange={(e) => setOtpDigit(i, e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Backspace" && !d && i > 0) otpRefs.current[i - 1]?.focus(); }} />
+                ))}
+              </div>
+              <div className="bk-resend">
+                {resendIn > 0
+                  ? <span>Resend code in {resendIn}s</span>
+                  : <button type="button" onClick={sendOtp} disabled={sendingOtp}>{sendingOtp ? "Sending…" : "Resend code"}</button>}
+              </div>
+              {verifyingOtp && <p className="bk-demo-note"><i className="bi bi-hourglass-split" /> Verifying code…</p>}
+            </div>
+          ) : (
+            <ul className="bk-addr-perks">
+              <li><i className="bi bi-shield-lock-fill" /> Your number is only used to confirm this request.</li>
+              <li><i className="bi bi-chat-dots-fill" /> Your matched pro reaches you in-app once you book.</li>
+            </ul>
+          )}
+          {/* Invisible reCAPTCHA container required by Firebase Phone Auth. */}
+          <div id="bk-recaptcha" />
         </StepShell>
       )}
 
@@ -376,9 +530,13 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
         <button type="button" className="bk-btn bk-btn-primary" disabled={submitting} onClick={submit}>
           {submitting ? <><span className="bk-spin" /> Sending…</> : <>Confirm request <i className="bi bi-check-lg" /></>}
         </button>
+      ) : stepKey === "contact" && !otpSent ? (
+        <button type="button" className="bk-btn bk-btn-primary" disabled={!contactReady || sendingOtp} onClick={sendOtp}>
+          {sendingOtp ? <><span className="bk-spin" /> Sending…</> : <>Send code <i className="bi bi-arrow-right" /></>}
+        </button>
       ) : (
         <button type="button" className="bk-btn bk-btn-primary" disabled={!canContinue()} onClick={goNext}>
-          {stepKey === "contact" ? "Send code" : "Continue"} <i className="bi bi-arrow-right" />
+          Continue <i className="bi bi-arrow-right" />
         </button>
       )}
     </div>
@@ -423,14 +581,12 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
             <ol className="bk-timeline">
               <SummaryItem active={stepKey === "service"} done={!!form.serviceId} icon="bi-grid-3x3-gap-fill"
                 label="Service" value={svc?.title} onClick={() => jumpTo(0)} />
-              <SummaryItem active={stepKey === "address"} done={!!form.address} icon="bi-geo-alt-fill"
-                label="Location" value={form.address} onClick={() => jumpTo(1)} />
-              <SummaryItem active={stepKey === "schedule"} done={!!form.date && !!form.timeSlot} icon="bi-calendar3"
-                label="Date & time" value={form.date ? `${form.date}${slot ? " · " + slot.label : ""}` : ""} onClick={() => jumpTo(2)} />
+              <SummaryItem active={stepKey === "when"} done={!!form.address && !!form.date && !!form.timeSlot} icon="bi-geo-alt-fill"
+                label="Location & time" value={form.address ? `${form.address}${form.date ? " · " + form.date : ""}${slot ? " · " + slot.label : ""}` : ""} onClick={() => jumpTo(1)} />
               <SummaryItem active={stepKey === "details"} done={form.details.trim().length > 2} icon="bi-card-text"
-                label="Details" value={form.details} onClick={() => jumpTo(3)} />
-              <SummaryItem active={stepKey === "contact" || stepKey === "verify"} done={phoneOk && form.name.length > 1} icon="bi-person-fill"
-                label="Your info" value={form.name ? `${form.name} · ${form.countryCode} ${form.phone}` : ""} onClick={() => jumpTo(4)} last />
+                label="Details" value={form.details} onClick={() => jumpTo(2)} />
+              <SummaryItem active={stepKey === "contact"} done={phoneOk && form.name.length > 1 && otpSent && otpOk} icon="bi-person-fill"
+                label="Your info" value={form.name ? `${form.name} · ${form.countryCode} ${form.phone}` : ""} onClick={() => jumpTo(3)} last />
             </ol>
             <div className="bk-summary-foot">
               <i className="bi bi-shield-lock" /> No payment now. You'll confirm in the app.
@@ -469,12 +625,14 @@ function AddressStep({ form, set, onConfirm }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [unsupported, setUnsupported] = useState(""); // city name when not Mississauga
+  const [placesFailed, setPlacesFailed] = useState(false); // autocomplete call errored
   const placesRef = useRef(null); // google.maps.places namespace (new API)
   const sessionRef = useRef(null);
   const debounceRef = useRef(null);
 
-  // Maps unavailable (ad-blocker / failed load / restricted key) → manual entry.
-  const manualMode = error;
+  // Maps unavailable (ad-blocker / failed load / restricted key) OR the
+  // autocomplete request itself failed → fall back to manual entry.
+  const manualMode = error || placesFailed;
 
   useEffect(() => {
     if (!ready || !window.google?.maps?.places) return;
@@ -490,11 +648,21 @@ function AddressStep({ form, set, onConfirm }) {
     const isMiss = v.toLowerCase().includes(SUPPORTED_CITY);
     if (isMiss && v.trim().length > 6) {
       setUnsupported("");
-      set({ address: v.trim(), city: "Mississauga", province: "ON", lat: null, lng: null });
+      // Use Mississauga-centre coordinates so the booking has a valid geoPoint
+      // even without autocomplete (backend requires serviceGeoPoint). No postal
+      // code available from free text — the app resolves it later by geocoding.
+      set({ address: v.trim(), city: "Mississauga", province: "ON", postalCode: "", lat: MISSISSAUGA_CENTER.lat, lng: MISSISSAUGA_CENTER.lng });
     } else {
-      set({ address: "", city: "", province: "", lat: null, lng: null });
+      set({ address: "", city: "", province: "", postalCode: "", lat: null, lng: null });
     }
   };
+
+  // If we flip into manual mode while the user already typed something, re-parse
+  // it so their address (and fallback coords) get applied without re-typing.
+  useEffect(() => {
+    if (manualMode && query.trim().length > 6) onManualChange(query);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [manualMode]);
 
   const onChange = (v) => {
     setQuery(v);
@@ -521,7 +689,10 @@ function AddressStep({ form, set, onConfirm }) {
         setPreds(list);
         setOpen(true);
       } catch {
+        // Autocomplete unavailable (e.g. Places API not enabled for the key) →
+        // switch to manual entry so the user isn't stuck.
         setPreds([]); setOpen(false);
+        setPlacesFailed(true);
       } finally {
         setLoading(false);
       }
@@ -541,24 +712,28 @@ function AddressStep({ form, set, onConfirm }) {
       const g = (type) => comp.find((c) => c.types.includes(type))?.longText || "";
       const city = g("locality") || g("postal_town") || g("sublocality") || "";
       const province = g("administrative_area_level_1");
+      // Canada splits the postal code across postal_code (+ optional suffix).
+      const postalCode = [g("postal_code"), g("postal_code_suffix")]
+        .filter(Boolean).join(" ").trim();
       const lat = place.location?.lat?.() ?? null;
       const lng = place.location?.lng?.() ?? null;
       if (city.toLowerCase() !== SUPPORTED_CITY) {
         setUnsupported(city || "your area");
-        set({ address: "", city: "", province: "", lat: null, lng: null });
+        set({ address: "", city: "", province: "", postalCode: "", lat: null, lng: null });
         return;
       }
       setUnsupported("");
-      set({ address: place.formattedAddress || p.text?.text || "", city, province, lat, lng });
-      onConfirm?.(); // valid Mississauga address picked → auto-advance
+      // formattedAddress already includes the postal code, so the stored address
+      // stays "full" (street, city, province, postal) as requested.
+      set({ address: place.formattedAddress || p.text?.text || "", city, province, postalCode, lat, lng });
+      onConfirm?.(); // valid address picked → let the step auto-advance if ready
     } catch { /* keep manual value */ }
   };
 
   const confirmed = form.city.toLowerCase() === SUPPORTED_CITY && form.address;
 
   return (
-    <StepShell icon="bi-geo-alt-fill" title="Where's the job?" sub="We currently operate in Mississauga, ON only. More areas coming soon.">
-      <div className="bk-field bk-addr">
+    <div className="bk-field bk-addr">
         <span>Service address</span>
         <div className="bk-input-icon">
           <i className="bi bi-geo-alt" />
@@ -605,16 +780,7 @@ function AddressStep({ form, set, onConfirm }) {
 
         {manualMode && !confirmed && <small className="bk-hint">Address autocomplete is blocked in this browser, so type your full Mississauga address to continue.</small>}
         {!manualMode && !confirmed && !unsupported && <small className="bk-hint">Pick a suggestion so we can match you with local pros.</small>}
-      </div>
-
-      {!confirmed && !unsupported && (
-        <ul className="bk-addr-perks">
-          <li><i className="bi bi-lightning-charge-fill" /> Local pros near you respond in minutes.</li>
-          <li><i className="bi bi-shield-lock-fill" /> Your address is only shared with the pro you book.</li>
-          <li><i className="bi bi-cash-coin" /> No payment now. You confirm and pay in the app.</li>
-        </ul>
-      )}
-    </StepShell>
+    </div>
   );
 }
 

@@ -199,6 +199,7 @@
 /* Phone */
 .bk-phone { display: flex; gap: 8px; }
 .bk-cc { display: inline-flex; align-items: center; font-weight: 700; color: #334155; border: 1.5px solid var(--bk-line); border-radius: 14px; padding: 0 14px; background: #f4f6f8; }
+.bk-cc-select { cursor: pointer; appearance: none; -webkit-appearance: none; padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23334155'%3E%3Cpath d='M4.5 6l3.5 3.5L11.5 6z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; }
 .bk-phone input { flex: 1; }
 
 /* Photos */

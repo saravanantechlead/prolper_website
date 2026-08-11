@@ -391,6 +391,7 @@ import LegalPage from "./pages/Legal/LegalPage";
 import AppDownload from "./pages/AppDownload/AppDownload";
 import BecomeProvider from "./pages/BecomeProvider/BecomeProvider";
 import ServiceLanding from "./pages/ServiceLanding/ServiceLanding";
+import ExploreServices from "./pages/ExploreServices/ExploreServices";
 import Book from "./pages/Book/Book";
 import Social from "./pages/Social/Social";
 import Privacy from "./pages/Privacy/Privacy";
@@ -417,6 +418,7 @@ function App() {
         <Route path="/app"         element={<AppDownload appType="customer" />} />
         <Route path="/get-app"     element={<AppDownload appType="business" />} />
         <Route path="/become-a-provider" element={<BecomeProvider />} />
+        <Route path="/services" element={<ExploreServices />} />
         <Route path="/service/:id" element={<ServiceLanding />} />
         <Route path="/service/:id/:area" element={<ServiceLanding />} />
         <Route path="/book" element={<Book />} />

@@ -26,6 +26,7 @@ const BASE = `http://localhost:${PORT}`;
 // runtime, so they stay SPA-rendered and are intentionally excluded.)
 const ROUTES = [
   "/",
+  "/services",
   "/become-a-provider",
   "/service/handyman",
   "/service/painting",

@@ -12,7 +12,7 @@ const POPULAR = ["Handyman", "House cleaning", "TV mounting", "Dog grooming", "P
  * on select, routes to that service's page (where the booking card lives).
  * SSR-safe: the typewriter runs only in a client effect.
  */
-export default function ServiceSearch() {
+export default function ServiceSearch({ showChips = false }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -80,11 +80,7 @@ export default function ServiceSearch() {
     else if (e.key === "Escape") { setFocused(false); }
   };
 
-  const viewAll = () => {
-    const el = typeof document !== "undefined" && document.getElementById("services");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    else navigate("/#services");
-  };
+  const viewAll = () => navigate("/services");
 
   const placeholder = focused ? "Search a service or describe the problem…" : typed;
 
@@ -140,14 +136,16 @@ export default function ServiceSearch() {
         )}
       </div>
 
-      <div className="ss-chips">
-        <span className="ss-chips-label">Popular</span>
-        {POPULAR.map((c) => (
-          <button key={c} type="button" className="ss-chip" onClick={() => pickChip(c)}>
-            {c}
-          </button>
-        ))}
-      </div>
+      {showChips && (
+        <div className="ss-chips">
+          <span className="ss-chips-label">Popular</span>
+          {POPULAR.map((c) => (
+            <button key={c} type="button" className="ss-chip" onClick={() => pickChip(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,85 @@
+/* ──────────────────────────────────────────────────────────
+   /services — Explore page. Light search hero + card grid.
+   ────────────────────────────────────────────────────────── */
+.ex-page { background: #ffffff; }
+
+.ex-hero {
+  padding: clamp(120px, 15vh, 168px) 24px clamp(40px, 6vh, 64px);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(20, 184, 166, 0.12) 0%, transparent 60%),
+    #eef6f5;
+  border-bottom: 1px solid #e3ecec;
+}
+.ex-hero-inner {
+  max-width: 760px; margin: 0 auto; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+}
+.ex-title {
+  font-size: clamp(1.7rem, 3.8vw, 2.6rem); font-weight: 900; line-height: 1.1;
+  letter-spacing: -1px; color: #0e1c20; margin: 0 0 12px; max-width: 20ch; text-wrap: balance;
+}
+.ex-sub { font-size: 1.04rem; color: #51606f; margin: 0 0 26px; }
+.ex-hero .ss { margin: 0 auto; max-width: 640px; }
+
+/* Grid — soft tinted mesh so the frosted-glass cards have something to blur */
+.ex-grid-sec {
+  padding: clamp(34px, 6vw, 62px) 24px 40px;
+  background:
+    radial-gradient(42% 52% at 10% 6%, rgba(20, 184, 166, 0.16), transparent 70%),
+    radial-gradient(38% 46% at 90% 16%, rgba(99, 102, 241, 0.13), transparent 70%),
+    radial-gradient(46% 56% at 72% 96%, rgba(245, 158, 11, 0.11), transparent 70%),
+    radial-gradient(40% 50% at 30% 92%, rgba(236, 72, 153, 0.09), transparent 70%),
+    #edf4f4;
+}
+.ex-grid {
+  max-width: 1080px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+}
+@media (max-width: 860px) { .ex-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 540px) { .ex-grid { grid-template-columns: 1fr; } }
+
+/* iOS-style frosted glass card */
+.ex-card {
+  --accent: #14b8a6;
+  display: flex; align-items: center; gap: 14px;
+  text-align: left; padding: 14px; cursor: pointer; font-family: inherit;
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.16s, box-shadow 0.24s, border-color 0.16s, background 0.2s;
+}
+.ex-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.66);
+  border-color: color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.66));
+  box-shadow: 0 24px 46px -18px rgba(15, 23, 42, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+/* Smaller rounded thumbnail */
+.ex-card-img {
+  flex: none; width: 74px; height: 74px; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 5px 14px -5px rgba(0, 0, 0, 0.3);
+}
+.ex-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.ex-card:hover .ex-card-img img { transform: scale(1.07); }
+
+.ex-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ex-card-name { font-size: 1.02rem; font-weight: 800; color: #12222a; letter-spacing: -0.01em; }
+.ex-card-desc {
+  font-size: 0.84rem; color: #55636d; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ex-card-cta {
+  margin-top: 4px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.82rem; font-weight: 700; color: var(--accent);
+}
+.ex-card-cta i { transition: transform 0.15s ease; }
+.ex-card:hover .ex-card-cta i { transform: translateX(3px); }
+
+@media (max-width: 540px) {
+  .ex-card-img { width: 66px; height: 66px; }
+}

@@ -28,7 +28,7 @@
 
 /* ── HERO ── */
 .sl-hero {
-  padding: 140px 24px 56px;
+  padding: 108px 24px 48px;
   background:
     radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--sl-accent) 12%, transparent) 0%, transparent 46%),
     radial-gradient(ellipse at 92% 90%, rgba(129,140,248,0.08) 0%, transparent 46%),
@@ -43,6 +43,9 @@
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   font-size: 0.82rem; color: var(--nh-muted); margin-bottom: 20px;
 }
+/* Breadcrumb spans the full width above both columns, so the title and the
+   booking card start on the same line (clean top alignment). */
+.sl-crumbs-full { grid-column: 1 / -1; margin-bottom: 8px; }
 .sl-crumbs a { color: var(--nh-muted); text-decoration: none; }
 .sl-crumbs a:hover { color: var(--nh-teal); }
 .sl-crumbs i { font-size: 0.65rem; color: #cbd5e1; }
@@ -112,25 +115,39 @@
 .sl-bookcard {
   background: #fff;
   border: 1px solid #e8edf2;
-  border-radius: 22px;
+  border-radius: 20px;
   box-shadow: 0 30px 60px -28px rgba(15, 23, 42, 0.28);
-  padding: 22px 22px 20px;
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
 }
-.sl-bookcard-head { border-bottom: 1px solid #eef1f4; padding-bottom: 16px; margin-bottom: 18px; }
+.sl-bookcard-head { flex: none; border-bottom: 1px solid #eef1f4; padding-bottom: 10px; margin-bottom: 12px; }
+
+/* Desktop: sit the card high and keep it fully within the viewport so every
+   step is visible without scrolling. */
+@media (min-width: 901px) {
+  .sl-bookcard {
+    position: sticky;
+    top: 78px;
+    max-height: calc(100vh - 96px);
+    overflow: hidden;
+  }
+  .sl-bookcard .bkc { flex: 1 1 auto; min-height: 0; }
+}
 .sl-bookcard-title { display: flex; align-items: center; gap: 12px; }
 .sl-bookcard-ic {
-  flex: none; width: 46px; height: 46px; border-radius: 13px;
-  display: grid; place-items: center; font-size: 22px;
+  flex: none; width: 40px; height: 40px; border-radius: 11px;
+  display: grid; place-items: center; font-size: 19px;
   color: var(--sl-accent);
   background: color-mix(in srgb, var(--sl-accent) 12%, #fff);
 }
-.sl-bookcard-kicker { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--sl-accent); }
-.sl-bookcard-title strong { display: block; font-size: 1.15rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+.sl-bookcard-kicker { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--sl-accent); }
+.sl-bookcard-title strong { display: block; font-size: 1.05rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
 .sl-bookcard-trust {
-  list-style: none; margin: 16px 0 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 8px 14px;
+  list-style: none; margin: 10px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 5px 12px;
 }
-.sl-bookcard-trust li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: #475569; }
+.sl-bookcard-trust li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; color: #475569; }
 .sl-bookcard-trust i { color: var(--sl-accent); font-size: 0.9rem; }
 
 /* Hero visual */

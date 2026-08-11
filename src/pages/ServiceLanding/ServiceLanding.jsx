@@ -115,16 +115,16 @@ const ServiceLanding = () => {
       {/* HERO */}
       <section className="sl-hero">
         <div className="sl-hero-inner">
-          <div className="sl-hero-left">
-            <nav className="sl-crumbs" aria-label="Breadcrumb">
-              <Link to="/">Home</Link>
-              <i className="bi bi-chevron-right"></i>
-              <Link to="/#services">Services</Link>
-              <i className="bi bi-chevron-right"></i>
-              {hood ? <Link to={`/service/${svc.id}`}>{svc.title}</Link> : <span>{svc.title}</span>}
-              {hood && (<><i className="bi bi-chevron-right"></i><span>{hood.name}</span></>)}
-            </nav>
+          <nav className="sl-crumbs sl-crumbs-full" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <i className="bi bi-chevron-right"></i>
+            <Link to="/#services">Services</Link>
+            <i className="bi bi-chevron-right"></i>
+            {hood ? <Link to={`/service/${svc.id}`}>{svc.title}</Link> : <span>{svc.title}</span>}
+            {hood && (<><i className="bi bi-chevron-right"></i><span>{hood.name}</span></>)}
+          </nav>
 
+          <div className="sl-hero-left">
             <span className="sl-badge">
               <i className={`bi ${svc.icon}`}></i>
               {svc.category}
