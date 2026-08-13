@@ -16,15 +16,46 @@
   text-align: center;
 }
 
+/* Placeholder layer: a 20px-wide blurred copy of the hero photo, inlined as a
+   ~100-byte data URI so it paints in the first frame with no network request.
+   The real photo fades in over it, so the hero never shows an empty/broken
+   panel while a multi-hundred-KB image downloads. */
 .nh-hero-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
-  /* Local project photo — a pro reviewing plans with happy homeowners.
-     Swap by changing this one URL. */
-  background-image: url("/proworker.png");
+  background-image: url("data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAwCdASoUAA0APu1mq04ppaQiMAgBMB2JZwAAP2SBQkD1z1ItAAD+3/kFImNM6+tsTpBnL/Pp+CKUjAHV6WqAkQCmzgP7bdr6B/0ecUAAAA==");
   background-size: cover;
   background-position: center 28%;
+  /* Hides the upscaling artefacts of a 20px source. */
+  filter: blur(18px);
+  transform: scale(1.08);
+}
+
+/* The real photo. An <img> (not a CSS background) so it can carry srcset and
+   fetchpriority, and so the preload in index.html can hand it straight over. */
+.nh-hero-picture {
+  display: contents;
+}
+.nh-hero-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+.nh-hero-img.is-loaded {
+  opacity: 1;
+}
+/* Respect reduced-motion: show the photo immediately, no cross-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .nh-hero-img {
+    transition: none;
+  }
 }
 /* Scrim keeps white text readable over any photo */
 .nh-hero-scrim {
