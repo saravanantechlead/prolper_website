@@ -17,6 +17,7 @@ const detectOS = () => {
 const AppDownload = ({ appType = "customer" }) => {
   const os = detectOS();
   const [qrUrls, setQrUrls]       = useState({ customer: null, business: null });
+  const [links, setLinks]         = useState(null);
   const [qrLoading, setQrLoading] = useState(true);
 
   useEffect(() => {
@@ -27,11 +28,21 @@ const AppDownload = ({ appType = "customer" }) => {
           getDocFromServer(doc(db, "qr_links", "current_qrs")),
         ]);
 
+        // Keep the fetched links for the desktop landing's store buttons
+        // (previously discarded, leaving those buttons as dead "#" links).
+        if (linksSnap.exists()) setLinks(linksSnap.data());
+
         /* Redirect mobile immediately when URL is ready */
         if (os !== "desktop" && linksSnap.exists()) {
           const d   = linksSnap.data();
           const url = os === "ios" ? d[`${appType}_ios`] : d[`${appType}_android`];
-          if (url) { window.location.href = url; return; }
+          if (url) {
+            // Track the deep-link / QR-scan redirect before navigating away.
+            // GA4 uses sendBeacon, so the event survives the page unload.
+            trackAppDownloadClick(os, "app_redirect_page", appType);
+            window.location.href = url;
+            return;
+          }
         }
 
         if (qrSnap.exists()) {

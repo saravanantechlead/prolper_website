@@ -11,6 +11,13 @@ import { httpsCallable } from "firebase/functions";
 import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import "../../pages/Book/Book.css";
 import "./BookingFlow.css";
+import {
+  trackBookingStarted, trackBookingStep, trackBookingServiceSelected,
+  trackBookingOtpRequested, trackBookingOtpSent, trackBookingOtpSendFailed,
+  trackBookingOtpVerified, trackBookingOtpVerifyFailed,
+  trackBookingSubmitted, trackBookingConfirmed, trackBookingFailed,
+  trackAppDownloadClick,
+} from "../../analytics";
 
 // We currently only serve this city; everything else shows "coming soon".
 const SUPPORTED_CITY = "mississauga";
@@ -24,6 +31,14 @@ const MISSISSAUGA_CENTER = { lat: 43.589, lng: -79.6441 };
 // Selectable phone country codes, keyed off the Firebase environment (project).
 // PROD (prolper-apps) is Canada-only — our only market. Every other environment
 // (dev/testing) also allows India so testers can verify with an Indian number.
+//
+// Prod stays Canada-only until all three of these agree, or a +91 booking is
+// accepted here and then stranded:
+//   1. Auth > Settings > SMS region policy allows IN
+//   2. Firestore config/app_settings -> customer_app.phone_auth.allowed_countries
+//      includes "IN" (the app reads this; without it the customer can't sign in
+//      to claim the booking and it sits in pending_web_bookings forever)
+//   3. this list
 const IS_PROD_ENV = import.meta.env.VITE_FIREBASE_PROJECT_ID === "prolper-apps";
 const PHONE_COUNTRIES = IS_PROD_ENV
   ? [{ code: "+1", label: "Canada", flag: "🇨🇦" }]
@@ -162,6 +177,17 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
 
   const stepKey = steps[step].key;
 
+  // Analytics — fire booking_started once on mount, then a booking_step_viewed
+  // each time a funnel step becomes visible (the core drop-off signal).
+  useEffect(() => {
+    trackBookingStarted(validInitial ? "service_landing" : "direct", isCard);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!done) trackBookingStep(stepKey, step);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
   const addressReady = !!form.address && form.city.toLowerCase() === SUPPORTED_CITY;
   const contactReady = form.name.trim().length > 1 && phoneOk; // name + valid number
   const canContinue = () => {
@@ -202,6 +228,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   const pickService = (id) => {
     set({ serviceId: id });
     setError("");
+    trackBookingServiceSelected(id, SERVICE_CONTENT[id]?.title);
     setTimeout(() => setStep((s) => (s === 0 ? 1 : s)), 220);
   };
 
@@ -211,14 +238,17 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   const sendOtp = async () => {
     if (sendingOtp) return;
     setError(""); setSendingOtp(true);
+    trackBookingOtpRequested(form.countryCode);
     try {
       if (!recaptchaRef.current) {
         recaptchaRef.current = new RecaptchaVerifier(auth, "bk-recaptcha", { size: "invisible" });
       }
       confirmationRef.current = await signInWithPhoneNumber(auth, e164(), recaptchaRef.current);
       setOtpSent(true); setOtpVerified(false); setResendIn(30); set({ otp: ["", "", "", "", "", ""] });
+      trackBookingOtpSent();
     } catch (err) {
       console.error("[sendOtp]", err);
+      trackBookingOtpSendFailed(err?.code);
       setError("We couldn't send the code. Check the number and try again.");
       // Reset the verifier so the next attempt gets a fresh challenge.
       try { recaptchaRef.current?.clear(); } catch (_) { /* noop */ }
@@ -249,9 +279,11 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     try {
       await confirmationRef.current.confirm(code);
       setOtpVerified(true);
+      trackBookingOtpVerified();
       advanceSoon(320);
     } catch (err) {
       console.error("[verifyOtp]", err);
+      trackBookingOtpVerifyFailed(err?.code);
       setError("That code didn't match. Please try again.");
       set({ otp: ["", "", "", "", "", ""] });
       setTimeout(() => otpRefs.current[0]?.focus(), 60);
@@ -287,6 +319,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   const submit = async () => {
     if (submitting) return;
     setSubmitting(true); setError("");
+    trackBookingSubmitted(svc?.title || form.serviceId);
     try {
       // Upload any job photos first so their URLs ride along in the payload.
       let jobImages = [];
@@ -316,9 +349,15 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
         jobImages,
       });
       setSubmitting(false); setDone(true);
+      trackBookingConfirmed({
+        serviceName: svc?.title || form.serviceId,
+        city: form.city,
+        hasPhotos: form.photos.length > 0,
+      });
     } catch (err) {
       console.error("[processWebBooking]", err);
       setSubmitting(false);
+      trackBookingFailed(err?.code || err?.message);
       setError(err?.message || "Something went wrong submitting your booking. Please try again.");
     }
   };
@@ -585,7 +624,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
                 label="Location & time" value={form.address ? `${form.address}${form.date ? " · " + form.date : ""}${slot ? " · " + slot.label : ""}` : ""} onClick={() => jumpTo(1)} />
               <SummaryItem active={stepKey === "details"} done={form.details.trim().length > 2} icon="bi-card-text"
                 label="Details" value={form.details} onClick={() => jumpTo(2)} />
-              <SummaryItem active={stepKey === "contact"} done={phoneOk && form.name.length > 1 && otpSent && otpOk} icon="bi-person-fill"
+              <SummaryItem active={stepKey === "contact"} done={phoneOk && form.name.length > 1 && otpSent && otpVerified} icon="bi-person-fill"
                 label="Your info" value={form.name ? `${form.name} · ${form.countryCode} ${form.phone}` : ""} onClick={() => jumpTo(3)} last />
             </ol>
             <div className="bk-summary-foot">
@@ -860,8 +899,8 @@ function SuccessView({ form, svc, appLinks, onHome, variant, accent }) {
           </div>
         )}
         <div className="bk-stores">
-          <a href={appLinks?.customer_ios || "#"} className="bk-store" target="_blank" rel="noopener noreferrer"><i className="bi bi-apple" /> App Store</a>
-          <a href={appLinks?.customer_android || "#"} className="bk-store" target="_blank" rel="noopener noreferrer"><i className="bi bi-google-play" /> Google Play</a>
+          <a href={appLinks?.customer_ios || "#"} className="bk-store" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "booking_success", "customer")}><i className="bi bi-apple" /> App Store</a>
+          <a href={appLinks?.customer_android || "#"} className="bk-store" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "booking_success", "customer")}><i className="bi bi-google-play" /> Google Play</a>
         </div>
       </div>
       {!isCard && <button type="button" className="bk-btn bk-btn-ghost bk-home" onClick={onHome}>Back to home</button>}
