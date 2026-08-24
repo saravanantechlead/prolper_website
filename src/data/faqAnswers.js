@@ -39,13 +39,13 @@ export const GENERAL_FAQS = [
   },
   {
     id: "coverage",
-    keywords: ["city", "cities", "area", "areas", "cover", "covered", "serve", "serves", "servicing", "location", "near me", "gta", "ontario"],
+    keywords: ["city", "cities", "area", "areas", "cover", "covered", "serve", "serves", "servicing", "location", "locations", "near me", "gta", "ontario", "where", "available", "operate", "operating"],
     a: `We currently cover ${SERVICE_AREA_LABEL} — all ${CITY_SLUGS.length} municipalities, from Toronto and Mississauga out to Oshawa, Newmarket, Burlington and Brock. Tell me your city and I'll confirm.`,
     link: { label: "Browse all services", to: "/services" },
   },
   {
     id: "timing",
-    keywords: ["soon", "today", "tomorrow", "morning", "afternoon", "slot", "slots", "schedule", "availability", "available", "same-day", "weekend"],
+    keywords: ["soon", "today", "tomorrow", "morning", "afternoon", "slot", "slots", "schedule", "availability", "same-day", "weekend"],
     a: "You can request a slot from today up to 30 days ahead, in one of two windows: 9 AM–1 PM or 1 PM–5 PM. The morning window closes for tomorrow once it's past noon today. How fast a pro responds depends on their availability.",
     link: { label: "Start a booking", to: "/book" },
   },
@@ -65,6 +65,12 @@ export const GENERAL_FAQS = [
     keywords: ["provider", "join", "partner", "signup", "sign up", "hiring", "become a pro", "work for"],
     a: "Pros join free with no monthly fees — you get matched with local customers, set your own schedule, and get paid securely in-app.",
     link: { label: "Become a pro", to: "/become-a-provider" },
+  },
+  {
+    id: "about",
+    keywords: ["what is prolper", "about prolper", "who are you", "what does prolper do", "how does prolper work", "marketplace"],
+    a: `Prolper is a marketplace that matches you with rated local pros across ${SERVICE_AREA_LABEL}. You request a job online or in the app, up to 3 local pros respond with an upfront estimate, and you pay securely in-app once the work is agreed and done.`,
+    link: { label: "Browse all services", to: "/services" },
   },
   {
     id: "services-list",
@@ -91,6 +97,42 @@ const SERVICE_FAQS = ALL_SERVICE_IDS.flatMap((id) =>
     link: { label: `See ${SERVICE_CONTENT[id].title}`, to: `/service/${id}` },
   }))
 );
+
+/* Ontario cities that are disabled in provinces/ON, plus non-GTA Ontario.
+   Kept as a denylist rather than "any city not in CITIES" because prose
+   mentioning a served city in passing is fine. */
+const UNSERVED = [
+  "hamilton", "guelph", "kitchener", "waterloo", "cambridge", "barrie",
+  "st. catharines", "st catharines", "niagara", "ottawa", "windsor",
+  "kingston", "peterborough", "brantford",
+];
+
+const SERVED = new Set(CITY_SLUGS.map((s) => CITIES[s].name.toLowerCase()));
+
+/* Claims of a far larger catalogue than we actually run. */
+const OVERCLAIM = [/\b\d{2,}\+?\s*(service\s*)?categories\b/i, /\bevery service\b/i];
+
+export function contradictsSite(question, answer) {
+  const t = `${question} ${answer}`.toLowerCase();
+  const reasons = [];
+
+  for (const term of NOT_OFFERED) {
+    if (new RegExp(`(^|[^a-z])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z])`).test(t)) {
+      reasons.push(`names "${term}", which we don't sell`);
+      break;
+    }
+  }
+  for (const city of UNSERVED) {
+    if (!SERVED.has(city) && new RegExp(`(^|[^a-z])${city.replace(/\./g, "\\.")}(?![a-z])`).test(t)) {
+      reasons.push(`claims coverage in ${city}`);
+      break;
+    }
+  }
+  for (const re of OVERCLAIM) {
+    if (re.test(t)) { reasons.push("overstates the size of the catalogue"); break; }
+  }
+  return reasons;
+}
 
 const STOP = new Set(["a","an","the","is","are","do","does","did","i","you","we","my","me","to","of","in","on","for","and","or","it","this","that","can","could","would","should","what","how","much","there","have","has","with","get","got","any","be","am","was","if","at","from","your","yours","about","need"]);
 const words = (t) => (t || "").toLowerCase().match(/[a-z']+/g) || [];
@@ -121,7 +163,16 @@ export function unservedCityInQuery(text) {
  * Best local answer for a question, or null if we genuinely don't know.
  * Returns { a, link } so the caller can render it exactly like an AI reply.
  */
-export function answerFromFaq(text) {
+/**
+ * Best local answer for a question, or null if we genuinely don't know.
+ *
+ * `remote` is the Firestore `faqs` set (see remoteFaqs.js) — the team's own
+ * operational answers about cancellations, OTP, invoices and so on, which the
+ * static content doesn't cover. They're searched alongside the written ones
+ * but scored BELOW the general answers here, because these are generated from
+ * the live service and city lists and are the ones guaranteed to be current.
+ */
+export function answerFromFaq(text, remote = []) {
   const q = (text || "").trim();
   if (!q) return null;
   const toks = new Set(content(q));
@@ -205,6 +256,18 @@ export function answerFromFaq(text) {
     for (const t of toks) if (qt.has(t)) overlap++;
     // Needs real overlap with the FAQ's own wording, not one incidental word.
     if (overlap >= 2) consider(overlap * 2, { a: f.a, link: f.link });
+  }
+
+  for (const f of remote) {
+    const qt = new Set(content(f.question));
+    if (!qt.size) continue;
+    let overlap = 0;
+    for (const t of toks) if (qt.has(t)) overlap++;
+    if (overlap < 2) continue;
+    // Normalised by question length, so a short precise question ("Can I
+    // delete my account?") beats a long one that happens to share two words.
+    const coverage = overlap / qt.size;
+    consider(overlap * 2 + Math.round(coverage * 4), { a: f.answer, link: null });
   }
 
   // 4. A recognised service with no confident FAQ hit still beats the

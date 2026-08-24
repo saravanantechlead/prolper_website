@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { getChatModel } from "../../firebase";
 import { SYSTEM_INSTRUCTION, QUICK_REPLIES, GREETING } from "../../data/assistantContext";
 import { answerFromFaq } from "../../data/faqAnswers";
+import { loadRemoteFaqs } from "../../data/remoteFaqs";
 import { trackChatOpened, trackChatMessageSent, trackChatFailed, trackChatLinkClicked, trackChatAnsweredLocally } from "../../analytics";
 import "./ChatHelper.css";
 
@@ -70,6 +71,7 @@ export default function ChatHelper() {
   const [unavailable, setUnavailable] = useState(false);
 
   const chatRef = useRef(null);   // Gemini ChatSession, created on first send
+  const remoteFaqs = useRef([]);  // team-written FAQs from Firestore
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -80,7 +82,11 @@ export default function ChatHelper() {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [msgs, busy, open]);
 
-  useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    loadRemoteFaqs().then((f) => { remoteFaqs.current = f; });
+  }, [open]);
 
   // Esc closes the panel, matching every other dismissible surface on the site.
   useEffect(() => {
@@ -126,7 +132,7 @@ export default function ChatHelper() {
       setUnavailable(true);
 
       // Tier 2: answer it ourselves before falling back to "contact us".
-      const local = answerFromFaq(q);
+      const local = answerFromFaq(q, remoteFaqs.current);
       const text = local
         ? local.link
           ? `${local.a}\n\n[${local.link.label}](${local.link.to})`
