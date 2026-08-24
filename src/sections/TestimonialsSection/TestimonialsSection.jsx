@@ -1,6 +1,11 @@
 import React from "react";
 import "./TestimonialsSection.css";
 
+/* NOTE: this component is currently unused — the home page renders reviews from
+   StandardSection (src/data/siteContent.js REVIEWS) instead. Kept in sync with
+   the real service list and service area anyway, so it can't reintroduce
+   reviews for services we don't sell if it is ever wired back up. */
+
 const REVIEWS = [
   {
     name: "Sarah M.",
@@ -13,10 +18,10 @@ const REVIEWS = [
   },
   {
     name: "David R.",
-    location: "Mississauga, ON",
-    service: "Plumbing",
+    location: "Toronto, ON",
+    service: "Handyman",
     rating: 5,
-    text: "My kitchen sink was leaking everywhere. I chatted with a plumber in the app, got a quote in minutes, and it was fixed the same day. Prolper is now my go-to.",
+    text: "Two flat-pack wardrobes I'd been avoiding for months. I chatted with a pro in the app, got a quote in minutes, and both were built the same day. Prolper is now my go-to.",
     initial: "D",
     accent: "#6366f1",
   },
@@ -31,7 +36,7 @@ const REVIEWS = [
   },
   {
     name: "Marcus T.",
-    location: "Ottawa, ON",
+    location: "Oakville, ON",
     service: "Handyman",
     rating: 5,
     text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple. I've already recommended it to my whole street.",
@@ -41,18 +46,18 @@ const REVIEWS = [
   {
     name: "Priya S.",
     location: "Vaughan, ON",
-    service: "Appliance Repair",
+    service: "Pet Care",
     rating: 4,
-    text: "Fridge stopped cooling and I had someone diagnose it within the hour. Great communication throughout via chat and call. Would use again.",
+    text: "My dog was groomed at home while I worked, and I had photos before I'd even finished lunch. Great communication throughout via chat and call. Would use again.",
     initial: "P",
     accent: "#0ea5e9",
   },
   {
     name: "Jason L.",
-    location: "Hamilton, ON",
-    service: "Moving Help",
+    location: "Whitby, ON",
+    service: "Car Detailing",
     rating: 5,
-    text: "Two vetted movers, fair fixed price, zero stress. Being able to rate them afterward makes the whole marketplace feel trustworthy.",
+    text: "A vetted local detailer, fair fixed price, zero stress. Being able to rate them afterward makes the whole marketplace feel trustworthy.",
     initial: "J",
     accent: "#8b5cf6",
   },

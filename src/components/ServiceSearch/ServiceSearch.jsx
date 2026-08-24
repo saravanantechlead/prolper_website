@@ -8,7 +8,7 @@ const POPULAR = ["Handyman", "House cleaning", "TV mounting", "Dog grooming", "P
 
 /*
  * Hero search bar with a typewriter placeholder. Typing a service name or a
- * problem-style query ("fridge not cooling") suggests matching services and,
+ * problem-style query ("mount my TV") suggests matching services and,
  * on select, routes to that service's page (where the booking card lives).
  * SSR-safe: the typewriter runs only in a client effect.
  */

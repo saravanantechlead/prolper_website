@@ -1,21 +1,25 @@
 /* ──────────────────────────────────────────────────────────
    Search intelligence for the hero search bar.
 
-   Maps free-text / problem-style queries ("fridge not cooling",
-   "mount my TV") to one of the 8 launched services, so the hero
-   search can suggest the right service and route to its page.
+   Maps free-text / problem-style queries ("mount my TV", "paint my
+   bedroom") to one of the 8 launched services, so the hero search can
+   suggest the right service and route to its page.
+
+   Only add aliases for work we ACTUALLY sell. Suggesting Handyman for
+   "fridge not cooling" or "leaky tap" sends the customer down a booking
+   funnel for appliance repair or plumbing, which no Prolper pro offers —
+   an honest "No exact match. Browse all services" is the better outcome.
    Reuses the shared SERVICES list (id, name, icon, accent).
    ────────────────────────────────────────────────────────── */
-import { SERVICES } from "./siteContent";
+import { SERVICES } from "./siteContent.js";
 
 /* Keyword aliases per service — lowercase, matched as substrings against the
    query. Keep these to the everyday words customers actually type. */
 export const SERVICE_ALIASES = {
   handyman: [
-    "handyman", "handy man", "fridge", "appliance", "tv mount", "mount tv",
-    "mount", "shelf", "shelves", "leak", "leaky", "tap", "faucet", "assemble",
-    "assembly", "ikea", "furniture", "door", "lock", "drywall", "hole", "hang",
-    "picture", "fixture", "repair", "fix", "broken", "install",
+    "handyman", "handy man", "tv mount", "mount tv", "mount", "shelf",
+    "shelves", "assemble", "assembly", "ikea", "furniture", "door", "lock",
+    "drywall", "hole", "hang", "picture", "fixture", "odd job", "odd jobs",
   ],
   painting: [
     "paint", "painting", "painter", "repaint", "wall colour", "wall color",
@@ -48,10 +52,29 @@ export const SERVICE_ALIASES = {
   ],
 };
 
+/* Work we explicitly do NOT sell. Checked before the alias scan, so a query
+   naming one of these returns no match no matter what aliases exist — the
+   customer gets "Browse all services" instead of being funnelled into a
+   Handyman booking no pro can fulfil. Defence-in-depth: it also stops a future
+   broad alias from silently reopening this. Word-boundary matched, so "oven"
+   is absent on purpose ("clean my oven" is a legitimate Cleaning job). */
+const NOT_OFFERED = [
+  "appliance", "fridge", "refrigerator", "freezer", "washing machine",
+  "dishwasher", "furnace", "hvac", "air conditioner", "air conditioning",
+  "water heater", "plumber", "plumbing", "faucet", "toilet", "drain",
+  "electrician", "electrical", "wiring", "roofing", "gutter", "eaves",
+  "snow removal", "lawn", "landscaping", "mover", "movers", "locksmith",
+  "pest control", "exterminator", "mold", "asbestos",
+];
+
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const isNotOffered = (q) =>
+  NOT_OFFERED.some((t) => new RegExp(`\\b${escapeRe(t)}\\b`).test(q));
+
 /* Cycling placeholder phrases for the typewriter animation — real,
    problem-style queries that each resolve to a service above. */
 export const AUTOTYPE_QUERIES = [
-  "fridge not cooling",
+  "mount my TV",
   "paint my bedroom",
   "deep clean my house",
   "detail my car",
@@ -66,6 +89,7 @@ export const AUTOTYPE_QUERIES = [
 export function matchServices(query) {
   const q = (query || "").trim().toLowerCase();
   if (!q) return SERVICES;
+  if (isNotOffered(q)) return [];
 
   const scored = SERVICES.map((s) => {
     const name = s.name.toLowerCase();
