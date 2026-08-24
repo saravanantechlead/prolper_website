@@ -161,3 +161,9 @@ export function trackChatLinkClicked(target) {
 export function trackChatFailed(reason) {
   track("chat_failed", { reason: (reason || "unknown").toString().slice(0, 80) });
 }
+/* Which tier answered: "faq" = the local engine handled it after the AI call
+   failed, "none" = we fell through to the contact form. A rising "none" is the
+   signal that the FAQ set needs another entry. */
+export function trackChatAnsweredLocally(source) {
+  track("chat_answered_locally", { source });
+}

@@ -29,7 +29,11 @@
          runtime by react-helmet-async (src/components/Seo) so each route gets its
          own. The <title> here is the pre-JS fallback for the home page. -->
     <title>Local Services Across the GTA: Handyman, Cleaning &amp; More | Prolper</title>
-    <meta name="keywords" content="local services GTA, handyman Toronto, handyman Mississauga, handyman Brampton, house cleaning GTA, painting, car detailing, pet care, tutoring, CPA, personal trainer, book a pro, Prolper" />
+    <!-- NB: Google has ignored the keywords meta tag since 2009; it is kept only
+         for the handful of minor engines that still read it. The keyword work
+         that actually ranks lives in the per-service and per-city page titles,
+         H1s and FAQs (see src/data/services.js and src/data/cities.js). -->
+    <meta name="keywords" content="handyman near me, house cleaning near me, painting services GTA, mobile car detailing Toronto, dog grooming near me, tutor near me, CPA near me, personal trainer near me, furniture assembly, TV mounting, drywall repair, move out cleaning, deep cleaning, interior painting, ceramic coating, dog walking, tax filing, exam prep, home services Toronto, home services Mississauga, home services Brampton, book a local pro, Prolper" />
 
     <!-- Geo targeting (Greater Toronto Area, Ontario) -->
     <meta name="geo.region" content="CA-ON" />

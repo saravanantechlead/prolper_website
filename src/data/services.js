@@ -28,6 +28,8 @@ const RICH = {
       { q: "How quickly can I book a handyman?", a: "Most customers get matched with a local handyman within minutes and can book same-day or next-day, depending on availability." },
       { q: "Are the handymen local to my city?", a: "Yes. Prolper matches you with independent pros who already work in your city — from Toronto and Mississauga out to Oshawa, Milton and Newmarket — each rated by the customers they've helped." },
       { q: "How do I pay?", a: "Payment is handled securely inside the Prolper app once the job is agreed — no cash and no chasing invoices." },
+      { q: "Is there a handyman near me?", a: "We cover all 25 municipalities in the Greater Toronto Area — Toronto, Mississauga, Brampton, Markham, Vaughan, Richmond Hill, Oakville, Burlington, Milton, Oshawa, Whitby, Ajax, Pickering and more. Enter your address when you book and we'll confirm your area instantly." },
+      { q: "Can I book a handyman for one small job?", a: "Yes. There's no minimum job size — mounting a single shelf or a one-hour list of odd jobs is a perfectly normal booking. Describe what you need and your pro will estimate it upfront." },
     ],
   },
   painting: {
@@ -47,6 +49,8 @@ const RICH = {
       { q: "Do painters bring their own supplies?", a: "Most pros bring their tools and can supply or advise on paint. Confirm the details in-chat with your matched painter." },
       { q: "Can I book interior and exterior painting?", a: "Yes — describe the job when you book and you'll be matched with a local painter who covers it." },
       { q: "Is the work rated?", a: "Every painter on Prolper is rated by past customers, so you can choose with confidence." },
+      { q: "Is there a painter near me?", a: "We cover all 25 municipalities in the Greater Toronto Area — Toronto, Mississauga, Brampton, Markham, Vaughan, Richmond Hill, Oakville, Burlington, Milton, Oshawa, Whitby, Ajax, Pickering and more. Enter your address when you book and we'll confirm your area instantly." },
+      { q: "How soon can a painter start?", a: "Most customers are matched within minutes and can book a start date from today up to 30 days ahead. Bigger exterior jobs usually need a visit or photos first, which you can arrange in-chat." },
     ],
   },
   cleaning: {
@@ -66,6 +70,8 @@ const RICH = {
       { q: "Can I book a recurring cleaner?", a: "Yes. You can arrange a one-off clean or set up a regular weekly, bi-weekly or monthly schedule with your pro." },
       { q: "Do cleaners bring supplies?", a: "Many bring their own supplies and equipment — confirm with your matched cleaner in-chat before the visit." },
       { q: "Is payment secure?", a: "Yes, you pay securely in the Prolper app after the clean is agreed. No cash needed." },
+      { q: "Is there a house cleaner near me?", a: "We cover all 25 municipalities in the Greater Toronto Area — Toronto, Mississauga, Brampton, Markham, Vaughan, Richmond Hill, Oakville, Burlington, Milton, Oshawa, Whitby, Ajax, Pickering and more. Enter your address when you book and we'll confirm your area instantly." },
+      { q: "Can I book a move-out or move-in clean?", a: "Yes — end-of-tenancy, move-out and move-in cleans are among the most common bookings. Mention it when you describe the job so your cleaner can quote for the extra depth." },
     ],
   },
   "car-detailing": {
@@ -85,6 +91,8 @@ const RICH = {
       { q: "How long does a full detail take?", a: "A full interior and exterior detail typically takes a few hours. Your detailer confirms timing with the estimate." },
       { q: "How much does car detailing cost?", a: "It depends on vehicle size and the package. You'll get an upfront quote in the app before you confirm." },
       { q: "Can I book interior-only detailing?", a: "Yes — just describe what you need and you'll be matched with a detailer who offers it." },
+      { q: "Is there a car detailer near me?", a: "We cover all 25 municipalities in the Greater Toronto Area — Toronto, Mississauga, Brampton, Markham, Vaughan, Richmond Hill, Oakville, Burlington, Milton, Oshawa, Whitby, Ajax, Pickering and more. Enter your address when you book and we'll confirm your area instantly." },
+      { q: "How soon can I book a detailer?", a: "You can request a slot from today up to 30 days ahead, in a morning or afternoon window. Mobile detailers fit around your driveway or workplace parking, so confirm access when you book." },
     ],
   },
   "pet-care": {
@@ -104,6 +112,8 @@ const RICH = {
       { q: "How do I choose a pet sitter?", a: "You'll be matched with local pet-care pros and can chat, review ratings, and pick the right fit before booking." },
       { q: "Is dog walking available on a schedule?", a: "Yes, you can book one-off walks or set up a recurring routine with your walker." },
       { q: "Are pet-care pros rated?", a: "Every pro is rated by past customers, so you can book pet care with confidence." },
+      { q: "Is there a dog groomer or pet sitter near me?", a: "We cover all 25 municipalities in the Greater Toronto Area — Toronto, Mississauga, Brampton, Markham, Vaughan, Richmond Hill, Oakville, Burlington, Milton, Oshawa, Whitby, Ajax, Pickering and more. Enter your address when you book and we'll confirm your area instantly." },
+      { q: "How much does dog grooming cost?", a: "It depends on your dog's size, coat and the groom you want. Your matched groomer sends an upfront estimate before you confirm, so you agree the price first." },
     ],
   },
   "cpa-services": {
@@ -123,6 +133,8 @@ const RICH = {
       { q: "Do you offer year-round accounting?", a: "Many pros offer ongoing bookkeeping and tax planning, not just tax season. Discuss your needs in-chat." },
       { q: "How much do CPA services cost?", a: "Fees vary with the work involved. You'll get a clear estimate from your matched accountant before you commit." },
       { q: "Is my financial information private?", a: "Your details stay private, and communication and payment run securely through the Prolper app." },
+      { q: "Is there a CPA near me?", a: "We cover all 25 municipalities in the Greater Toronto Area — Toronto, Mississauga, Brampton, Markham, Vaughan, Richmond Hill, Oakville, Burlington, Milton, Oshawa, Whitby, Ajax, Pickering and more. Enter your address when you book and we'll confirm your area instantly." },
+      { q: "When should I book a CPA for tax season?", a: "Earlier is easier — CPAs get busy through February and March, so booking ahead gives you more choice of pro and appointment time. Year-round bookkeeping and planning can start any time." },
     ],
   },
   tutor: {
@@ -142,6 +154,8 @@ const RICH = {
       { q: "Are lessons in person or online?", a: "Both. Many tutors offer in-person sessions in your city as well as online lessons — pick what suits you." },
       { q: "How much does a tutor cost?", a: "Rates vary by subject and level. Your tutor shares their rate up front so you can decide before booking." },
       { q: "Can I book regular sessions?", a: "Yes — arrange one-off help or a recurring weekly schedule with your tutor." },
+      { q: "Is there a tutor near me?", a: "We cover all 25 municipalities in the Greater Toronto Area — Toronto, Mississauga, Brampton, Markham, Vaughan, Richmond Hill, Oakville, Burlington, Milton, Oshawa, Whitby, Ajax, Pickering and more. Enter your address when you book and we'll confirm your area instantly." },
+      { q: "Do you offer tutoring for high school and university?", a: "Yes — tutors on Prolper cover elementary through high school, and many take college and university subjects too. Say the subject and level when you book so you're matched with the right person." },
     ],
   },
   "fitness-coach": {
@@ -161,6 +175,8 @@ const RICH = {
       { q: "Can a coach help with weight loss?", a: "Yes — trainers build programs around your goals, whether that's weight loss, strength, or general fitness." },
       { q: "How much does a personal trainer cost?", a: "Rates depend on the coach and session type. You'll see the rate up front before you confirm." },
       { q: "I'm a beginner — is that okay?", a: "Absolutely. Coaches work with all levels and tailor sessions to where you're starting from." },
+      { q: "Is there a personal trainer near me?", a: "We cover all 25 municipalities in the Greater Toronto Area — Toronto, Mississauga, Brampton, Markham, Vaughan, Richmond Hill, Oakville, Burlington, Milton, Oshawa, Whitby, Ajax, Pickering and more. Enter your address when you book and we'll confirm your area instantly." },
+      { q: "How soon can I start with a trainer?", a: "Most customers are matched within minutes and can book a first session from today up to 30 days ahead. Many coaches offer at-home, outdoor, gym or online sessions — pick what suits you." },
     ],
   },
 };

@@ -20,35 +20,57 @@ export const SERVICE_ALIASES = {
     "handyman", "handy man", "tv mount", "mount tv", "mount", "shelf",
     "shelves", "assemble", "assembly", "ikea", "furniture", "door", "lock",
     "drywall", "hole", "hang", "picture", "fixture", "odd job", "odd jobs",
+    "home repair", "small repair", "flat pack", "flatpack", "wardrobe", "bed frame",
+    "curtain", "blind", "blinds", "towel rail", "handrail", "baseboard", "caulking",
+    "weather strip", "cabinet door", "hinge", "handle", "bracket", "anchor",
   ],
   painting: [
     "paint", "painting", "painter", "repaint", "wall colour", "wall color",
     "accent wall", "primer", "trim", "ceiling", "cabinet paint",
+    "interior painting", "exterior painting", "wall painting", "room painting",
+    "touch up", "touch-up", "feature wall", "baseboards", "stain", "varnish",
+    "peeling", "scuff", "patch and paint",
   ],
   cleaning: [
     "clean", "cleaning", "cleaner", "deep clean", "house clean", "maid",
     "move out", "move-out", "move in", "carpet", "window clean", "office clean",
-    "tidy",
+    "tidy", "housekeeping", "housekeeper", "spring clean", "one off clean",
+    "recurring clean", "weekly clean", "biweekly", "airbnb", "end of tenancy",
+    "post construction", "oven clean", "bathroom clean", "kitchen clean",
+    "apartment clean", "condo clean", "declutter",
   ],
   "car-detailing": [
     "car", "detail", "detailing", "auto", "vehicle", "wash", "polish", "wax",
-    "interior clean", "vacuum car", "shampoo seats",
+    "interior clean", "vacuum car", "shampoo seats", "mobile detailing",
+    "full detail", "paint correction", "ceramic coating", "engine bay",
+    "headlight restoration", "pet hair", "odour", "odor", "car wash",
+    "steam clean car", "leather seats",
   ],
   "pet-care": [
     "pet", "dog", "cat", "grooming", "groom", "walk", "walking", "sitting",
-    "sitter", "boarding", "bath",
+    "sitter", "boarding", "bath", "dog walking", "dog walker", "puppy",
+    "nail trim", "de-shedding", "deshedding", "mobile grooming", "cat sitting",
+    "drop in visit", "pet taxi", "feeding", "litter",
   ],
   "cpa-services": [
     "cpa", "accountant", "accounting", "tax", "taxes", "tax filing",
     "bookkeeping", "payroll", "financial", "gst", "hst", "invoice",
+    "t1", "t2", "t4", "cra tax", "self employed", "sole proprietor", "incorporation",
+    "corporate tax", "personal tax", "tax return", "year end", "audit",
+    "small business accounting", "rrsp",
   ],
   tutor: [
     "tutor", "tutoring", "lesson", "teacher", "math", "science", "english",
-    "homework", "exam", "study", "student", "grade",
+    "homework", "exam", "study", "student", "grade", "esl", "french",
+    "physics", "chemistry", "biology", "calculus", "algebra", "reading",
+    "writing", "ielts", "university", "college", "elementary",
+    "high school", "online tutor", "exam prep",
   ],
   "fitness-coach": [
     "fitness", "trainer", "personal trainer", "coach", "gym", "workout",
-    "weight loss", "strength", "meal plan", "training",
+    "weight loss", "strength", "meal plan", "training", "bootcamp",
+    "at home workout", "mobility", "rehab", "postnatal", "senior fitness",
+    "muscle", "toning", "cardio", "nutrition", "online coaching",
   ],
 };
 
@@ -58,11 +80,11 @@ export const SERVICE_ALIASES = {
    Handyman booking no pro can fulfil. Defence-in-depth: it also stops a future
    broad alias from silently reopening this. Word-boundary matched, so "oven"
    is absent on purpose ("clean my oven" is a legitimate Cleaning job). */
-const NOT_OFFERED = [
+export const NOT_OFFERED = [
   "appliance", "fridge", "refrigerator", "freezer", "washing machine",
   "dishwasher", "furnace", "hvac", "air conditioner", "air conditioning",
   "water heater", "plumber", "plumbing", "faucet", "toilet", "drain",
-  "electrician", "electrical", "wiring", "roofing", "gutter", "eaves",
+  "electrician", "electrical", "wiring", "roof", "roofing", "gutter", "eaves",
   "snow removal", "lawn", "landscaping", "mover", "movers", "locksmith",
   "pest control", "exterminator", "mold", "asbestos",
 ];
@@ -74,7 +96,7 @@ const isNotOffered = (q) =>
 /* Cycling placeholder phrases for the typewriter animation — real,
    problem-style queries that each resolve to a service above. */
 export const AUTOTYPE_QUERIES = [
-  "mount my TV",
+  "fix my furniture",
   "paint my bedroom",
   "deep clean my house",
   "detail my car",
@@ -100,6 +122,11 @@ export function matchServices(query) {
     // Alias hit: prefer whole-word / prefix alias matches.
     for (const a of aliases) {
       if (a === q) { score = Math.max(score, 90); break; }
+      if (a.length < 4) {
+        // Whole-word only, or "t1" matches "t1000" and "pt" matches "receipt".
+        if (new RegExp(`(^|[^a-z0-9])${a}([^a-z0-9]|$)`).test(q)) score = Math.max(score, 70);
+        continue;
+      }
       if (a.startsWith(q) || q.startsWith(a)) score = Math.max(score, 70);
       else if (a.includes(q) || q.includes(a)) score = Math.max(score, 50);
     }

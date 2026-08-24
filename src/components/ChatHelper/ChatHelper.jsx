@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getChatModel } from "../../firebase";
 import { SYSTEM_INSTRUCTION, QUICK_REPLIES, GREETING } from "../../data/assistantContext";
-import { trackChatOpened, trackChatMessageSent, trackChatFailed, trackChatLinkClicked } from "../../analytics";
+import { answerFromFaq } from "../../data/faqAnswers";
+import { trackChatOpened, trackChatMessageSent, trackChatFailed, trackChatLinkClicked, trackChatAnsweredLocally } from "../../analytics";
 import "./ChatHelper.css";
 
 /*
@@ -16,9 +17,14 @@ import "./ChatHelper.css";
  *      anyone who copies the Firebase config out of our bundle, and the bill
  *      is ours. Treat this as required, not optional.
  *
- * Until step 1 is done the widget degrades: it shows the greeting, then on the
- * first message reports that live chat is unavailable and points at the
- * contact form, rather than throwing or hanging.
+ * Answering is tiered, so the contact form is genuinely the last resort:
+ *   1. Gemini, grounded in assistantContext.js.
+ *   2. If that fails for any reason (API not enabled, quota, offline), the
+ *      local FAQ engine in faqAnswers.js — deterministic, written by us, and
+ *      good for the large majority of real questions.
+ *   3. Only if BOTH come back empty do we hand off to the contact form.
+ * That means the widget is useful before step 1 is done, and stays useful if
+ * the AI backend ever goes down.
  */
 
 /* Model replies may include ONE internal link as [label](/path). Anything that
@@ -118,12 +124,18 @@ export default function ChatHelper() {
       trackChatFailed(err?.code || err?.message);
       chatRef.current = null; // don't reuse a session that may be half-open
       setUnavailable(true);
+
+      // Tier 2: answer it ourselves before falling back to "contact us".
+      const local = answerFromFaq(q);
+      const text = local
+        ? local.link
+          ? `${local.a}\n\n[${local.link.label}](${local.link.to})`
+          : local.a
+        : "I don't have an answer for that one. The contact form on the home page reaches a human who can help — or you can [browse all services](/services).";
+      trackChatAnsweredLocally(local ? "faq" : "none");
       setMsgs((m) => {
         const next = [...m];
-        next[next.length - 1] = {
-          role: "model",
-          text: "Sorry — I can't reach the assistant right now. You can still [browse all services](/services) or reach a human through the contact form on the home page.",
-        };
+        next[next.length - 1] = { role: "model", text };
         return next;
       });
     } finally {
@@ -159,7 +171,7 @@ export default function ChatHelper() {
           <span className="ch-head-dot" aria-hidden="true" />
           <div className="ch-head-text">
             <strong>Prolper Helper</strong>
-            <small>{unavailable ? "Unavailable" : "Answers about services & booking"}</small>
+            <small>{unavailable ? "Answering from our FAQs" : "Answers about services & booking"}</small>
           </div>
           <button type="button" className="ch-close" aria-label="Close" onClick={() => setOpen(false)}>
             <i className="bi bi-x-lg" />
