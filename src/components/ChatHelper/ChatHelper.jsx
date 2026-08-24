@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getChatModel } from "../../firebase";
-import { SYSTEM_INSTRUCTION, QUICK_REPLIES, GREETING } from "../../data/assistantContext";
+import { buildSystemInstruction, QUICK_REPLIES, GREETING } from "../../data/assistantContext";
 import { answerFromFaq } from "../../data/faqAnswers";
 import { loadRemoteFaqs } from "../../data/remoteFaqs";
 import { trackChatOpened, trackChatMessageSent, trackChatFailed, trackChatLinkClicked, trackChatAnsweredLocally } from "../../analytics";
@@ -71,7 +71,7 @@ export default function ChatHelper() {
   const [unavailable, setUnavailable] = useState(false);
 
   const chatRef = useRef(null);   // Gemini ChatSession, created on first send
-  const remoteFaqs = useRef([]);  // team-written FAQs from Firestore
+  const remoteFaqs = useRef({ safe: [], all: [] }); // team FAQs from Firestore
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -109,8 +109,11 @@ export default function ChatHelper() {
       if (!chatRef.current) {
         // The page the visitor is on is real context — someone asking "do you
         // cover my area?" from /service/painting/oakville means Oakville.
+        // Gemini gets the FULL FAQ set: it can weigh "planned" against "live"
+        // using the roadmap rule in the instruction, so a stale FAQ becomes a
+        // correct nuanced answer rather than a dropped one.
         const model = getChatModel(
-          `${SYSTEM_INSTRUCTION}\n\n## Current page\nThe visitor is on ${location.pathname}. Use it to resolve "this service" or "here", but don't mention the URL.`
+          buildSystemInstruction(remoteFaqs.current.all, location.pathname)
         );
         chatRef.current = model.startChat({ history: [] });
       }
@@ -132,7 +135,7 @@ export default function ChatHelper() {
       setUnavailable(true);
 
       // Tier 2: answer it ourselves before falling back to "contact us".
-      const local = answerFromFaq(q, remoteFaqs.current);
+      const local = answerFromFaq(q, remoteFaqs.current.safe);
       const text = local
         ? local.link
           ? `${local.a}\n\n[${local.link.label}](${local.link.to})`

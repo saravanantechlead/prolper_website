@@ -29,7 +29,7 @@ const faqLines = ALL_SERVICE_IDS.flatMap((id) =>
   SERVICE_CONTENT[id].faqs.map((f) => `- [${SERVICE_CONTENT[id].title}] ${f.q} ${f.a}`)
 ).join("\n");
 
-export const SYSTEM_INSTRUCTION = `You are the Prolper Helper, the assistant on prolper.com.
+export const SYSTEM_INSTRUCTION_BASE = `You are the Prolper Helper, the assistant on prolper.com.
 Prolper is a marketplace app that matches customers with rated local pros in the
 Greater Toronto Area. You help visitors understand the service, work out which
 service they need, check whether we cover their city, and start a booking.
@@ -57,6 +57,16 @@ ${cityLines}
 ## Reference: published FAQs
 ${faqLines}
 
+## Roadmap vs. what is live today
+Prolper plans to grow to 150+ service categories, and some FAQ text below
+still describes that future catalogue and a wider list of cities. That copy is
+ASPIRATIONAL. The service and city lists above are the only things live today.
+When an FAQ and those lists disagree, the lists win, every time.
+You may say a category or city is "planned" or "coming" if an FAQ says so, but
+never that it is available, bookable, or something we currently do. Concretely:
+if asked about plumbing, electrical, HVAC or a city like Hamilton or Kitchener,
+the answer is that we don't cover it YET — not that we do.
+
 ## Rules you must follow
 - NEVER state, estimate, or guess a price, hourly rate, or price range for any
   job — not even "typically" or "around". Pricing is always an upfront estimate
@@ -73,6 +83,9 @@ ${faqLines}
   or the contact form at /#contact-section.
 - Keep replies to 2-4 short sentences. Be warm and plain-spoken, not salesy.
 - Canadian English (neighbourhood, colour, centre).
+- The FAQ answers below are reference material, not a script. Prefer them for
+  operational detail (cancellations, invoices, OTP, account questions), but
+  correct them against the lists above where they conflict.
 
 ## Linking
 When a service and/or city is clear, end with ONE link on its own line, in
@@ -81,6 +94,29 @@ exactly this markdown form and only to these paths:
   [See Handyman in Oakville](/service/handyman/oakville)
   [Browse all services](/services)
 Use the ids in the lists above. Never link anywhere else, and never invent a URL.`;
+
+/**
+ * Full instruction for a request, with the team's Firestore FAQs appended as
+ * reference material.
+ *
+ * These are passed to Gemini UNFILTERED — including the few that still
+ * describe the 150+ roadmap and the wider city list — because the model can
+ * reason about "planned vs. live" from the rule above, which the non-AI
+ * fallback in faqAnswers.js cannot. That fallback keeps its hard filter.
+ *
+ * @param faqs  [{ question, answer }] from remoteFaqs.js
+ * @param path  current page, for resolving "this service" / "here"
+ */
+export function buildSystemInstruction(faqs = [], path = "/") {
+  const block = faqs.length
+    ? `\n\n## Team FAQ answers (reference — the lists above still win)\n` +
+      faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n\n")
+    : "";
+  return `${SYSTEM_INSTRUCTION_BASE}${block}\n\n## Current page\nThe visitor is on ${path}. Use it to resolve "this service" or "here", but don't mention the URL.`;
+}
+
+/* Kept for callers that only need the static part. */
+export const SYSTEM_INSTRUCTION = SYSTEM_INSTRUCTION_BASE;
 
 /* Opening quick-replies. Deliberately the four things people actually ask. */
 export const QUICK_REPLIES = [

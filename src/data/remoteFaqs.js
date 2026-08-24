@@ -27,12 +27,19 @@ import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../firebase";
 import { contradictsSite } from "./faqAnswers.js";
 
-let cache = null; // Promise<Array<{question, answer}>>, one fetch per session.
+let cache = null; // Promise<{safe, all}>, one fetch per session.
 
 /**
- * Load the active, deduped, non-contradictory customer FAQs.
- * Resolves to [] on any failure — the chat's hand-written answers still work,
- * so a Firestore hiccup degrades the helper rather than breaking it.
+ * Load the active, deduped customer FAQs, in two forms:
+ *
+ *   safe — contradiction-filtered, for the non-AI fallback matcher, which
+ *          returns an FAQ verbatim and so must never hold stale claims.
+ *   all  — everything, for Gemini. The model is told the live service and
+ *          city lists override any FAQ, so it can answer "150+ categories are
+ *          planned, 8 are live today" instead of losing the answer entirely.
+ *
+ * Resolves to empty lists on any failure — the hand-written answers still
+ * work, so a Firestore hiccup degrades the helper rather than breaking it.
  */
 export function loadRemoteFaqs() {
   if (cache) return cache;
@@ -42,7 +49,8 @@ export function loadRemoteFaqs() {
         query(collection(db, "faqs"), where("userType", "==", "customer"))
       );
       const seen = new Set();
-      const out = [];
+      const safe = [];
+      const all = [];
       const rejected = [];
       snap.forEach((d) => {
         const v = d.data() || {};
@@ -54,21 +62,25 @@ export function loadRemoteFaqs() {
         if (seen.has(key)) return;
         seen.add(key);
 
+        const entry = { question, answer, order: typeof v.order === "number" ? v.order : 999 };
+        all.push(entry);
         const reasons = contradictsSite(question, answer);
-        if (reasons.length) { rejected.push({ id: d.id, question, reasons }); return; }
-        out.push({ question, answer, order: typeof v.order === "number" ? v.order : 999 });
+        if (reasons.length) rejected.push({ id: d.id, question, reasons });
+        else safe.push(entry);
       });
-      out.sort((a, b) => a.order - b.order);
+      const byOrder = (a, b) => a.order - b.order;
+      safe.sort(byOrder);
+      all.sort(byOrder);
       if (rejected.length) {
         console.warn(
           `[faqs] ${rejected.length} Firestore FAQ(s) skipped — they contradict the live site. Fix them in the faqs collection:`,
           rejected
         );
       }
-      return out;
+      return { safe, all };
     } catch (err) {
       console.error("[faqs] load failed", err);
-      return [];
+      return { safe: [], all: [] };
     }
   })();
   return cache;
