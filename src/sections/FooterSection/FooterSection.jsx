@@ -110,7 +110,7 @@ const FooterSection = () => {
               <React.Fragment key={r}>
                 <span><i className="bi bi-telephone-fill"></i> In-app calling</span>
                 <span className="nh-dot">•</span>
-                <span><i className="bi bi-geo-alt-fill"></i> Live in Mississauga</span>
+                <span><i className="bi bi-geo-alt-fill"></i> Live across the GTA</span>
                 <span className="nh-dot">•</span>
                 <span><i className="bi bi-shield-check-fill"></i> Secure in-app payments</span>
                 <span className="nh-dot">•</span>

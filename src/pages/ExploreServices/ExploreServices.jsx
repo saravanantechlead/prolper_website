@@ -13,8 +13,8 @@ const ExploreServices = () => {
   return (
     <div className="ex-page">
       <Seo
-        title="Explore Services in Mississauga | Prolper"
-        description="Browse every service Prolper offers in Mississauga — handyman, cleaning, painting, car detailing, pet care, CPA, tutoring and fitness. Search what you need and book a local pro in minutes."
+        title="Explore Services Across the GTA | Prolper"
+        description="Browse every service Prolper offers across the Greater Toronto Area — handyman, cleaning, painting, car detailing, pet care, CPA, tutoring and fitness. Search what you need and book a local pro in minutes."
         path="/services"
       />
 
@@ -22,7 +22,7 @@ const ExploreServices = () => {
       <section className="ex-hero">
         <div className="ex-hero-inner">
           <h1 className="ex-title">Prolper keeps your life running, at home and beyond.</h1>
-          <p className="ex-sub">Search what you need, or browse everything we offer in Mississauga.</p>
+          <p className="ex-sub">Search what you need, or browse everything we offer across the GTA.</p>
           <ServiceSearch showChips={true} />
         </div>
       </section>

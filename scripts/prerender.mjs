@@ -16,7 +16,7 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { AREA_ROUTES } from "../src/data/neighborhoods.js";
+import { LOCAL_ROUTES } from "../src/data/neighborhoods.js";
 
 const DIST = join(process.cwd(), "dist");
 const PORT = 4321;
@@ -36,8 +36,8 @@ const ROUTES = [
   "/service/cpa-services",
   "/service/tutor",
   "/service/fitness-coach",
-  // Service × Mississauga-neighbourhood pages (local SEO long-tail).
-  ...AREA_ROUTES,
+  // Service × GTA-city pages, then service × Mississauga-neighbourhood pages.
+  ...LOCAL_ROUTES,
 ];
 
 if (!existsSync(join(DIST, "index.html"))) {
@@ -68,17 +68,41 @@ try {
   // by the preview server stays pristine and each page gets only its own
   // <title>/description/canonical (no leftover home tags).
   const snapshots = [];
+  let captured = 0;
   for (const route of ROUTES) {
     await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".nh-page, .sl-page, .bp-page", { timeout: 10000 }).catch(() => {});
     await page.waitForFunction(() => document.title && document.title.length > 0, { timeout: 5000 }).catch(() => {});
     await wait(800);
-    const html = await page.evaluate(() => "<!doctype html>\n" + document.documentElement.outerHTML);
+    const html = await page.evaluate(() => {
+      // index.html carries static fallback <title>/og tags for the pre-JS and
+      // no-JS case. Helmet PREPENDS the page-specific ones rather than
+      // replacing them, so the snapshot would ship two titles and two og:title
+      // /og:url per page. Keep the Helmet copy (data-rh) and drop the
+      // duplicate static one, so each page has exactly one of each.
+      const head = document.head;
+      const dedupe = (selector, keyOf) => {
+        const seen = new Set();
+        for (const el of [...head.querySelectorAll(selector)].sort(
+          (a, b) => (b.hasAttribute("data-rh") ? 1 : 0) - (a.hasAttribute("data-rh") ? 1 : 0),
+        )) {
+          const key = keyOf(el);
+          if (seen.has(key)) el.remove();
+          else seen.add(key);
+        }
+      };
+      dedupe("title", () => "title");
+      dedupe("meta[property^='og:'], meta[name^='twitter:'], meta[name='description']",
+        (el) => el.getAttribute("property") || el.getAttribute("name"));
+      return "<!doctype html>\n" + document.documentElement.outerHTML;
+    });
     const outPath = route === "/"
       ? join(DIST, "index.html")
       : join(DIST, route.replace(/^\//, "") + ".html");
     snapshots.push({ route, outPath, html });
-    console.log(`  ✓ captured ${route}`);
+    if (++captured % 20 === 0 || captured === ROUTES.length) {
+      console.log(`  ✓ captured ${captured}/${ROUTES.length}`);
+    }
   }
 
   // Now write them all.

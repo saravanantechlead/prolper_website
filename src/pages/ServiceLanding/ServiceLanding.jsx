@@ -4,6 +4,7 @@ import BookingFlow from "../../components/BookingFlow/BookingFlow";
 import useQrLinks from "../../hooks/useQrLinks";
 import { SERVICE_CONTENT, relatedServices } from "../../data/services";
 import { NEIGHBORHOODS, NEIGHBORHOOD_SLUGS, LOCAL_SERVICE_IDS } from "../../data/neighborhoods";
+import { CITIES, CITY_SLUGS, CITIES_BY_REGION, SERVICE_AREA_LABEL } from "../../data/cities";
 import useAppLinks from "../../hooks/useAppLinks";
 import { trackAppDownloadClick } from "../../analytics";
 import Seo from "../../components/Seo/Seo";
@@ -18,7 +19,7 @@ const ServiceLanding = () => {
   const qr = useQrLinks();
   const [openFaq, setOpenFaq] = useState(0);
 
-  useEffect(() => { window.scrollTo(0, 0); setOpenFaq(0); }, [id]);
+  useEffect(() => { window.scrollTo(0, 0); setOpenFaq(0); }, [id, area]);
 
   const svc = SERVICE_CONTENT[id];
 
@@ -36,23 +37,26 @@ const ServiceLanding = () => {
     );
   }
 
-  // Optional neighbourhood dimension: /service/:id/:area
-  const hood = area ? NEIGHBORHOODS[area] : null;
-  if (area && !hood) {
+  // Optional place dimension on /service/:id/:area. One route, two tiers:
+  // a GTA city (cities.js) or a Mississauga neighbourhood (neighborhoods.js).
+  // Slugs are guaranteed not to collide — neighborhoods.js throws if they do.
+  const city = area ? CITIES[area] : null;
+  const hood = area && !city ? NEIGHBORHOODS[area] : null;
+  if (area && !city && !hood) {
     return (
       <div className="nh-page sl-page">
         <Seo title="Area not found | Prolper" description="Browse local services on Prolper." path={`/service/${svc.id}`} noindex />
         <div className="sl-notfound">
           <i className="bi bi-geo-alt"></i>
           <h1>Area not found</h1>
-          <p>We couldn't find that area. See {svc.title} across Mississauga instead.</p>
-          <Link to={`/service/${svc.id}`} className="sl-btn sl-btn-primary">{svc.title} in Mississauga</Link>
+          <p>We couldn't find that area. See {svc.title} across {SERVICE_AREA_LABEL} instead.</p>
+          <Link to={`/service/${svc.id}`} className="sl-btn sl-btn-primary">{svc.title} in the GTA</Link>
         </div>
       </div>
     );
   }
-  const place = hood ? hood.name : "Mississauga";
-  const path = hood ? `/service/${svc.id}/${area}` : `/service/${svc.id}`;
+  const place = city ? city.name : hood ? hood.name : SERVICE_AREA_LABEL;
+  const path = area ? `/service/${svc.id}/${area}` : `/service/${svc.id}`;
   const isLocalSvc = LOCAL_SERVICE_IDS.includes(svc.id);
 
   const related = relatedServices(svc.id, 4);
@@ -72,9 +76,11 @@ const ServiceLanding = () => {
         name: svc.title,
         serviceType: svc.title,
         description: svc.intro,
-        areaServed: hood
+        areaServed: city
+          ? { "@type": "City", name: city.name, containedInPlace: { "@type": "AdministrativeArea", name: "Ontario, Canada" } }
+          : hood
           ? { "@type": "Place", name: `${hood.name}, Mississauga`, containedInPlace: { "@type": "City", name: "Mississauga" } }
-          : { "@type": "City", name: "Mississauga" },
+          : CITY_SLUGS.map((s) => ({ "@type": "City", name: CITIES[s].name })),
         provider: { "@type": "Organization", name: "Prolper", url: `${SITE}/` },
       },
       {
@@ -83,7 +89,11 @@ const ServiceLanding = () => {
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
           { "@type": "ListItem", position: 2, name: "Services", item: `${SITE}/#services` },
           { "@type": "ListItem", position: 3, name: svc.title, item: `${SITE}/service/${svc.id}` },
-          ...(hood ? [{ "@type": "ListItem", position: 4, name: hood.name, item: `${SITE}${path}` }] : []),
+          ...(city ? [{ "@type": "ListItem", position: 4, name: city.name, item: `${SITE}${path}` }] : []),
+          ...(hood ? [
+            { "@type": "ListItem", position: 4, name: "Mississauga", item: `${SITE}/service/${svc.id}/mississauga` },
+            { "@type": "ListItem", position: 5, name: hood.name, item: `${SITE}${path}` },
+          ] : []),
         ],
       },
       ...(svc.faqs.length
@@ -102,10 +112,14 @@ const ServiceLanding = () => {
   return (
     <div className="nh-page sl-page" style={{ "--sl-accent": svc.accent }}>
       <Seo
-        title={hood
+        title={city
+          ? `${svc.title} in ${city.name}, ON | Book a Local Pro | Prolper`
+          : hood
           ? `${svc.title} in ${hood.name}, Mississauga | Book a Local Pro | Prolper`
-          : `${svc.title} in Mississauga, ON | Book a Local Pro | Prolper`}
-        description={hood
+          : `${svc.title} in the GTA | Book a Local Pro | Prolper`}
+        description={city
+          ? `Book ${svc.title.toLowerCase()} services in ${city.name}, Ontario. Get matched with a rated local pro who already works ${city.name} — ${city.blurb}. Request online in minutes, then finish in the app.`
+          : hood
           ? `Book ${svc.title.toLowerCase()} in ${hood.name}, Mississauga. Get matched with a trusted local pro serving ${hood.name}. Request online in minutes, then finish in the app.`
           : svc.intro}
         path={path}
@@ -120,8 +134,13 @@ const ServiceLanding = () => {
             <i className="bi bi-chevron-right"></i>
             <Link to="/#services">Services</Link>
             <i className="bi bi-chevron-right"></i>
-            {hood ? <Link to={`/service/${svc.id}`}>{svc.title}</Link> : <span>{svc.title}</span>}
-            {hood && (<><i className="bi bi-chevron-right"></i><span>{hood.name}</span></>)}
+            {area ? <Link to={`/service/${svc.id}`}>{svc.title}</Link> : <span>{svc.title}</span>}
+            {city && (<><i className="bi bi-chevron-right"></i><span>{city.name}</span></>)}
+            {hood && (<>
+              <i className="bi bi-chevron-right"></i>
+              <Link to={`/service/${svc.id}/mississauga`}>Mississauga</Link>
+              <i className="bi bi-chevron-right"></i><span>{hood.name}</span>
+            </>)}
           </nav>
 
           <div className="sl-hero-left">
@@ -131,6 +150,11 @@ const ServiceLanding = () => {
             </span>
             <h1 className="sl-title">{svc.title} in {place}</h1>
             <p className="sl-desc">{svc.intro}</p>
+            {city && (
+              <p className="sl-desc sl-hood-context">
+                {city.context} Prolper connects you with {svc.title.toLowerCase()} pros who already work in {city.name}. Book online and a local pro sends you a quote.
+              </p>
+            )}
             {hood && (
               <p className="sl-desc sl-hood-context">
                 {hood.context} Prolper connects you with {svc.title.toLowerCase()} pros who serve {hood.name} and the surrounding Mississauga area. Book online and a local pro sends you a quote.
@@ -251,18 +275,53 @@ const ServiceLanding = () => {
           <div className="nh-section-inner">
             <div className="sl-head">
               <span className="sl-head-eyebrow">Areas we serve</span>
-              <h2 className="sl-head-title">{svc.title} across Mississauga</h2>
+              <h2 className="sl-head-title">{svc.title} across the GTA</h2>
             </div>
-            <div className="sl-areas-grid">
-              {hood
-                ? <Link to={`/service/${svc.id}`} className="sl-area-link"><i className="bi bi-geo-alt"></i> {svc.title} in all of Mississauga</Link>
-                : <span className="sl-area-current"><i className="bi bi-geo-alt-fill"></i> All of Mississauga</span>}
-              {NEIGHBORHOOD_SLUGS.filter((s) => s !== area).map((s) => (
-                <Link key={s} to={`/service/${svc.id}/${s}`} className="sl-area-link">
-                  <i className="bi bi-geo-alt"></i> {svc.title} in {NEIGHBORHOODS[s].name}
-                </Link>
-              ))}
-            </div>
+
+            {/* City tier, grouped by region so 25 links stay scannable. */}
+            {CITIES_BY_REGION.map(({ region, slugs }) => (
+              <div key={region} className="sl-areas-region">
+                <h3 className="sl-areas-region-name">
+                  {region === "Toronto" ? "City of Toronto" : `${region} Region`}
+                </h3>
+                <div className="sl-areas-grid">
+                  {slugs.map((s) => (
+                    s === area
+                      ? <span key={s} className="sl-area-current"><i className="bi bi-geo-alt-fill"></i> {CITIES[s].name}</span>
+                      : <Link key={s} to={`/service/${svc.id}/${s}`} className="sl-area-link">
+                          <i className="bi bi-geo-alt"></i> {svc.title} in {CITIES[s].name}
+                        </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {/* Sub-city tier: only surfaced on Mississauga pages, where it is
+                actually relevant. Showing 6 Mississauga neighbourhoods on an
+                Oshawa page would be noise, and dilutes the internal linking. */}
+            {(city?.name === "Mississauga" || hood) && (
+              <div className="sl-areas-region">
+                <h3 className="sl-areas-region-name">Mississauga neighbourhoods</h3>
+                <div className="sl-areas-grid">
+                  {hood && (
+                    <Link to={`/service/${svc.id}/mississauga`} className="sl-area-link">
+                      <i className="bi bi-geo-alt"></i> {svc.title} in all of Mississauga
+                    </Link>
+                  )}
+                  {NEIGHBORHOOD_SLUGS.filter((s) => s !== area).map((s) => (
+                    <Link key={s} to={`/service/${svc.id}/${s}`} className="sl-area-link">
+                      <i className="bi bi-geo-alt"></i> {svc.title} in {NEIGHBORHOODS[s].name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {area && (
+              <p className="sl-areas-all">
+                <Link to={`/service/${svc.id}`}>See {svc.title.toLowerCase()} across {SERVICE_AREA_LABEL} →</Link>
+              </p>
+            )}
           </div>
         </section>
       )}

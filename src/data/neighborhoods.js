@@ -1,11 +1,17 @@
 /* ──────────────────────────────────────────────────────────
    Mississauga neighbourhood pages for local SEO — service × area.
 
+   This is the sub-city tier. The city tier (25 GTA cities) lives in
+   cities.js; both feed the same /service/:id/:area route, and the slug
+   namespaces must not collide — see AREA_SLUG_COLLISIONS below.
+
    Each neighbourhood carries GENUINELY DISTINCT context (housing stock,
    character) so the generated pages are real local content, not thin
    "doorway" duplicates that Google penalises. The distinct `context`
    paragraph is rendered into the page body, not just the title.
    ────────────────────────────────────────────────────────── */
+
+import { CITY_SLUGS } from "./cities.js";
 
 export const NEIGHBORHOODS = {
   "port-credit": {
@@ -59,7 +65,27 @@ export const LOCAL_SERVICE_IDS = [
   "handyman", "painting", "cleaning", "car-detailing", "pet-care",
 ];
 
-// Every service × neighbourhood path — consumed by the sitemap + prerenderer.
+// Every service × neighbourhood path (Mississauga sub-city tier).
 export const AREA_ROUTES = LOCAL_SERVICE_IDS.flatMap((sid) =>
   NEIGHBORHOOD_SLUGS.map((slug) => `/service/${sid}/${slug}`)
 );
+
+// Every service × city path (GTA city tier).
+export const CITY_ROUTES = LOCAL_SERVICE_IDS.flatMap((sid) =>
+  CITY_SLUGS.map((slug) => `/service/${sid}/${slug}`)
+);
+
+// Both tiers — consumed by the sitemap generator + prerenderer.
+export const LOCAL_ROUTES = [...CITY_ROUTES, ...AREA_ROUTES];
+
+/* A slug can only resolve to one thing on /service/:id/:area. If a
+   neighbourhood is ever named the same as a city, one of them silently
+   becomes unreachable, so surface it loudly at import time instead. */
+export const AREA_SLUG_COLLISIONS = NEIGHBORHOOD_SLUGS.filter((s) =>
+  CITY_SLUGS.includes(s)
+);
+if (AREA_SLUG_COLLISIONS.length) {
+  throw new Error(
+    `Slug collision between cities.js and neighborhoods.js: ${AREA_SLUG_COLLISIONS.join(", ")}`
+  );
+}

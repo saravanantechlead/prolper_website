@@ -174,7 +174,7 @@ const StandardSection = () => {
       <div className="nh-std-reviews" id="reviews">
         <p className="nh-std-reviews-label">
           <i className="bi bi-star-fill nh-std-reviews-star"></i>
-          <strong>4.8</strong> average · Loved by locals in Mississauga
+          <strong>4.8</strong> average · Loved by locals across the GTA
         </p>
         <div
           className="nh-std-reviews-viewport"

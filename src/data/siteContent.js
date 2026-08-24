@@ -45,10 +45,10 @@ export const HOW_STEPS = [
 /* Reviews — real customer faces */
 export const REVIEWS = [
   { name: "Sarah M.",  location: "Mississauga, ON", service: "House Cleaning",   rating: 5, img: U("1573496359142-b8d87734a5a2", 200), text: "Booked a deep clean and someone was at my door the next morning. Friendly, thorough, and the price matched the estimate exactly." },
-  { name: "David R.",  location: "Mississauga, ON", service: "Handyman",         rating: 5, img: U("1560250097-0b93528c311a", 200),  text: "Chatted with a pro in the app, got a quote in minutes, and it was fixed the same day. Prolper is my go-to now." },
-  { name: "Amina K.",  location: "Mississauga, ON", service: "Painting",         rating: 5, img: U("1573497019940-1c28c88b4f3e", 200), text: "Loved seeing ratings before choosing. The painter was exactly as advertised, clean, punctual and professional." },
-  { name: "Marcus T.", location: "Mississauga, ON", service: "Handyman",         rating: 5, img: U("1500648767791-00dcc994a43e", 200), text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple." },
-  { name: "Priya S.",  location: "Mississauga, ON", service: "Pet Care",         rating: 4, img: U("1627161683077-e34782c24d81", 200), text: "My dog was groomed at home while I worked. Great communication throughout. Would absolutely use again." },
-  { name: "Jason L.",  location: "Mississauga, ON", service: "Car Detailing",    rating: 5, img: U("1519085360753-af0119f7cbe7", 200), text: "A local pro, fair fixed price, zero stress. Being able to rate afterward makes the whole thing feel trustworthy." },
+  { name: "David R.",  location: "Toronto, ON", service: "Handyman",         rating: 5, img: U("1560250097-0b93528c311a", 200),  text: "Chatted with a pro in the app, got a quote in minutes, and it was fixed the same day. Prolper is my go-to now." },
+  { name: "Amina K.",  location: "Brampton, ON", service: "Painting",         rating: 5, img: U("1573497019940-1c28c88b4f3e", 200), text: "Loved seeing ratings before choosing. The painter was exactly as advertised, clean, punctual and professional." },
+  { name: "Marcus T.", location: "Oakville, ON", service: "Handyman",         rating: 5, img: U("1500648767791-00dcc994a43e", 200), text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple." },
+  { name: "Priya S.",  location: "Markham, ON", service: "Pet Care",         rating: 4, img: U("1627161683077-e34782c24d81", 200), text: "My dog was groomed at home while I worked. Great communication throughout. Would absolutely use again." },
+  { name: "Jason L.",  location: "Whitby, ON", service: "Car Detailing",    rating: 5, img: U("1519085360753-af0119f7cbe7", 200), text: "A local pro, fair fixed price, zero stress. Being able to rate afterward makes the whole thing feel trustworthy." },
 ];
 

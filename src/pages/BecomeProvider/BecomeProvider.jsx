@@ -108,8 +108,8 @@ const BecomeProvider = () => {
   return (
     <div className="nh-page bp-page">
       <Seo
-        title="Become a Pro on Prolper — Get Local Jobs in Mississauga"
-        description="Grow your business with Prolper. Get matched with local customers in Mississauga, set your own schedule, and get paid securely in-app. Free to join, no monthly fees."
+        title="Become a Pro on Prolper — Get Local Jobs Across the GTA"
+        description="Grow your business with Prolper. Get matched with local customers across the Greater Toronto Area, set your own schedule, and get paid securely in-app. Free to join, no monthly fees."
         path="/become-a-provider"
         jsonLd={faqJsonLd}
       />
