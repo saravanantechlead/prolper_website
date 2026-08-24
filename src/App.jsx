@@ -402,6 +402,7 @@ import facebook from "./assets/Vector.png";
 import instagram from "./assets/insta.png";
 import twitter from "./assets/x.png";
 import "./App.css";
+import ChatHelper from "./components/ChatHelper/ChatHelper";
 
 function App() {
   return (
@@ -424,6 +425,7 @@ function App() {
         <Route path="/book" element={<Book />} />
         <Route path="/book/:serviceId" element={<Book />} />
       </Routes>
+      <ChatHelper />
     </Router>
   );
 }

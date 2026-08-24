@@ -143,3 +143,21 @@ export function trackFaqOpened(question, buttonLocation) {
     ...(buttonLocation ? { button_location: buttonLocation } : {}),
   });
 }
+
+/* ── Chat helper ──────────────────────────────────────────────
+   The two numbers that decide whether this widget earns its keep:
+   how many people open it, and how many of them click through to a
+   booking afterwards. chat_failed separates "nobody asked" from
+   "the AI backend is down", which otherwise look identical. */
+export function trackChatOpened(path) {
+  track("chat_opened", { page_path: path });
+}
+export function trackChatMessageSent(path) {
+  track("chat_message_sent", { page_path: path });
+}
+export function trackChatLinkClicked(target) {
+  track("chat_link_clicked", { link_target: target });
+}
+export function trackChatFailed(reason) {
+  track("chat_failed", { reason: (reason || "unknown").toString().slice(0, 80) });
+}
