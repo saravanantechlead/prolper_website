@@ -6,6 +6,7 @@ import { getStorage } from "firebase/storage";
 import { getAuth } from "firebase/auth";
 import { getFunctions } from "firebase/functions";
 import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, ReCaptchaV3Provider } from "firebase/app-check";
 
 // Firebase configuration using environment variables
 const firebaseConfig = {
@@ -21,6 +22,47 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
+
+/*
+ * App Check — required by Firebase AI Logic, which rejects calls with
+ * 401 "Firebase App Check token is invalid" without it.
+ *
+ * The site key here is PUBLIC by design (it is a reCAPTCHA site key, visible
+ * in every page that uses reCAPTCHA); the secret half never leaves Google.
+ * That is what makes this safe to ship in the bundle, unlike a Gemini API key.
+ *
+ * Must run before any service call so requests carry a token. Guarded on the
+ * env var so a missing key degrades the chat rather than breaking the site:
+ * Firestore and Auth aren't App Check-enforced, so they keep working.
+ */
+const APPCHECK_SITE_KEY = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
+if (APPCHECK_SITE_KEY) {
+  // On localhost, register the token this prints in Console > App Check >
+  // Website (web) > Manage debug tokens, or local dev gets 401s.
+  if (import.meta.env.DEV) {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  }
+  try {
+    // App Check offers reCAPTCHA Enterprise (the console default) and
+    // reCAPTCHA v3. The two issue different site keys and are not
+    // interchangeable — using the wrong provider fails as an opaque 401 — so
+    // it is selectable rather than assumed.
+    const Provider =
+      import.meta.env.VITE_FIREBASE_APPCHECK_PROVIDER === "v3"
+        ? ReCaptchaV3Provider
+        : ReCaptchaEnterpriseProvider;
+    initializeAppCheck(app, {
+      provider: new Provider(APPCHECK_SITE_KEY),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch (err) {
+    console.error("[appcheck] init failed", err);
+  }
+} else if (import.meta.env.DEV) {
+  console.warn(
+    "[appcheck] VITE_FIREBASE_APPCHECK_SITE_KEY is not set — the chat helper will fall back to its FAQ answers."
+  );
+}
 
 // Initialize Firebase services
 const analytics = getAnalytics(app);
