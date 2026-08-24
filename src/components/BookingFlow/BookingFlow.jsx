@@ -5,10 +5,12 @@ import useAppLinks from "../../hooks/useAppLinks";
 import useGoogleMaps from "../../hooks/useGoogleMaps";
 import useQrLinks from "../../hooks/useQrLinks";
 import Seo from "../Seo/Seo";
-import { auth, functions, storage } from "../../firebase";
+import { auth, functions, storage, db } from "../../firebase";
 import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
 import { httpsCallable } from "firebase/functions";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
+import { CITIES, CITY_SLUGS, CITY_BY_NAME, GTA_BOUNDS, GTA_CENTER } from "../../data/cities";
 import "../../pages/Book/Book.css";
 import "./BookingFlow.css";
 import {
@@ -19,14 +21,62 @@ import {
   trackAppDownloadClick,
 } from "../../analytics";
 
-// We currently only serve this city; everything else shows "coming soon".
-const SUPPORTED_CITY = "mississauga";
+// Served cities are read at runtime from the `provinces` collection (the same
+// source the apps + web-booking backend use), so enabling a city there opens
+// web booking with no redeploy.
+//
+// The fallback used until that read lands (or if it fails) is the 25 cities in
+// cities.js, which `npm run check:cities` verifies against the same Firestore
+// doc at build time. So the fallback can lag a newly-enabled city by one
+// deploy, but it can never open the gate on a city we don't actually serve.
+const FALLBACK_CITIES = new Map(
+  CITY_SLUGS.map((slug) => [CITIES[slug].name.toLowerCase(), CITIES[slug].name]),
+);
 
-// Fallback coordinates (Mississauga city centre). Used when address autocomplete
-// is unavailable (restricted key / ad-blocker) but the user typed a Mississauga
-// address, so the booking stays submittable. The geoPoint only drives provider
-// fan-out; the typed address is what the pro actually navigates to.
-const MISSISSAUGA_CENTER = { lat: 43.589, lng: -79.6441 };
+/**
+ * Load the served cities from Firestore `provinces` as lowercased name ->
+ * display name. A city counts when its province doc has status "enable" and
+ * the city entry has status "enabled". Mirrors loadEnabledCities() in the
+ * functions backend.
+ *
+ * Keyed by lowercase because Firestore, Google Places and free text all differ
+ * in casing; the value preserves the official spelling ("Whitchurch-Stouffville")
+ * so we never show a mangled title-cased version back to the customer.
+ */
+async function loadEnabledCities() {
+  try {
+    const snap = await getDocs(
+      query(collection(db, "provinces"), where("status", "==", "enable")),
+    );
+    const map = new Map();
+    snap.forEach((d) => {
+      (d.data().cities || []).forEach((c) => {
+        if (c && c.status === "enabled" && c.name) {
+          const name = String(c.name).trim();
+          map.set(name.toLowerCase(), name);
+        }
+      });
+    });
+    return map.size ? map : FALLBACK_CITIES;
+  } catch {
+    return FALLBACK_CITIES;
+  }
+}
+
+/**
+ * Fallback geoPoint for a served city, used when Places autocomplete is
+ * unavailable so the booking still carries a valid serviceGeoPoint (the
+ * backend requires one). Resolves the city's own centre — sending every city
+ * Mississauga's coordinates would fan a Brock job out to pros 100km away.
+ * Cities enabled in Firestore but not yet in cities.js fall back to the GTA
+ * centre, which is wrong-but-bounded rather than confidently wrong.
+ */
+function cityCenter(name) {
+  return CITY_BY_NAME.get((name || "").trim().toLowerCase())?.center ?? GTA_CENTER;
+}
+
+/** Escape a city name for use inside a RegExp (e.g. "Guelph/Eramosa"). */
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Selectable phone country codes, keyed off the Firebase environment (project).
 // PROD (prolper-apps) is Canada-only — our only market. Every other environment
@@ -114,6 +164,14 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   );
 
   const [step, setStep] = useState(0);
+  // Served cities, loaded once from Firestore `provinces` (single source of truth).
+  const [enabledCities, setEnabledCities] = useState(FALLBACK_CITIES);
+  useEffect(() => {
+    let alive = true;
+    loadEnabledCities().then((m) => { if (alive) setEnabledCities(m); });
+    return () => { alive = false; };
+  }, []);
+  const cityServed = (c) => enabledCities.has((c || "").trim().toLowerCase());
   const [form, setForm] = useState({
     serviceId: validInitial,
     serviceQuery: "",
@@ -188,13 +246,13 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
-  const addressReady = !!form.address && form.city.toLowerCase() === SUPPORTED_CITY;
+  const addressReady = !!form.address && cityServed(form.city);
   const contactReady = form.name.trim().length > 1 && phoneOk; // name + valid number
   const canContinue = () => {
     switch (stepKey) {
       case "service": return !!form.serviceId;
       case "when":
-        return !!form.address && form.city.toLowerCase() === SUPPORTED_CITY
+        return !!form.address && cityServed(form.city)
           && !!form.date && !!form.timeSlot
           && !(form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(form.date));
       case "details": return form.details.trim().length > 2; // text required; photos optional
@@ -392,8 +450,8 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
       )}
 
       {stepKey === "when" && (
-        <StepShell icon="bi-geo-alt-fill" title="Where and when?" sub="Your address and a preferred time. We currently serve Mississauga, ON only.">
-          <AddressStep form={form} set={set} onConfirm={() => {
+        <StepShell icon="bi-geo-alt-fill" title="Where and when?" sub="Your address and a preferred time. We currently serve the Greater Toronto Area (GTA).">
+          <AddressStep form={form} set={set} enabledCities={enabledCities} onConfirm={() => {
             // Address just picked — if date + time are already set, move on.
             if (form.date && form.timeSlot && !(form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(form.date))) advanceSoon(500);
           }} />
@@ -657,13 +715,41 @@ function SummaryItem({ active, done, icon, label, value, onClick, last }) {
   );
 }
 
-function AddressStep({ form, set, onConfirm }) {
+function AddressStep({ form, set, onConfirm, enabledCities }) {
   const { ready, error } = useGoogleMaps();
+  const cities = enabledCities || FALLBACK_CITIES;
+  const served = (c) => cities.has((c || "").trim().toLowerCase());
+
+  /**
+   * Which served city (if any) a free-text address names — manual-entry only.
+   *
+   * A plain substring scan is wrong here: "45 King St, Oshawa" contains "king",
+   * and several of our cities double as very common GTA street names (King,
+   * Brock, Markham, Aurora). So:
+   *   - require a word boundary, so "Kingston Rd" never matches King; and
+   *   - take the LAST match in the string, because an address puts the street
+   *     first and the city last ("123 Brock St, Whitby" -> Whitby), breaking
+   *     ties on the longer name so "Richmond Hill" beats a bare "Richmond".
+   */
+  const matchCity = (text) => {
+    const t = (text || "").toLowerCase();
+    let best = null;
+    for (const [lower, proper] of cities) {
+      const re = new RegExp(`(^|[^a-z])${escapeRe(lower)}(?![a-z])`, "g");
+      for (let m = re.exec(t); m; m = re.exec(t)) {
+        const at = m.index + m[1].length;
+        if (!best || at > best.at || (at === best.at && lower.length > best.len)) {
+          best = { proper, at, len: lower.length };
+        }
+      }
+    }
+    return best ? best.proper : "";
+  };
   const [query, setQuery] = useState(form.address || "");
   const [preds, setPreds] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [unsupported, setUnsupported] = useState(""); // city name when not Mississauga
+  const [unsupported, setUnsupported] = useState(""); // city name when we don't serve it
   const [placesFailed, setPlacesFailed] = useState(false); // autocomplete call errored
   const placesRef = useRef(null); // google.maps.places namespace (new API)
   const sessionRef = useRef(null);
@@ -681,16 +767,18 @@ function AddressStep({ form, set, onConfirm }) {
     } catch { /* fall back to manual entry */ }
   }, [ready]);
 
-  // Manual fallback: accept the address only if it mentions Mississauga.
+  // Manual fallback: accept the address only if it names a city we serve.
   const onManualChange = (v) => {
     setQuery(v);
-    const isMiss = v.toLowerCase().includes(SUPPORTED_CITY);
-    if (isMiss && v.trim().length > 6) {
+    const matched = matchCity(v);
+    if (matched && v.trim().length > 6) {
       setUnsupported("");
-      // Use Mississauga-centre coordinates so the booking has a valid geoPoint
-      // even without autocomplete (backend requires serviceGeoPoint). No postal
-      // code available from free text — the app resolves it later by geocoding.
-      set({ address: v.trim(), city: "Mississauga", province: "ON", postalCode: "", lat: MISSISSAUGA_CENTER.lat, lng: MISSISSAUGA_CENTER.lng });
+      // Fallback coords are that CITY's centre, not a single fixed point, so a
+      // Brock or Clarington job fans out to pros near the customer rather than
+      // to Mississauga. No postal code from free text — the app resolves it
+      // later by geocoding the address the customer typed.
+      const c = cityCenter(matched);
+      set({ address: v.trim(), city: matched, province: "ON", postalCode: "", lat: c.lat, lng: c.lng });
     } else {
       set({ address: "", city: "", province: "", postalCode: "", lat: null, lng: null });
     }
@@ -714,12 +802,14 @@ function AddressStep({ form, set, onConfirm }) {
       setLoading(true);
       try {
         // New Places API — AutocompleteSuggestion (the AutocompleteService replacement).
-        // Bias toward the Mississauga area (soft), restrict country to Canada.
+        // Soft-bias to the GTA bounding box, restrict country to Canada. Bias
+        // (not restriction) so an out-of-area address still resolves and gets a
+        // proper "coming soon" message instead of vanishing from the results.
         const { suggestions } =
           await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
             input: v.trim(),
             includedRegionCodes: ["ca"],
-            locationBias: { north: 43.70, south: 43.47, east: -79.53, west: -79.82 },
+            locationBias: GTA_BOUNDS,
             sessionToken: sessionRef.current,
           });
         const list = (suggestions || [])
@@ -756,7 +846,7 @@ function AddressStep({ form, set, onConfirm }) {
         .filter(Boolean).join(" ").trim();
       const lat = place.location?.lat?.() ?? null;
       const lng = place.location?.lng?.() ?? null;
-      if (city.toLowerCase() !== SUPPORTED_CITY) {
+      if (!served(city)) {
         setUnsupported(city || "your area");
         set({ address: "", city: "", province: "", postalCode: "", lat: null, lng: null });
         return;
@@ -769,7 +859,7 @@ function AddressStep({ form, set, onConfirm }) {
     } catch { /* keep manual value */ }
   };
 
-  const confirmed = form.city.toLowerCase() === SUPPORTED_CITY && form.address;
+  const confirmed = served(form.city) && form.address;
 
   return (
     <div className="bk-field bk-addr">
@@ -777,7 +867,7 @@ function AddressStep({ form, set, onConfirm }) {
         <div className="bk-input-icon">
           <i className="bi bi-geo-alt" />
           <input
-            placeholder={manualMode ? "Enter your full address in Mississauga, ON…" : ready ? "Start typing your address…" : "Loading address search…"}
+            placeholder={manualMode ? "Enter your full address in the GTA…" : ready ? "Start typing your address…" : "Loading address search…"}
             value={query}
             onChange={(e) => (manualMode ? onManualChange(e.target.value) : onChange(e.target.value))}
             onFocus={() => !manualMode && preds.length && setOpen(true)}
@@ -812,12 +902,12 @@ function AddressStep({ form, set, onConfirm }) {
             <i className="bi bi-clock-history" />
             <div>
               <strong>Coming soon to {unsupported} 🚧</strong>
-              <span>We're currently serving <b>Mississauga, ON</b> only. Get the app and we'll notify you when we launch in your area.</span>
+              <span>We're not serving {unsupported} yet — we currently cover the Greater Toronto Area. Get the app and we'll notify you when we launch in your area.</span>
             </div>
           </div>
         )}
 
-        {manualMode && !confirmed && <small className="bk-hint">Address autocomplete is blocked in this browser, so type your full Mississauga address to continue.</small>}
+        {manualMode && !confirmed && <small className="bk-hint">Address autocomplete is blocked in this browser, so type your full address to continue.</small>}
         {!manualMode && !confirmed && !unsupported && <small className="bk-hint">Pick a suggestion so we can match you with local pros.</small>}
     </div>
   );
