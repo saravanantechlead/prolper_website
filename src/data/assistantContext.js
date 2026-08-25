@@ -127,4 +127,4 @@ export const QUICK_REPLIES = [
 ];
 
 export const GREETING =
-  "Hi! I'm the Prolper Helper. I can explain how booking works, check whether we cover your city, or help you pick the right service.";
+  "Hi! Ask me anything about Prolper. I can explain how booking works, check whether we cover your city, or help you pick the right service.";

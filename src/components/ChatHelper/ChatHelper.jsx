@@ -183,7 +183,7 @@ export default function ChatHelper() {
       <button
         type="button"
         className={`ch-fab ${open ? "is-open" : ""} ${onBooking ? "is-left" : ""}`}
-        aria-label={open ? "Close chat helper" : "Open chat helper"}
+        aria-label={open ? "Close help" : "Ask for help"}
         aria-expanded={open}
         onClick={() => {
           setOpen((o) => { if (!o) trackChatOpened(location.pathname); return !o; });
@@ -195,13 +195,13 @@ export default function ChatHelper() {
       <div
         className={`ch-panel ${open ? "is-open" : ""} ${onBooking ? "is-left" : ""}`}
         role="dialog"
-        aria-label="Prolper Helper"
+        aria-label="Ask for help"
         aria-hidden={!open}
       >
         <header className="ch-head">
           <span className="ch-head-dot" aria-hidden="true" />
           <div className="ch-head-text">
-            <strong>Prolper Helper</strong>
+            <strong>Ask for help</strong>
             <small>{unavailable ? "Answering from our FAQs" : "Answers about services & booking"}</small>
           </div>
           <button type="button" className="ch-close" aria-label="Close" onClick={() => setOpen(false)}>
