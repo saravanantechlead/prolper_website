@@ -189,7 +189,7 @@ const Privacy = () => {
               <h6 className="pp-footer-col-title">Company</h6>
               <Link to="/"                className="pp-footer-link">Home</Link>
               <a href="mailto:contact@prolper.com" className="pp-footer-link">contact@prolper.com</a>
-              <span className="pp-footer-link-text">Mississauga, Ontario, Canada</span>
+              <span className="pp-footer-link-text">Guelph, Ontario, Canada</span>
             </div>
           </div>
 

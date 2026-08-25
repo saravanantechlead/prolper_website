@@ -137,7 +137,7 @@ const FooterSection = () => {
               </p>
               <div className="nh-footer-loc">
                 <i className="bi bi-geo-alt-fill"></i>
-                <span>Mississauga, Ontario, Canada</span>
+                <span>Guelph, Ontario, Canada</span>
               </div>
               <div className="nh-footer-apps">
                 <a href={appLinks.customer_ios} target="_blank" rel="noreferrer" className="nh-footer-app" onClick={() => trackAppDownloadClick("ios", "footer", "customer")}>

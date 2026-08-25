@@ -70,7 +70,7 @@ const ContactSection = () => {
               </div>
               <div className="nh-contact-row">
                 <div className="nh-contact-row-icon"><i className="bi bi-geo-alt-fill"></i></div>
-                <span>Mississauga, Canada</span>
+                <span>Guelph, Canada</span>
               </div>
             </div>
             <div className="nh-responds">
