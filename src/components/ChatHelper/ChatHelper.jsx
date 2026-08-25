@@ -57,6 +57,20 @@ function RichText({ text }) {
 // Keeps one visitor from burning the project's Gemini quota by holding Enter.
 const MAX_TURNS = 25;
 
+/* The AI path can HANG rather than fail — App Check's reCAPTCHA can sit
+   unresolved, and a stalled stream never rejects. Without a ceiling the user
+   watches typing dots forever and the FAQ fallback never runs, which is worse
+   than having no AI at all. Any stall past this becomes a normal error. */
+const AI_TIMEOUT_MS = 10000;
+
+const withTimeout = (promise, ms, label) =>
+  Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+    ),
+  ]);
+
 export default function ChatHelper() {
   const location = useLocation();
   // The booking funnel puts Firebase's invisible-reCAPTCHA badge bottom-right,
@@ -72,6 +86,10 @@ export default function ChatHelper() {
 
   const chatRef = useRef(null);   // Gemini ChatSession, created on first send
   const remoteFaqs = useRef({ safe: [], all: [] }); // team FAQs from Firestore
+  // Once the AI tier has failed, don't pay the timeout again on every message.
+  // If App Check or AI Logic is misconfigured it will fail identically all
+  // session, so the first message absorbs the wait and the rest are instant.
+  const aiDown = useRef(false);
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -106,6 +124,7 @@ export default function ChatHelper() {
     trackChatMessageSent(location.pathname);
 
     try {
+      if (aiDown.current) throw new Error("ai tier disabled for this session");
       if (!chatRef.current) {
         // The page the visitor is on is real context — someone asking "do you
         // cover my area?" from /service/painting/oakville means Oakville.
@@ -117,7 +136,9 @@ export default function ChatHelper() {
         );
         chatRef.current = model.startChat({ history: [] });
       }
-      const result = await chatRef.current.sendMessageStream(q);
+      const result = await withTimeout(
+        chatRef.current.sendMessageStream(q), AI_TIMEOUT_MS, "chat request"
+      );
       let acc = "";
       for await (const chunk of result.stream) {
         acc += chunk.text() ?? "";
@@ -132,6 +153,7 @@ export default function ChatHelper() {
       console.error("[chat]", err);
       trackChatFailed(err?.code || err?.message);
       chatRef.current = null; // don't reuse a session that may be half-open
+      aiDown.current = true;
       setUnavailable(true);
 
       // Tier 2: answer it ourselves before falling back to "contact us".

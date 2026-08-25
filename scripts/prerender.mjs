@@ -91,6 +91,25 @@ try {
           else seen.add(key);
         }
       };
+      // App Check's reCAPTCHA injects a badge, iframes and a script into
+      // <body>, OUTSIDE #root — so React never cleans them up and they get
+      // captured in the snapshot. On a real page load reCAPTCHA then tries to
+      // render into a container that already has a widget, throws "placeholder
+      // element must be empty", and never resolves: the chat hangs forever
+      // instead of failing over to its FAQ answers. Strip them here.
+      for (const el of document.querySelectorAll(
+        'script[src*="recaptcha"], iframe[src*="recaptcha"], .grecaptcha-badge, ' +
+        '[id^="g-recaptcha"], textarea#g-recaptcha-response'
+      )) {
+        if (!el.closest("#root")) el.remove();
+      }
+      // Any now-empty wrapper divs grecaptcha left directly on <body>.
+      for (const el of [...document.body.children]) {
+        if (el.tagName === "DIV" && !el.id && !el.className && !el.children.length && !el.textContent.trim()) {
+          el.remove();
+        }
+      }
+
       dedupe("title", () => "title");
       dedupe("meta[property^='og:'], meta[name^='twitter:'], meta[name='description']",
         (el) => el.getAttribute("property") || el.getAttribute("name"));

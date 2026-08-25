@@ -35,8 +35,22 @@ const app = initializeApp(firebaseConfig);
  * env var so a missing key degrades the chat rather than breaking the site:
  * Firestore and Auth aren't App Check-enforced, so they keep working.
  */
+/*
+ * DANGER: App Check is all-or-nothing across the SDK. Once initialized, the
+ * Firestore/Auth/Storage clients WAIT for an App Check token before sending
+ * any request. If attestation can't complete — a bad reCAPTCHA secret, an
+ * unregistered app — getToken never resolves and every Firestore read on the
+ * site silently stops: the booking city gate, the chat's FAQs, and the legal
+ * and privacy pages, which load their markdown at runtime.
+ *
+ * That is exactly what happened in production, so initialization now needs an
+ * explicit opt-in as well as a key. Turn VITE_FIREBASE_APPCHECK_ENABLED on
+ * only after confirming the App Check exchange returns 200 — never on the
+ * assumption that the console config looks right.
+ */
 const APPCHECK_SITE_KEY = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
-if (APPCHECK_SITE_KEY) {
+const APPCHECK_ENABLED = import.meta.env.VITE_FIREBASE_APPCHECK_ENABLED === "true";
+if (APPCHECK_SITE_KEY && APPCHECK_ENABLED) {
   // On localhost, register the token this prints in Console > App Check >
   // Website (web) > Manage debug tokens, or local dev gets 401s.
   if (import.meta.env.DEV) {
@@ -60,7 +74,8 @@ if (APPCHECK_SITE_KEY) {
   }
 } else if (import.meta.env.DEV) {
   console.warn(
-    "[appcheck] VITE_FIREBASE_APPCHECK_SITE_KEY is not set — the chat helper will fall back to its FAQ answers."
+    "[appcheck] disabled (needs VITE_FIREBASE_APPCHECK_SITE_KEY and VITE_FIREBASE_APPCHECK_ENABLED=true). " +
+    "The chat falls back to its FAQ answers; every other Firestore-backed feature works normally."
   );
 }
 
