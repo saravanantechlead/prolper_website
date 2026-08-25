@@ -82,7 +82,6 @@ export default function ChatHelper() {
   const [msgs, setMsgs] = useState([{ role: "model", text: GREETING }]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
 
   const chatRef = useRef(null);   // Gemini ChatSession, created on first send
   const remoteFaqs = useRef({ safe: [], all: [] }); // team FAQs from Firestore
@@ -154,7 +153,6 @@ export default function ChatHelper() {
       trackChatFailed(err?.code || err?.message);
       chatRef.current = null; // don't reuse a session that may be half-open
       aiDown.current = true;
-      setUnavailable(true);
 
       // Tier 2: answer it ourselves before falling back to "contact us".
       const local = answerFromFaq(q, remoteFaqs.current.safe);
@@ -202,7 +200,7 @@ export default function ChatHelper() {
           <span className="ch-head-dot" aria-hidden="true" />
           <div className="ch-head-text">
             <strong>Ask for help</strong>
-            <small>{unavailable ? "Answering from our FAQs" : "Answers about services & booking"}</small>
+            <small>Answers about services &amp; booking</small>
           </div>
           <button type="button" className="ch-close" aria-label="Close" onClick={() => setOpen(false)}>
             <i className="bi bi-x-lg" />
