@@ -3,8 +3,22 @@ import { Link } from "react-router-dom";
 import useAppLinks from "../../hooks/useAppLinks";
 import useQrLinks from "../../hooks/useQrLinks";
 import { trackAppDownloadClick } from "../../analytics";
-import customerAppImg from "../../assets/iphone customer app.png";
-import businessAppImg from "../../assets/iphone business icon.png";
+/* Phone screenshots as responsive WebP. The originals were 1408x3054 PNGs
+   (2.9 MB and 4.8 MB) rendering into a 276px-wide frame — ~26x more pixels
+   than any screen can show. Widths cover 1x/2x/3x of that frame. */
+import customerApp420 from "../../assets/iphone-customer-420.webp";
+import customerApp560 from "../../assets/iphone-customer-560.webp";
+import customerApp840 from "../../assets/iphone-customer-840.webp";
+import businessApp420 from "../../assets/iphone-pro-420.webp";
+import businessApp560 from "../../assets/iphone-pro-560.webp";
+import businessApp840 from "../../assets/iphone-pro-840.webp";
+
+const customerAppImg = customerApp560;
+const businessAppImg = businessApp560;
+const CUSTOMER_SRCSET = `${customerApp420} 420w, ${customerApp560} 560w, ${customerApp840} 840w`;
+const PRO_SRCSET = `${businessApp420} 420w, ${businessApp560} 560w, ${businessApp840} 840w`;
+// The frame is a fixed ~276px column, so one size hint covers every viewport.
+const PHONE_SIZES = "276px";
 import "./GetAppSection.css";
 
 /* App-brand tiles live in /public (spaces encoded). */
@@ -91,11 +105,29 @@ const GetAppSection = () => {
         <div className="nh-getapp-phones" data-active={variant}>
           <div className="nh-gphone nh-gphone-customer">
             <span className="nh-gphone-island"></span>
-            <img src={customerAppImg} alt="The Prolper customer app" loading="lazy" />
+            <img
+              src={customerAppImg}
+              srcSet={CUSTOMER_SRCSET}
+              sizes={PHONE_SIZES}
+              alt="The Prolper customer app"
+              width="1408"
+              height="3054"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="nh-gphone nh-gphone-pro">
             <span className="nh-gphone-island"></span>
-            <img src={businessAppImg} alt="The Prolper Pro app" loading="lazy" />
+            <img
+              src={businessAppImg}
+              srcSet={PRO_SRCSET}
+              sizes={PHONE_SIZES}
+              alt="The Prolper Pro app"
+              width="1408"
+              height="3054"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="nh-getapp-appicon" key={variant + "-icon"}>
             <img src={v.icon} alt={v.iconAlt} loading="lazy" />

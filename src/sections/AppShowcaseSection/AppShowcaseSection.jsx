@@ -1,6 +1,11 @@
 import React, { useState } from "react";
-import customerAppImg from "../../assets/iphone customer app.png";
-import businessAppImg from "../../assets/iphone business icon.png";
+/* NOTE: this section is currently unused (the home page renders
+   GetAppSection instead). Kept on the optimised WebP screenshots anyway, so
+   reviving it can't quietly reintroduce 7.7 MB of PNGs. */
+import customerAppImg from "../../assets/iphone-customer-560.webp";
+import customerApp840 from "../../assets/iphone-customer-840.webp";
+import businessAppImg from "../../assets/iphone-pro-560.webp";
+import businessApp840 from "../../assets/iphone-pro-840.webp";
 import "./AppShowcaseSection.css";
 
 const FEATURES = [
@@ -71,14 +76,14 @@ const AppShowcaseSection = () => {
             <div className={`nh-phone-shell ${showProvider ? "nh-shell-back" : "nh-shell-front"}`}>
               <div className="nh-iphone">
                 <div className="nh-iphone-island"></div>
-                <img src={customerAppImg} alt="Prolper Customer App" className="nh-iphone-real-screen" />
+                <img src={customerAppImg} srcSet={`${customerAppImg} 560w, ${customerApp840} 840w`} sizes="276px" alt="Prolper Customer App" className="nh-iphone-real-screen" width="1408" height="3054" loading="lazy" decoding="async" />
                 <div className="nh-iphone-bar"></div>
               </div>
             </div>
             <div className={`nh-phone-shell ${showProvider ? "nh-shell-front" : "nh-shell-back"}`}>
               <div className="nh-iphone">
                 <div className="nh-iphone-island"></div>
-                <img src={businessAppImg} alt="Prolper Business App" className="nh-iphone-real-screen" />
+                <img src={businessAppImg} srcSet={`${businessAppImg} 560w, ${businessApp840} 840w`} sizes="276px" alt="Prolper Business App" className="nh-iphone-real-screen" width="1408" height="3054" loading="lazy" decoding="async" />
                 <div className="nh-iphone-bar"></div>
               </div>
             </div>
