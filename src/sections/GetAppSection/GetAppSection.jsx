@@ -110,8 +110,8 @@ const GetAppSection = () => {
               srcSet={CUSTOMER_SRCSET}
               sizes={PHONE_SIZES}
               alt="The Prolper customer app"
-              width="852"
-              height="1846"
+              width="853"
+              height="1844"
               loading="lazy"
               decoding="async"
             />
