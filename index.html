@@ -15,6 +15,44 @@
       }
     </script>
 
+    <!-- Google Tag Manager — Prolper Website (GTM-NTVN7V6K).
+         Deliberately additive: GA4 and the Meta Pixel above still fire from this
+         file. Putting a GA4 tag in the container while gtag.js is also here
+         would double-count every hit, which is worse than no GTM because the
+         numbers still look plausible. Migrate them one at a time later, each
+         removed from this file in the same deploy its container tag goes live.
+         Same localhost guard as GA4 so local dev and the pre-render stay out. -->
+    <script>
+      if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-NTVN7V6K');
+      }
+    </script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Meta Pixel — Prolper. The ID is substituted by Vite from
+         VITE_META_PIXEL_ID; when that variable is absent the placeholder
+         survives verbatim, fails the digits test below, and nothing loads. The
+         same localhost guard as GA4 keeps dev traffic and the build-time
+         pre-render out of the numbers. -->
+    <script>
+      (function () {
+        var id = '%VITE_META_PIXEL_ID%';
+        if (!/^[0-9]{6,}$/.test(id)) return;
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+        (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', id);
+        window.fbq('track', 'PageView');
+      })();
+    </script>
+
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -193,6 +231,10 @@
 
   </head>
   <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NTVN7V6K"
+      height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
