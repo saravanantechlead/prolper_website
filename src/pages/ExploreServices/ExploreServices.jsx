@@ -1,10 +1,12 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { SERVICES } from "../../data/siteContent";
+import { SERVICE_AREA_LABEL } from "../../data/cities";
 import ServiceSearch from "../../components/ServiceSearch/ServiceSearch";
 import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./ExploreServices.css";
+import { trackCategoryOpened } from "../../analytics";
 
 /* /services — browse-everything page: search on top, every service as a card. */
 const ExploreServices = () => {
@@ -13,8 +15,8 @@ const ExploreServices = () => {
   return (
     <div className="ex-page">
       <Seo
-        title="Explore Services Across the GTA | Prolper"
-        description="Browse every service Prolper offers across the Greater Toronto Area — handyman, cleaning, painting, car detailing, pet care, CPA, tutoring and fitness. Search what you need and book a local pro in minutes."
+        title="Explore Services Across the GTA & SW Ontario | Prolper"
+        description="Browse every service Prolper offers across the GTA and Southwestern Ontario — handyman, cleaning, painting, car detailing, pet care, CPA, tutoring and fitness. Search what you need and book a local pro in minutes."
         path="/services"
       />
 
@@ -22,7 +24,7 @@ const ExploreServices = () => {
       <section className="ex-hero">
         <div className="ex-hero-inner">
           <h1 className="ex-title">Prolper keeps your life running, at home and beyond.</h1>
-          <p className="ex-sub">Search what you need, or browse everything we offer across the GTA.</p>
+          <p className="ex-sub">Search what you need, or browse everything we offer across {SERVICE_AREA_LABEL}.</p>
           <ServiceSearch showChips={true} />
         </div>
       </section>
@@ -35,7 +37,10 @@ const ExploreServices = () => {
               key={s.id}
               className="ex-card"
               style={{ "--accent": s.accent }}
-              onClick={() => navigate(`/service/${s.id}`)}
+              onClick={() => {
+                trackCategoryOpened(s.id, "explore_services");
+                navigate(`/service/${s.id}`);
+              }}
               aria-label={`Book ${s.name}`}
             >
               <span className="ex-card-img">

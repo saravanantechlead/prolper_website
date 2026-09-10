@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { db } from "../firebase";
-import { doc, getDoc } from "firebase/firestore";
 
 /* App store links live in Firestore at config/links:
    { customer_ios, customer_android, business_ios, business_android }.
@@ -24,6 +22,12 @@ export default function useAppLinks() {
     let alive = true;
     (async () => {
       try {
+        /* PERF: imported here rather than at module scope. A static import
+           pulled the ~590 KB Firebase SDK into the chunk graph of every page,
+           where Vite then modulepreloaded it and it competed for bandwidth
+           with the LCP image. The fallback above covers the extra tick. */
+        const { firestoreApi } = await import("../firebase");
+        const { db, doc, getDoc } = await firestoreApi();
         const snap = await getDoc(doc(db, "config", "links"));
         if (!snap.exists()) throw new Error("config/links missing");
         const d = snap.data() || {};

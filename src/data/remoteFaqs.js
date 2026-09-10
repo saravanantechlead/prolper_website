@@ -23,8 +23,6 @@
    faqAnswers.js, which are generated from the real service and city lists.
    Fixing them in Firestore is the real fix; this is the seatbelt.
    ────────────────────────────────────────────────────────── */
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "../firebase";
 import { contradictsSite } from "./faqAnswers.js";
 
 let cache = null; // Promise<{safe, all}>, one fetch per session.
@@ -45,6 +43,10 @@ export function loadRemoteFaqs() {
   if (cache) return cache;
   cache = (async () => {
     try {
+      /* PERF: imported on first use — the chat helper is the only caller, and
+         a static import put the Firebase SDK on every page's critical path. */
+      const { firestoreApi } = await import("../firebase");
+      const { db, collection, getDocs, query, where } = await firestoreApi();
       const snap = await getDocs(
         query(collection(db, "faqs"), where("userType", "==", "customer"))
       );

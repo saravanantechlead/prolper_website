@@ -4,9 +4,10 @@ import BookingFlow from "../../components/BookingFlow/BookingFlow";
 import useQrLinks from "../../hooks/useQrLinks";
 import { SERVICE_CONTENT, relatedServices } from "../../data/services";
 import { NEIGHBORHOODS, NEIGHBORHOOD_SLUGS, LOCAL_SERVICE_IDS } from "../../data/neighborhoods";
-import { CITIES, CITY_SLUGS, CITIES_BY_REGION, SERVICE_AREA_LABEL } from "../../data/cities";
+import { CITIES, CITY_SLUGS, CITIES_BY_REGION, SERVICE_AREA_LABEL, SERVICE_AREA_SHORT } from "../../data/cities";
 import useAppLinks from "../../hooks/useAppLinks";
-import { trackAppDownloadClick } from "../../analytics";
+import { trackStoreOpened } from "../../analytics";
+import { trackServiceViewed, trackHelpOpened } from "../../analytics";
 import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./ServiceLanding.css";
@@ -20,6 +21,13 @@ const ServiceLanding = () => {
   const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => { window.scrollTo(0, 0); setOpenFaq(0); }, [id, area]);
+
+  // This page is the only place on the site where someone looks at one specific
+  // service rather than browsing a grid — which is exactly what Meta's
+  // ViewContent means, so it's the one that has to fire here.
+  useEffect(() => {
+    if (id) trackServiceViewed(id, area ? "area_page" : "service_page");
+  }, [id, area]);
 
   const svc = SERVICE_CONTENT[id];
 
@@ -38,7 +46,7 @@ const ServiceLanding = () => {
   }
 
   // Optional place dimension on /service/:id/:area. One route, two tiers:
-  // a GTA city (cities.js) or a Mississauga neighbourhood (neighborhoods.js).
+  // a served city (cities.js) or a Mississauga neighbourhood (neighborhoods.js).
   // Slugs are guaranteed not to collide — neighborhoods.js throws if they do.
   const city = area ? CITIES[area] : null;
   const hood = area && !city ? NEIGHBORHOODS[area] : null;
@@ -50,7 +58,7 @@ const ServiceLanding = () => {
           <i className="bi bi-geo-alt"></i>
           <h1>Area not found</h1>
           <p>We couldn't find that area. See {svc.title} across {SERVICE_AREA_LABEL} instead.</p>
-          <Link to={`/service/${svc.id}`} className="sl-btn sl-btn-primary">{svc.title} in the GTA</Link>
+          <Link to={`/service/${svc.id}`} className="sl-btn sl-btn-primary">{svc.title} in {SERVICE_AREA_SHORT}</Link>
         </div>
       </div>
     );
@@ -116,7 +124,7 @@ const ServiceLanding = () => {
           ? `${svc.title} in ${city.name}, ON | Book a Local Pro | Prolper`
           : hood
           ? `${svc.title} in ${hood.name}, Mississauga | Book a Local Pro | Prolper`
-          : `${svc.title} in the GTA | Book a Local Pro | Prolper`}
+          : `${svc.title} in ${SERVICE_AREA_SHORT} | Book a Local Pro | Prolper`}
         description={city
           ? `Book ${svc.title.toLowerCase()} services in ${city.name}, Ontario. Get matched with a rated local pro who already works ${city.name} — ${city.blurb}. Request online in minutes, then finish in the app.`
           : hood
@@ -162,11 +170,11 @@ const ServiceLanding = () => {
             )}
 
             <div className="sl-cta">
-              <a href={appLinks.customer_ios} className="sl-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "service_landing_hero", "customer")}>
+              <a href={appLinks.customer_ios} className="sl-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("ios", "service_landing_hero", "customer")}>
                 <i className="bi bi-apple"></i>
                 <div><small>Download on the</small><strong>App Store</strong></div>
               </a>
-              <a href={appLinks.customer_android} className="sl-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "service_landing_hero", "customer")}>
+              <a href={appLinks.customer_android} className="sl-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("android", "service_landing_hero", "customer")}>
                 <i className="bi bi-google-play"></i>
                 <div><small>GET IT ON</small><strong>Google Play</strong></div>
               </a>
@@ -257,7 +265,10 @@ const ServiceLanding = () => {
             <div className="sl-faq-list">
               {svc.faqs.map((f, i) => (
                 <div className={`sl-faq-item ${openFaq === i ? "is-open" : ""}`} key={f.q}>
-                  <button className="sl-faq-q" onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>
+                  <button className="sl-faq-q" onClick={() => {
+                    if (openFaq !== i) trackHelpOpened(f.q, "service_landing");
+                    setOpenFaq(openFaq === i ? -1 : i);
+                  }}>
                     <span>{f.q}</span>
                     <i className={`bi ${openFaq === i ? "bi-dash-lg" : "bi-plus-lg"}`}></i>
                   </button>
@@ -275,14 +286,21 @@ const ServiceLanding = () => {
           <div className="nh-section-inner">
             <div className="sl-head">
               <span className="sl-head-eyebrow">Areas we serve</span>
-              <h2 className="sl-head-title">{svc.title} across the GTA</h2>
+              <h2 className="sl-head-title">{svc.title} across {SERVICE_AREA_LABEL}</h2>
             </div>
 
-            {/* City tier, grouped by region so 25 links stay scannable. */}
+            {/* City tier, grouped by region so the links stay scannable. */}
             {CITIES_BY_REGION.map(({ region, slugs }) => (
               <div key={region} className="sl-areas-region">
                 <h3 className="sl-areas-region-name">
-                  {region === "Toronto" ? "City of Toronto" : `${region} Region`}
+                  {/* Hamilton and Guelph are single-tier cities, not regions:
+                      "Hamilton Region" does not exist. A group of one whose
+                      city name is the group name reads as "City of X". */}
+                  {region === "Toronto"
+                    ? "City of Toronto"
+                    : slugs.length === 1 && CITIES[slugs[0]].name === region
+                      ? `City of ${region}`
+                      : `${region} Region`}
                 </h3>
                 <div className="sl-areas-grid">
                   {slugs.map((s) => (
@@ -359,11 +377,11 @@ const ServiceLanding = () => {
               </Link>
             </div>
             <div className="sl-cta">
-              <a href={appLinks.customer_ios} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "service_landing_final", "customer")}>
+              <a href={appLinks.customer_ios} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("ios", "service_landing_final", "customer")}>
                 <i className="bi bi-apple"></i>
                 <div><small>Download on the</small><strong>App Store</strong></div>
               </a>
-              <a href={appLinks.customer_android} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "service_landing_final", "customer")}>
+              <a href={appLinks.customer_android} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("android", "service_landing_final", "customer")}>
                 <i className="bi bi-google-play"></i>
                 <div><small>GET IT ON</small><strong>Google Play</strong></div>
               </a>

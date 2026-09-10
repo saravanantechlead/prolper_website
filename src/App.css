@@ -2,17 +2,17 @@
    1. COLOR PALETTE & VARIABLES
    ========================================================================== */
 :root {
-  --ios-black: #000000;
-  --ios-gray-nav: rgba(28, 28, 30, 0.72);
-  --ios-border: rgba(255, 255, 255, 0.12);
-  --ios-glow: rgba(255, 255, 255, 0.4);
-  --teal-primary: #14b8a6;
-  --teal-hover: #0d9488;
-  --teal-light: #f0fdfa;
-  --text-main: #1e293b;
-  --text-muted: #64748b;
-  --nav-bg: rgba(15, 15, 15, 0.75);
-  --nav-bg-scrolled: rgba(0, 0, 0, 0.95);
+  --ios-black: var(--black);
+  --ios-gray-nav: rgba(var(--legacy-1c1c1e-rgb), 0.72);
+  --ios-border: rgba(var(--surface-rgb), 0.12);
+  --ios-glow: rgba(var(--surface-rgb), 0.4);
+  --teal-primary: var(--brand);
+  --teal-hover: var(--brand-strong);
+  --teal-light: var(--brand-tint);
+  --text-main: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --nav-bg: rgba(var(--black-rgb), 0.75);
+  --nav-bg-scrolled: rgba(var(--black-rgb), 0.95);
   --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -38,30 +38,30 @@ html, body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(20, 184, 166, 0.35);
+  background: rgba(var(--brand-rgb), 0.35);
   border-radius: 100px;
   transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(20, 184, 166, 0.75);
+  background: rgba(var(--brand-rgb), 0.75);
 }
 
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(20, 184, 166, 0.35) transparent;
+  scrollbar-color: rgba(var(--brand-rgb), 0.35) transparent;
 }
 
 /* ==========================================================================
    2. NAVBAR STYLES — floating pill
    ========================================================================== */
 .ios-nav {
-  background: rgba(0, 0, 0, 0.82) !important;
+  background: rgba(var(--black-rgb), 0.82) !important;
   backdrop-filter: blur(48px) saturate(160%) brightness(0.75);
   -webkit-backdrop-filter: blur(48px) saturate(160%) brightness(0.75);
   border-radius: 20px !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(var(--surface-rgb), 0.10) !important;
   padding: 15px 28px !important;
   top: 16px !important;
   left: 50% !important;
@@ -71,24 +71,24 @@ html, body {
   max-width: 1240px !important;
   z-index: 1050;
   box-shadow:
-    0 2px 8px rgba(0,0,0,0.3),
-    0 8px 32px rgba(0,0,0,0.4),
-    0 32px 72px rgba(0,0,0,0.25),
-    inset 0 1px 0 rgba(255,255,255,0.14),
-    inset 0 -1px 0 rgba(0,0,0,0.4);
+    0 2px 8px rgba(var(--black-rgb),0.3),
+    0 8px 32px rgba(var(--black-rgb),0.4),
+    0 32px 72px rgba(var(--black-rgb),0.25),
+    inset 0 1px 0 rgba(var(--surface-rgb),0.14),
+    inset 0 -1px 0 rgba(var(--black-rgb),0.4);
   transition: var(--transition-smooth);
 }
 
 .nav-scrolled {
-  background: rgba(0, 0, 0, 0.92) !important;
+  background: rgba(var(--black-rgb), 0.92) !important;
   backdrop-filter: blur(56px) saturate(140%) brightness(0.65) !important;
   -webkit-backdrop-filter: blur(56px) saturate(140%) brightness(0.65) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(var(--surface-rgb), 0.08) !important;
   box-shadow:
-    0 4px 16px rgba(0,0,0,0.45),
-    0 20px 56px rgba(0,0,0,0.5),
-    inset 0 1px 0 rgba(255,255,255,0.10),
-    inset 0 -1px 0 rgba(0,0,0,0.5) !important;
+    0 4px 16px rgba(var(--black-rgb),0.45),
+    0 20px 56px rgba(var(--black-rgb),0.5),
+    inset 0 1px 0 rgba(var(--surface-rgb),0.10),
+    inset 0 -1px 0 rgba(var(--black-rgb),0.5) !important;
   padding: 14px 40px !important;
 }
 
@@ -101,14 +101,14 @@ html, body {
 
 .ios-logo:hover {
   transform: scale(1.06);
-  filter: brightness(0) invert(1) drop-shadow(0 0 10px rgba(255,255,255,0.45));
+  filter: brightness(0) invert(1) drop-shadow(0 0 10px rgba(var(--surface-rgb),0.45));
 }
 
 .ios-link {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
   font-weight: 500;
   font-size: 15px !important;
-  color: rgba(255, 255, 255, 0.72) !important;
+  color: rgba(var(--surface-rgb), 0.72) !important;
   padding: 9px 13px !important;
   border-radius: 10px;
   white-space: nowrap;
@@ -117,15 +117,15 @@ html, body {
 }
 
 .ios-link:hover {
-  color: #ffffff !important;
-  background: rgba(255,255,255,0.07) !important;
+  color: var(--surface) !important;
+  background: rgba(var(--surface-rgb),0.07) !important;
 }
 
 /* Divider between links and social icons */
 .ios-nav-divider {
   width: 1px;
   height: 22px;
-  background: rgba(255,255,255,0.12);
+  background: rgba(var(--surface-rgb),0.12);
   margin: 0 6px;
 }
 
@@ -149,8 +149,8 @@ html, body {
   justify-content: center;
   width: 40px;
   height: 40px;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(var(--surface-rgb),0.07);
+  border: 1px solid rgba(var(--surface-rgb),0.1);
   border-radius: 50%;
   transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1),
               background 0.2s ease,
@@ -160,10 +160,10 @@ html, body {
 }
 
 .ios-social-icon:hover {
-  background: rgba(255,255,255,0.16);
-  border-color: rgba(255,255,255,0.25);
+  background: rgba(var(--surface-rgb),0.16);
+  border-color: rgba(var(--surface-rgb),0.25);
   transform: translateY(-3px) scale(1.12);
-  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  box-shadow: 0 6px 18px rgba(var(--black-rgb),0.3);
 }
 
 .ios-social-icon:active { transform: scale(0.92); }
@@ -179,7 +179,7 @@ html, body {
 
 /* Navbar Toggle */
 .navbar-toggler {
-  border: 1px solid rgba(255,255,255,0.18) !important;
+  border: 1px solid rgba(var(--surface-rgb),0.18) !important;
   border-radius: 10px;
   padding: 10px !important;
 }
@@ -225,7 +225,7 @@ html, body {
    ========================================================================== */
 .hero-split-section {
   padding: 180px 0 100px;
-  background-color: #ffffff;
+  background-color: var(--surface);
   overflow: hidden;
 }
 
@@ -265,7 +265,7 @@ html, body {
   max-width: 100%;
   height: auto;
   border-radius: 24px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 25px 50px -12px rgba(var(--black-rgb), 0.15);
   transform: perspective(1000px) rotateY(-5deg) rotateX(5deg);
 }
 
@@ -288,7 +288,7 @@ html, body {
 .btn-primary-teal:hover {
   background-color: var(--teal-hover);
   transform: translateY(-3px);
-  box-shadow: 0 10px 20px rgba(20, 184, 166, 0.2);
+  box-shadow: 0 10px 20px rgba(var(--brand-rgb), 0.2);
   color: white;
 }
 
@@ -303,9 +303,95 @@ html, body {
 }
 
 /* Download CTA button */
+/* ── Header actions: Book Now ──
+   The last <li> in .navbar-collapse. On xl the collapse is expanded, so this
+   lands at the far right after the nav links; below xl it collapses behind the
+   hamburger with everything else, which is what the mobile menu should hold. */
+.ios-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Below xl only the brand and the toggler share the top row; the auto margin
+   keeps them at opposite ends whatever the logo's width. */
+@media (max-width: 1199.98px) {
+  .ios-nav .navbar-brand { margin-right: auto; }
+}
+.ios-cta-book {
+  /* --brand is 3.77:1 against white — the token file marks it "fills, not body
+     text". A button label is text on a fill, so this uses --brand-strong
+     (5.48:1), the system's green for text. */
+  background: var(--brand-strong) !important;
+  color: var(--surface) !important;
+  border: none !important;
+  border-radius: 13px !important;
+  padding: 12px 22px !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  box-shadow: 0 2px 12px rgba(var(--brand-rgb), 0.35);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
+}
+.ios-cta-book:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(var(--brand-rgb), 0.45);
+  color: var(--surface) !important;
+}
+.ios-cta-book:active { transform: scale(0.98); }
+
+@media (min-width: 1200px) {
+  .ios-nav-actions { margin-left: 14px; }
+}
+/* One booking CTA per breakpoint, never two in the tree at once: below xl the
+   top-bar chip is the CTA and the menu row is hidden; at xl and up the menu is
+   expanded, so the list item serves and the chip hides. */
+.ios-cta-book-top {
+  /* Deliberately smaller than the menu-row CTA it stands in for. Up here it
+     sits beside the wordmark and the hamburger, so at the full 15.5px/12px it
+     out-weighed both and the bar read as three competing elements. Scaled to
+     roughly the hamburger's optical size, with the glow pulled back, so the
+     wordmark leads and this reads as the secondary action it is. */
+  margin-left: 10px;
+  /* The toggler is the row's right-hand edge and has no margin of its own, so
+     the breathing room between the two has to come from here. */
+  margin-right: 12px;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+  letter-spacing: -0.1px;
+  box-shadow: 0 1px 6px rgba(var(--brand-rgb), 0.26);
+}
+@media (min-width: 1200px) {
+  /* Scoped to .ios-nav to outrank Bootstrap's `.btn { display: inline-block }`,
+     which is bundled after this file and wins on equal specificity. */
+  .ios-nav .ios-cta-book-top { display: none; }
+}
+@media (max-width: 1199.98px) {
+  .ios-nav-actions { display: none; }
+}
+/* Brand + chip + hamburger have to share one row down to 320px. The logo keeps
+   its full height; the chip gives up the padding instead. */
+@media (max-width: 360px) {
+  .ios-nav { padding: 12px 12px !important; }
+  .ios-cta-book-top { margin-left: 7px; margin-right: 9px; padding: 6px 10px !important; font-size: 12.5px !important; }
+}
+@media (max-width: 355px) {
+  .ios-book-word { display: none; }
+}
+/* The logo was shrunk to 28px/24px back when the top row also had to hold a
+   phone button, Book Now and the hamburger. Book Now moved into the menu, so
+   the row is just brand + toggler with ~140px to spare even at 320px — the
+   logo goes back to its full 38px and the header stops looking undersized on
+   a phone. Only the pill's padding stays tightened. */
+@media (max-width: 480px) {
+  .ios-nav { padding: 13px 14px !important; }
+}
+
 .ios-cta-glass {
-  background: #14b8a6 !important;
-  color: #ffffff !important;
+  background: var(--brand) !important;
+  color: var(--surface) !important;
   border: none !important;
   border-radius: 13px !important;
   padding: 12px 26px !important;
@@ -316,7 +402,7 @@ html, body {
   white-space: nowrap;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(20,184,166,0.35);
+  box-shadow: 0 2px 12px rgba(var(--brand-rgb),0.35);
   transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1),
               box-shadow 0.25s ease,
               background 0.2s ease !important;
@@ -329,23 +415,23 @@ html, body {
   left: -75%;
   width: 50%;
   height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.3), transparent);
+  background: linear-gradient(120deg, transparent, rgba(var(--surface-rgb),0.3), transparent);
   transform: skewX(-20deg);
   transition: left 0.5s ease;
 }
 
 .ios-cta-glass:hover {
-  background: #0da89a !important;
-  color: #ffffff !important;
+  background: var(--brand) !important;
+  color: var(--surface) !important;
   transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 8px 28px rgba(20,184,166,0.45) !important;
+  box-shadow: 0 8px 28px rgba(var(--brand-rgb),0.45) !important;
 }
 
 .ios-cta-glass:hover::before { left: 130%; }
 
 .ios-cta-glass:active {
   transform: scale(0.96) !important;
-  box-shadow: 0 2px 8px rgba(20,184,166,0.2) !important;
+  box-shadow: 0 2px 8px rgba(var(--brand-rgb),0.2) !important;
 }
 
 /* ==========================================================================
@@ -446,7 +532,7 @@ html, body {
   .navbar-collapse {
     background: transparent;
     margin-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(var(--surface-rgb), 0.08);
     padding-top: 12px;
   }
 
@@ -461,7 +547,7 @@ html, body {
   }
 
   .ios-link {
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(var(--surface-rgb),0.05);
     width: 100%;
     text-align: center;
   }
@@ -495,8 +581,14 @@ html, body {
     border-radius: 16px !important;
   }
 
-  .ios-logo {
-    height: 30px;
+  /* Bootstrap's .container adds 12px of its own gutter inside a bar that
+     already has 14px of padding — 52px of inset on a 320px screen. Brand,
+     chip and toggler need 252px there and only had 252px, so the toggler
+     wrapped to a second row. The nav's own padding is the inset; this gutter
+     is just duplicating it. */
+  .ios-nav > .container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 
   .ios-cta-glass {

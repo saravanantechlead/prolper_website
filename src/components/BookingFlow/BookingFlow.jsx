@@ -5,27 +5,38 @@ import useAppLinks from "../../hooks/useAppLinks";
 import useGoogleMaps from "../../hooks/useGoogleMaps";
 import useQrLinks from "../../hooks/useQrLinks";
 import Seo from "../Seo/Seo";
-import { auth, functions, storage, db } from "../../firebase";
-import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
-import { httpsCallable } from "firebase/functions";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
-import { CITIES, CITY_SLUGS, CITY_BY_NAME, GTA_BOUNDS, GTA_CENTER } from "../../data/cities";
+import { CITIES, CITY_SLUGS, CITY_BY_NAME, GTA_BOUNDS, GTA_CENTER, SERVICE_AREA_LABEL } from "../../data/cities";
 import "../../pages/Book/Book.css";
 import "./BookingFlow.css";
+
+/* ──────────────────────────────────────────────────────────
+   PERF: the Firebase SDK is ~590 KB, and this component is imported eagerly by
+   ServiceLanding — a pre-rendered route — so a static import here put the whole
+   SDK on the critical path of every page on the site, where Vite modulepreloaded
+   it alongside the LCP image.
+
+   Nothing here needs Firebase until the visitor actually interacts: picking a
+   city, requesting an OTP, or submitting. Every call site below is already
+   async and already has a non-Firebase fallback, so awaiting the import costs a
+   tick at interaction time and saves 110 KB on first paint for everyone.
+   ────────────────────────────────────────────────────────── */
+const fb = () => import("../../firebase");
 import {
-  trackBookingStarted, trackBookingStep, trackBookingServiceSelected,
-  trackBookingOtpRequested, trackBookingOtpSent, trackBookingOtpSendFailed,
-  trackBookingOtpVerified, trackBookingOtpVerifyFailed,
-  trackBookingSubmitted, trackBookingConfirmed, trackBookingFailed,
-  trackAppDownloadClick,
+  trackBookingStarted, trackBookingStepViewed, trackBookingServiceChosen,
+  trackPhoneCodeRequested, trackPhoneCodeUndelivered,
+  trackPhoneVerified, trackPhoneCodeRejected,
+  trackBookingAddressEntered, trackBookingDetailsEntered, trackUnservedCityEntered,
+  trackAddressUnmatched, trackBookingDateChosen, trackBookingTimeChosen,
+  trackPhotoUploadFailed,
+  trackBookingSubmitted, trackBookingCreated, trackBookingFailed,
+  trackStoreOpened, setAnalyticsUser,
 } from "../../analytics";
 
 // Served cities are read at runtime from the `provinces` collection (the same
 // source the apps + web-booking backend use), so enabling a city there opens
 // web booking with no redeploy.
 //
-// The fallback used until that read lands (or if it fails) is the 25 cities in
+// The fallback used until that read lands (or if it fails) is the cities in
 // cities.js, which `npm run check:cities` verifies against the same Firestore
 // doc at build time. So the fallback can lag a newly-enabled city by one
 // deploy, but it can never open the gate on a city we don't actually serve.
@@ -45,6 +56,7 @@ const FALLBACK_CITIES = new Map(
  */
 async function loadEnabledCities() {
   try {
+    const { db, collection, getDocs, query, where } = await (await fb()).firestoreApi();
     const snap = await getDocs(
       query(collection(db, "provinces"), where("status", "==", "enable")),
     );
@@ -68,7 +80,7 @@ async function loadEnabledCities() {
  * unavailable so the booking still carries a valid serviceGeoPoint (the
  * backend requires one). Resolves the city's own centre — sending every city
  * Mississauga's coordinates would fan a Brock job out to pros 100km away.
- * Cities enabled in Firestore but not yet in cities.js fall back to the GTA
+ * Cities enabled in Firestore but not yet in cities.js fall back to the area
  * centre, which is wrong-but-bounded rather than confidently wrong.
  */
 function cityCenter(name) {
@@ -217,7 +229,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   }, [resendIn]);
 
   const svc = form.serviceId ? SERVICE_CONTENT[form.serviceId] : null;
-  const accent = accentProp || svc?.accent || "#14b8a6";
+  const accent = accentProp || svc?.accent || "var(--brand)";
   const slot = TIME_SLOTS.find((t) => t.id === form.timeSlot);
 
   const filteredServices = useMemo(() => {
@@ -242,7 +254,16 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (!done) trackBookingStep(stepKey, step);
+    // Canonical index, not `step` — see the note in analytics.js. `step` is the
+    // position in the rendered array, which shifts by one when the service
+    // picker is dropped.
+    if (!done) {
+      trackBookingStepViewed(
+        stepKey,
+        STEP_META.findIndex((s) => s.key === stepKey),
+        steps.length,
+      );
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
@@ -261,7 +282,21 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     }
   };
 
-  const goNext = () => { setError(""); setStep((s) => Math.min(s + 1, steps.length - 1)); };
+  // Steps that report their own completion do it once. step_viewed already
+  // covers arrival at every step, so these exist only where they carry a
+  // parameter arrival can't give us — here, photo count and description length.
+  const detailsReported = useRef(false);
+  const goNext = () => {
+    setError("");
+    if (stepKey === "details" && !detailsReported.current) {
+      detailsReported.current = true;
+      trackBookingDetailsEntered({
+        photoCount: form.photos.length,
+        descriptionLength: form.details.trim().length,
+      });
+    }
+    setStep((s) => Math.min(s + 1, steps.length - 1));
+  };
   const goBack = () => { setError(""); setStep((s) => Math.max(s - 1, 0)); };
   const jumpTo = (i) => { if (i < step) { setError(""); setStep(i); } };
 
@@ -286,7 +321,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   const pickService = (id) => {
     set({ serviceId: id });
     setError("");
-    trackBookingServiceSelected(id, SERVICE_CONTENT[id]?.title);
+    trackBookingServiceChosen(id, SERVICE_CONTENT[id]?.title);
     setTimeout(() => setStep((s) => (s === 0 ? 1 : s)), 220);
   };
 
@@ -296,17 +331,17 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   const sendOtp = async () => {
     if (sendingOtp) return;
     setError(""); setSendingOtp(true);
-    trackBookingOtpRequested(form.countryCode);
+    trackPhoneCodeRequested(form.countryCode, otpSent);
     try {
+      const { auth, RecaptchaVerifier, signInWithPhoneNumber } = await (await fb()).authApi();
       if (!recaptchaRef.current) {
         recaptchaRef.current = new RecaptchaVerifier(auth, "bk-recaptcha", { size: "invisible" });
       }
       confirmationRef.current = await signInWithPhoneNumber(auth, e164(), recaptchaRef.current);
       setOtpSent(true); setOtpVerified(false); setResendIn(30); set({ otp: ["", "", "", "", "", ""] });
-      trackBookingOtpSent();
     } catch (err) {
       console.error("[sendOtp]", err);
-      trackBookingOtpSendFailed(err?.code);
+      trackPhoneCodeUndelivered(err?.code);
       setError("We couldn't send the code. Check the number and try again.");
       // Reset the verifier so the next attempt gets a fresh challenge.
       try { recaptchaRef.current?.clear(); } catch (_) { /* noop */ }
@@ -335,13 +370,17 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     if (!confirmationRef.current || verifyingOtp) return;
     setVerifyingOtp(true); setError("");
     try {
-      await confirmationRef.current.confirm(code);
+      const cred = await confirmationRef.current.confirm(code);
       setOtpVerified(true);
-      trackBookingOtpVerified();
+      // The one moment on this site where a visitor becomes a known account.
+      // Without this, a discover-on-web / book-in-app journey can never be
+      // stitched to the app half of itself.
+      setAnalyticsUser(cred?.user?.uid);
+      trackPhoneVerified();
       advanceSoon(320);
     } catch (err) {
       console.error("[verifyOtp]", err);
-      trackBookingOtpVerifyFailed(err?.code);
+      trackPhoneCodeRejected(err?.code);
       setError("That code didn't match. Please try again.");
       set({ otp: ["", "", "", "", "", ""] });
       setTimeout(() => otpRefs.current[0]?.focus(), 60);
@@ -361,6 +400,8 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   // Uploads the picked photos to Storage (same path the app uses:
   // job_images/{uid}/…) and returns their download URLs for jobImages.
   const uploadWebPhotos = async (uid) => {
+    const { storage, ref: storageRef, uploadBytes, getDownloadURL } =
+      await (await fb()).storageApi();
     const urls = [];
     const ts = Date.now();
     for (let i = 0; i < form.photos.length; i++) {
@@ -381,6 +422,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
     try {
       // Upload any job photos first so their URLs ride along in the payload.
       let jobImages = [];
+      const { auth } = await (await fb()).authApi();
       const uid = auth.currentUser?.uid;
       if (uid && form.photos.length) {
         try {
@@ -388,8 +430,13 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
         } catch (upErr) {
           console.error("[web photo upload]", upErr);
           // Non-fatal — proceed without photos rather than block the booking.
+          // Silent to the customer on purpose, which is precisely why it needs
+          // an event: a pro quoting a job blind because the photos never
+          // arrived is a failure nobody would otherwise ever hear about.
+          trackPhotoUploadFailed(upErr?.code || upErr?.message, form.photos.length);
         }
       }
+      const { functions, httpsCallable } = await (await fb()).functionsApi();
       const call = httpsCallable(functions, "processWebBooking");
       await call({
         customerName: form.name.trim(),
@@ -407,7 +454,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
         jobImages,
       });
       setSubmitting(false); setDone(true);
-      trackBookingConfirmed({
+      trackBookingCreated({
         serviceName: svc?.title || form.serviceId,
         city: form.city,
         hasPhotos: form.photos.length > 0,
@@ -437,7 +484,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
             {filteredServices.map((s) => (
               <button key={s.id} type="button"
                 className={`bk-service-tile ${form.serviceId === s.id ? "is-sel" : ""}`}
-                style={{ "--tile": s.accent || "#14b8a6" }}
+                style={{ "--tile": s.accent || "var(--brand)" }}
                 onClick={() => pickService(s.id)}>
                 <span className="bk-service-ic"><i className={`bi ${s.icon || "bi-briefcase"}`} /></span>
                 <span className="bk-service-name">{s.title}</span>
@@ -450,7 +497,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
       )}
 
       {stepKey === "when" && (
-        <StepShell icon="bi-geo-alt-fill" title="Where and when?" sub="Your address and a preferred time. We currently serve the Greater Toronto Area (GTA).">
+        <StepShell icon="bi-geo-alt-fill" title="Where and when?" sub={`Your address and a preferred time. We currently serve ${SERVICE_AREA_LABEL}.`}>
           <AddressStep form={form} set={set} enabledCities={enabledCities} onConfirm={() => {
             // Address just picked — if date + time are already set, move on.
             if (form.date && form.timeSlot && !(form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(form.date))) advanceSoon(500);
@@ -477,6 +524,14 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
                   const clears = form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(v);
                   if (clears) patch.timeSlot = "";
                   set(patch);
+                  // How far out they book is the useful number — the calendar
+                  // date itself tells a report nothing.
+                  if (v) {
+                    const days = Math.round(
+                      (new Date(`${v}T00:00:00`) - new Date(new Date().toDateString())) / 864e5,
+                    );
+                    trackBookingDateChosen(days);
+                  }
                   // Date completes the trio (address + slot already set) → advance.
                   if (v && !clears && form.timeSlot && addressReady) advanceSoon();
                 }}
@@ -496,6 +551,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
                   onClick={() => {
                     if (blocked) return;
                     set({ timeSlot: t.id });
+                    trackBookingTimeChosen(t.id);
                     // Slot completes the trio (address + date already set) → advance.
                     if (addressReady && form.date) advanceSoon();
                   }}
@@ -716,6 +772,31 @@ function SummaryItem({ active, done, icon, label, value, onClick, last }) {
 }
 
 function AddressStep({ form, set, onConfirm, enabledCities }) {
+  // Reported once per flow, whichever way the address arrives — onManualChange
+  // runs on every keystroke, so an unguarded call would fire on each letter.
+  const addressReported = useRef(false);
+  const reportAddress = (entryMethod, city) => {
+    if (addressReported.current) return;
+    addressReported.current = true;
+    trackBookingAddressEntered(entryMethod, city);
+  };
+  // Reported once per city, not once per flow — someone who tries Barrie and
+  // then Guelph is telling us about two markets, and both are worth knowing.
+  // Manual mode gave no feedback at all when the typed address named no served
+  // city — the field just refused to stick, with nothing on screen saying why.
+  // Debounced so it appears once they've stopped typing, not mid-address.
+  const [manualUnmatched, setManualUnmatched] = useState(false);
+  const unmatchedTimer = useRef(null);
+  const unmatchedReported = useRef(false);
+  useEffect(() => () => clearTimeout(unmatchedTimer.current), []);
+
+  const unservedReported = useRef(new Set());
+  const reportUnserved = (city, entryMethod) => {
+    const key = (city || "unknown").toLowerCase();
+    if (unservedReported.current.has(key)) return;
+    unservedReported.current.add(key);
+    trackUnservedCityEntered(city, entryMethod);
+  };
   const { ready, error } = useGoogleMaps();
   const cities = enabledCities || FALLBACK_CITIES;
   const served = (c) => cities.has((c || "").trim().toLowerCase());
@@ -771,6 +852,8 @@ function AddressStep({ form, set, onConfirm, enabledCities }) {
   const onManualChange = (v) => {
     setQuery(v);
     const matched = matchCity(v);
+    clearTimeout(unmatchedTimer.current);
+    setManualUnmatched(false); // hide while they're still editing
     if (matched && v.trim().length > 6) {
       setUnsupported("");
       // Fallback coords are that CITY's centre, not a single fixed point, so a
@@ -779,7 +862,23 @@ function AddressStep({ form, set, onConfirm, enabledCities }) {
       // later by geocoding the address the customer typed.
       const c = cityCenter(matched);
       set({ address: v.trim(), city: matched, province: "ON", postalCode: "", lat: c.lat, lng: c.lng });
+      reportAddress("manual", matched);
     } else {
+      if (v.trim().length > 6) {
+        unmatchedTimer.current = setTimeout(() => {
+          setManualUnmatched(true);
+          if (!unmatchedReported.current) {
+            unmatchedReported.current = true;
+            trackAddressUnmatched();
+          }
+        }, 700);
+      }
+      // Deliberately no unserved-city event here. When matchCity fails, the only
+      // thing we hold is the raw typed string — which is a full street address,
+      // and the one kind of value that must never reach GA4. Firing with an
+      // "unknown" city instead would flood the report that exists to RANK
+      // cities. Manual mode is also just the Places-blocked fallback, so the
+      // volume is small; the autocomplete path above carries the real signal.
       set({ address: "", city: "", province: "", postalCode: "", lat: null, lng: null });
     }
   };
@@ -847,6 +946,7 @@ function AddressStep({ form, set, onConfirm, enabledCities }) {
       const lat = place.location?.lat?.() ?? null;
       const lng = place.location?.lng?.() ?? null;
       if (!served(city)) {
+        reportUnserved(city, "autocomplete");
         setUnsupported(city || "your area");
         set({ address: "", city: "", province: "", postalCode: "", lat: null, lng: null });
         return;
@@ -855,6 +955,7 @@ function AddressStep({ form, set, onConfirm, enabledCities }) {
       // formattedAddress already includes the postal code, so the stored address
       // stays "full" (street, city, province, postal) as requested.
       set({ address: place.formattedAddress || p.text?.text || "", city, province, postalCode, lat, lng });
+      reportAddress("autocomplete", city);
       onConfirm?.(); // valid address picked → let the step auto-advance if ready
     } catch { /* keep manual value */ }
   };
@@ -867,7 +968,7 @@ function AddressStep({ form, set, onConfirm, enabledCities }) {
         <div className="bk-input-icon">
           <i className="bi bi-geo-alt" />
           <input
-            placeholder={manualMode ? "Enter your full address in the GTA…" : ready ? "Start typing your address…" : "Loading address search…"}
+            placeholder={manualMode ? "Enter your full address…" : ready ? "Start typing your address…" : "Loading address search…"}
             value={query}
             onChange={(e) => (manualMode ? onManualChange(e.target.value) : onChange(e.target.value))}
             onFocus={() => !manualMode && preds.length && setOpen(true)}
@@ -902,12 +1003,22 @@ function AddressStep({ form, set, onConfirm, enabledCities }) {
             <i className="bi bi-clock-history" />
             <div>
               <strong>Coming soon to {unsupported} 🚧</strong>
-              <span>We're not serving {unsupported} yet — we currently cover the Greater Toronto Area. Get the app and we'll notify you when we launch in your area.</span>
+              <span>We're not serving {unsupported} yet — we currently cover {SERVICE_AREA_LABEL}. Get the app and we'll notify you when we launch in your area.</span>
             </div>
           </div>
         )}
 
-        {manualMode && !confirmed && <small className="bk-hint">Address autocomplete is blocked in this browser, so type your full address to continue.</small>}
+        {manualMode && manualUnmatched && !confirmed && (
+          <div className="bk-addr-soon">
+            <i className="bi bi-geo-alt-fill" />
+            <div>
+              <strong>We couldn't find a city we serve in that address</strong>
+              <span>We cover {SERVICE_AREA_LABEL} — check the city name is in there, spelled in full. If you're outside it, get the app and we'll notify you when we launch near you.</span>
+            </div>
+          </div>
+        )}
+
+        {manualMode && !confirmed && !manualUnmatched && <small className="bk-hint">Address autocomplete is blocked in this browser, so type your full address to continue.</small>}
         {!manualMode && !confirmed && !unsupported && <small className="bk-hint">Pick a suggestion so we can match you with local pros.</small>}
     </div>
   );
@@ -989,8 +1100,8 @@ function SuccessView({ form, svc, appLinks, onHome, variant, accent }) {
           </div>
         )}
         <div className="bk-stores">
-          <a href={appLinks?.customer_ios || "#"} className="bk-store" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "booking_success", "customer")}><i className="bi bi-apple" /> App Store</a>
-          <a href={appLinks?.customer_android || "#"} className="bk-store" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "booking_success", "customer")}><i className="bi bi-google-play" /> Google Play</a>
+          <a href={appLinks?.customer_ios || "#"} className="bk-store" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("ios", "booking_success", "customer")}><i className="bi bi-apple" /> App Store</a>
+          <a href={appLinks?.customer_android || "#"} className="bk-store" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("android", "booking_success", "customer")}><i className="bi bi-google-play" /> Google Play</a>
         </div>
       </div>
       {!isCard && <button type="button" className="bk-btn bk-btn-ghost bk-home" onClick={onHome}>Back to home</button>}
@@ -998,10 +1109,10 @@ function SuccessView({ form, svc, appLinks, onHome, variant, accent }) {
   );
 
   if (isCard) {
-    return <div className="bkc bkc-success" style={{ "--bk-accent": accent || "#14b8a6" }}>{inner}</div>;
+    return <div className="bkc bkc-success" style={{ "--bk-accent": accent || "var(--brand)" }}>{inner}</div>;
   }
   return (
-    <div className="bk-page bk-success" style={{ "--bk-accent": accent || svc?.accent || "#14b8a6" }}>
+    <div className="bk-page bk-success" style={{ "--bk-accent": accent || svc?.accent || "var(--brand)" }}>
       <Seo title="Request sent | Prolper" description="Your service request was sent." path="/book" noindex />
       {inner}
     </div>

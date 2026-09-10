@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import useAppLinks from "../../hooks/useAppLinks";
 import useQrLinks from "../../hooks/useQrLinks";
-import { trackAppDownloadClick } from "../../analytics";
+import { trackStoreOpened } from "../../analytics";
 /* Phone screenshots as responsive WebP. The originals were 1408x3054 PNGs
    (2.9 MB and 4.8 MB) rendering into a 276px-wide frame — ~26x more pixels
    than any screen can show. Widths cover 1x/2x/3x of that frame. */
@@ -22,8 +22,12 @@ const PHONE_SIZES = "276px";
 import "./GetAppSection.css";
 
 /* App-brand tiles live in /public (spaces encoded). */
-const CUSTOMER_ICON = "/prolper%20customer.png";
-const PRO_ICON = "/prolper%20pro.png";
+const CUSTOMER_ICON = "/prolper-customer-icon-384.webp";
+const CUSTOMER_ICON_SRCSET =
+  "/prolper-customer-icon-192.webp 192w, /prolper-customer-icon-384.webp 384w";
+const PRO_ICON = "/prolper-pro-icon-384.webp";
+const PRO_ICON_SRCSET =
+  "/prolper-pro-icon-192.webp 192w, /prolper-pro-icon-384.webp 384w";
 
 const VARIANTS = {
   customer: {
@@ -33,8 +37,9 @@ const VARIANTS = {
     lead: "Book local professionals in minutes. Handyman, cleaning, painting, pet care and more, all on Prolper.",
     appImg: customerAppImg,
     icon: CUSTOMER_ICON,
+    iconSrcSet: CUSTOMER_ICON_SRCSET,
     iconAlt: "Prolper, the customer app",
-    accent: "#0d9488",
+    accent: "var(--brand-strong)",
     perks: [
       { icon: "bi-grid-1x2-fill",   text: "Browse services and book in a few taps" },
       { icon: "bi-chat-dots-fill",  text: "Chat or call your pro, get a clear estimate" },
@@ -51,8 +56,9 @@ const VARIANTS = {
     lead: "Turn your skills into income. Receive job requests, manage your schedule, and grow your client base.",
     appImg: businessAppImg,
     icon: PRO_ICON,
+    iconSrcSet: PRO_ICON_SRCSET,
     iconAlt: "Prolper Pro, the provider app",
-    accent: "#4f46e5",
+    accent: "var(--legacy-4f46e5)",
     perks: [
       { icon: "bi-inbox-fill",      text: "Receive job requests from nearby customers" },
       { icon: "bi-calendar2-check", text: "Work on your own schedule, accept what you want" },
@@ -130,7 +136,16 @@ const GetAppSection = () => {
             />
           </div>
           <div className="nh-getapp-appicon" key={variant + "-icon"}>
-            <img src={v.icon} alt={v.iconAlt} loading="lazy" />
+            <img
+              src={v.icon}
+              srcSet={v.iconSrcSet}
+              sizes="(min-width: 861px) 116px, 92px"
+              alt={v.iconAlt}
+              width="384"
+              height="384"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
 
@@ -159,11 +174,11 @@ const GetAppSection = () => {
             </div>
 
             <div className="nh-getapp-stores">
-              <a href={appLinks[v.ios]} className="nh-getapp-store" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "get_app_section", variant === "customer" ? "customer" : "provider")}>
+              <a href={appLinks[v.ios]} className="nh-getapp-store" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("ios", "get_app_section", variant === "customer" ? "customer" : "provider")}>
                 <i className="bi bi-apple"></i>
                 <div><small>Download on the</small><strong>App Store</strong></div>
               </a>
-              <a href={appLinks[v.android]} className="nh-getapp-store" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "get_app_section", variant === "customer" ? "customer" : "provider")}>
+              <a href={appLinks[v.android]} className="nh-getapp-store" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("android", "get_app_section", variant === "customer" ? "customer" : "provider")}>
                 <i className="bi bi-google-play"></i>
                 <div><small>GET IT ON</small><strong>Google Play</strong></div>
               </a>

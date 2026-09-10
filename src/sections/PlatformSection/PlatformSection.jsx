@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { db } from "../../firebase";
-import { doc, getDocFromServer } from "firebase/firestore";
 import "./PlatformSection.css";
 
 const APPS = [
@@ -10,9 +8,9 @@ const APPS = [
     icon:         "bi-person-fill",
     title:        "Looking for a Service?",
     desc:         "Book local professionals in minutes. Handyman, cleaning, painting, pet care and more — all on Prolper.",
-    accent:       "#14b8a6",
-    accentBg:     "rgba(20,184,166,0.12)",
-    accentBorder: "rgba(20,184,166,0.28)",
+    accent:       "var(--brand)",
+    accentBg:     "rgba(var(--brand-rgb),0.12)",
+    accentBorder: "rgba(var(--brand-rgb),0.28)",
     iosUrl:       "/app?for=customer",
     androidUrl:   "/app?for=customer",
   },
@@ -22,9 +20,9 @@ const APPS = [
     icon:         "bi-briefcase-fill",
     title:        "Prolper Pro",
     desc:         "Turn your skills into income. Receive job requests, manage your schedule, and grow your client base.",
-    accent:       "#818cf8",
-    accentBg:     "rgba(129,140,248,0.12)",
-    accentBorder: "rgba(129,140,248,0.28)",
+    accent:       "var(--info-light)",
+    accentBg:     "rgba(var(--info-light-rgb),0.12)",
+    accentBorder: "rgba(var(--info-light-rgb),0.28)",
     iosUrl:       "/app?for=business",
     androidUrl:   "/app?for=business",
   },
@@ -37,6 +35,10 @@ const PlatformSection = () => {
   useEffect(() => {
     (async () => {
       try {
+        /* PERF: imported here rather than at module scope, so the ~590 KB
+           Firebase SDK stays out of every page's eager chunk graph. */
+        const { firestoreApi } = await import("../../firebase");
+        const { db, doc, getDocFromServer } = await firestoreApi();
         const snap = await getDocFromServer(doc(db, "qr_links", "current_qrs"));
         if (snap.exists()) {
           const d = snap.data();
@@ -96,6 +98,8 @@ const PlatformSection = () => {
                         src={qrUrls[app.key]}
                         alt={`${app.title} QR`}
                         className="ps-qr-img"
+                        loading="lazy"
+                        decoding="async"
                       />
                     </div>
                     <p className="ps-qr-label">Scan to download</p>

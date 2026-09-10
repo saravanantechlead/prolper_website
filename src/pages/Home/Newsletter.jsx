@@ -68,7 +68,7 @@
 //           style={{
 //             backgroundColor: "white",
 //             color: "black",
-//             border: "1px solid #28a745",
+//             border: "1px solid var(--brand)",
 //           }}
 //         >
 //           Legal

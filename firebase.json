@@ -14,6 +14,97 @@
           "source": "!**/*.@(css|gif|ico|jpg|js|png|svg|webp|woff|woff2)",
           "destination": "/index.html"
         }
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(js|css|woff|woff2|webp|png|jpg|jpeg|gif|svg|ico|mp4)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        },
+        {
+          "source": "**/!(*.@(js|css|woff|woff2|webp|png|jpg|jpeg|gif|svg|ico|mp4))",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "/",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ],
+      "redirects": [
+        {
+          "source": "/service/:svc/richmond-hill",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/newmarket",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/aurora",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/whitchurch-stouffville",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/georgina",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/east-gwillimbury",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/king",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/oshawa",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/clarington",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/uxbridge",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/scugog",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/brock",
+          "destination": "/service/:svc",
+          "type": 301
+        }
       ]
     }
   ]

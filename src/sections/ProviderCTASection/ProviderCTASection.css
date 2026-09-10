@@ -15,10 +15,10 @@
   border-radius: 28px;
   padding: 52px 48px;
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(129,140,248,0.25) 0%, transparent 55%),
-    linear-gradient(135deg, #0d0d18 0%, #101024 60%, #0a1f1c 100%);
-  border: 1px solid rgba(255,255,255,0.08);
-  box-shadow: 0 30px 70px rgba(13,13,24,0.35);
+    radial-gradient(ellipse at 100% 0%, rgba(var(--info-light-rgb),0.25) 0%, transparent 55%),
+    linear-gradient(135deg, var(--text-primary) 0%, var(--surface-dark) 60%, var(--legacy-0a1f1c) 100%);
+  border: 1px solid rgba(var(--surface-rgb),0.08);
+  box-shadow: 0 30px 70px rgba(var(--text-primary-rgb),0.35);
 }
 .nh-provcta-glow {
   position: absolute;
@@ -26,7 +26,7 @@
   height: 420px;
   right: -120px;
   bottom: -160px;
-  background: radial-gradient(circle, rgba(20,184,166,0.22) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--brand-rgb),0.22) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -39,9 +39,9 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #a5b4fc;
-  background: rgba(129,140,248,0.14);
-  border: 1px solid rgba(129,140,248,0.25);
+  color: var(--legacy-a5b4fc);
+  background: rgba(var(--info-light-rgb),0.14);
+  border: 1px solid rgba(var(--info-light-rgb),0.25);
   padding: 6px 14px;
   border-radius: 999px;
   margin-bottom: 18px;
@@ -57,7 +57,7 @@
 .nh-provcta-lead {
   font-size: 0.98rem;
   line-height: 1.65;
-  color: rgba(255,255,255,0.68);
+  color: rgba(var(--surface-rgb),0.68);
   max-width: 480px;
   margin-bottom: 22px;
 }
@@ -74,9 +74,9 @@
   align-items: center;
   gap: 9px;
   font-size: 0.9rem;
-  color: rgba(255,255,255,0.85);
+  color: rgba(var(--surface-rgb),0.85);
 }
-.nh-provcta-perks i { color: #2dd4bf; font-size: 1rem; }
+.nh-provcta-perks i { color: var(--brand-light); font-size: 1rem; }
 
 .nh-provcta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .nh-provcta-btn {
@@ -91,42 +91,42 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 .nh-provcta-btn-primary {
-  background: linear-gradient(120deg, #14b8a6 0%, #0d9488 100%);
+  background: linear-gradient(120deg, var(--brand) 0%, var(--brand-strong) 100%);
   color: #fff;
-  box-shadow: 0 8px 22px rgba(20,184,166,0.4);
+  box-shadow: 0 8px 22px rgba(var(--brand-rgb),0.4);
 }
 .nh-provcta-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(20,184,166,0.5);
+  box-shadow: 0 12px 28px rgba(var(--brand-rgb),0.5);
   color: #fff;
 }
 .nh-provcta-btn-ghost {
-  background: rgba(255,255,255,0.08);
+  background: rgba(var(--surface-rgb),0.08);
   color: #fff;
-  border: 1px solid rgba(255,255,255,0.16);
+  border: 1px solid rgba(var(--surface-rgb),0.16);
 }
-.nh-provcta-btn-ghost:hover { background: rgba(255,255,255,0.14); color: #fff; }
+.nh-provcta-btn-ghost:hover { background: rgba(var(--surface-rgb),0.14); color: #fff; }
 
 /* Earnings mock card */
 .nh-provcta-right { position: relative; z-index: 1; display: flex; justify-content: center; }
 .nh-earn-card {
   width: 100%;
   max-width: 300px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(var(--surface-rgb),0.06);
+  border: 1px solid rgba(var(--surface-rgb),0.12);
   border-radius: 20px;
   padding: 22px;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  box-shadow: 0 20px 50px rgba(var(--black-rgb),0.4);
 }
 .nh-earn-head { display: flex; justify-content: space-between; align-items: center; }
-.nh-earn-label { font-size: 0.78rem; color: rgba(255,255,255,0.6); }
+.nh-earn-label { font-size: 0.78rem; color: rgba(var(--surface-rgb),0.6); }
 .nh-earn-trend {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #34d399;
-  background: rgba(52,211,153,0.14);
+  color: var(--brand-light);
+  background: rgba(var(--brand-light-rgb),0.14);
   padding: 3px 9px;
   border-radius: 999px;
 }
@@ -147,7 +147,7 @@
 .nh-earn-bars span {
   flex: 1;
   border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, #2dd4bf, #14b8a6);
+  background: linear-gradient(180deg, var(--brand-light), var(--brand));
   opacity: 0.85;
   animation: nhEarnGrow 0.8s cubic-bezier(0.4,0,0.2,1) both;
 }
@@ -161,13 +161,13 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.8rem;
-  color: rgba(255,255,255,0.75);
-  border-top: 1px solid rgba(255,255,255,0.1);
+  color: rgba(var(--surface-rgb),0.75);
+  border-top: 1px solid rgba(var(--surface-rgb),0.1);
   padding-top: 12px;
 }
-.nh-earn-foot i { color: #2dd4bf; }
-.nh-earn-rating { color: #fbbf24; font-weight: 700; }
-.nh-earn-rating i { color: #fbbf24; }
+.nh-earn-foot i { color: var(--brand-light); }
+.nh-earn-rating { color: var(--rating); font-weight: 700; }
+.nh-earn-rating i { color: var(--rating); }
 
 @media (max-width: 860px) {
   .nh-provcta-card { grid-template-columns: 1fr; gap: 32px; padding: 40px 28px; }

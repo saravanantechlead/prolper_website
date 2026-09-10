@@ -1,33 +1,33 @@
 /* Legal Page Wrapper - Space for Navbar */
 .legal-page-wrapper {
-    background-color: #ffffff;
+    background-color: var(--surface);
     padding-top: 100px; /* Space for Nav Bar */
 }
 
 /* Typography Consistency */
-.text-slate { color: #475569; }
-.teal-text { color: #14b8a6; }
+.text-slate { color: var(--text-body); }
+.teal-text { color: var(--brand); }
 
 .teal-underline {
     width: 60px;
     height: 4px;
-    background-color: #14b8a6;
+    background-color: var(--brand);
     border-radius: 2px;
 }
 
 /* Legal Section Card - Modern & Minimal */
 .legal-section-card {
-    background: #ffffff;
+    background: var(--surface);
     padding: 35px;
     border-radius: 20px;
-    border: 1px solid #f1f5f9;
+    border: 1px solid var(--surface-muted);
     position: relative;
     transition: all 0.3s ease;
 }
 
 .legal-section-card:hover {
-    border-color: #14b8a6;
-    box-shadow: 0 4px 20px rgba(20, 184, 166, 0.04);
+    border-color: var(--brand);
+    box-shadow: 0 4px 20px rgba(var(--brand-rgb), 0.04);
 }
 
 /* Numbered Tag for Modern Look */
@@ -35,7 +35,7 @@
     position: absolute;
     top: -14px;
     left: 25px;
-    background-color: #14b8a6;
+    background-color: var(--brand);
     color: white;
     width: 28px;
     height: 28px;
@@ -45,5 +45,5 @@
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(20, 184, 166, 0.2);
+    box-shadow: 0 4px 10px rgba(var(--brand-rgb), 0.2);
 }

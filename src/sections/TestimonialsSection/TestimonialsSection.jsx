@@ -14,7 +14,7 @@ const REVIEWS = [
     rating: 5,
     text: "Booked a deep clean on a Sunday and someone was at my door the next morning. The pro was friendly, thorough and the price matched the estimate exactly. No surprises.",
     initial: "S",
-    accent: "#14b8a6",
+    accent: "var(--brand)",
   },
   {
     name: "David R.",
@@ -23,7 +23,7 @@ const REVIEWS = [
     rating: 5,
     text: "Two flat-pack wardrobes I'd been avoiding for months. I chatted with a pro in the app, got a quote in minutes, and both were built the same day. Prolper is now my go-to.",
     initial: "D",
-    accent: "#6366f1",
+    accent: "var(--info)",
   },
   {
     name: "Amina K.",
@@ -32,7 +32,7 @@ const REVIEWS = [
     rating: 5,
     text: "Loved being able to see reviews and ratings before choosing. The painter I picked was exactly as advertised — clean, punctual and professional.",
     initial: "A",
-    accent: "#ec4899",
+    accent: "var(--legacy-ec4899)",
   },
   {
     name: "Marcus T.",
@@ -41,7 +41,7 @@ const REVIEWS = [
     rating: 5,
     text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple. I've already recommended it to my whole street.",
     initial: "M",
-    accent: "#f59e0b",
+    accent: "var(--warning)",
   },
   {
     name: "Priya S.",
@@ -50,7 +50,7 @@ const REVIEWS = [
     rating: 4,
     text: "My dog was groomed at home while I worked, and I had photos before I'd even finished lunch. Great communication throughout via chat and call. Would use again.",
     initial: "P",
-    accent: "#0ea5e9",
+    accent: "var(--legacy-0ea5e9)",
   },
   {
     name: "Jason L.",
@@ -59,7 +59,7 @@ const REVIEWS = [
     rating: 5,
     text: "A vetted local detailer, fair fixed price, zero stress. Being able to rate them afterward makes the whole marketplace feel trustworthy.",
     initial: "J",
-    accent: "#8b5cf6",
+    accent: "var(--accent-violet)",
   },
 ];
 

@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import useAppLinks from "../../hooks/useAppLinks";
 import useQrLinks from "../../hooks/useQrLinks";
-import { trackAppDownloadClick } from "../../analytics";
+import { trackStoreOpened } from "../../analytics";
+import { trackHelpOpened } from "../../analytics";
 import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./BecomeProvider.css";
@@ -18,12 +19,12 @@ const STEPS = [
 ];
 
 const BENEFITS = [
-  { icon: "bi-cash-stack",       accent: "#14b8a6", title: "Earn on your terms",    desc: "Set your own rates and keep more of every job, with no monthly fees to start." },
-  { icon: "bi-calendar2-week",   accent: "#0ea5e9", title: "Full schedule control", desc: "Accept only the jobs you want, when you want them. You're the boss." },
-  { icon: "bi-geo-alt-fill",     accent: "#6366f1", title: "Local customers",       desc: "We connect you with people in your neighbourhood who need your skills." },
-  { icon: "bi-shield-lock-fill", accent: "#22c55e", title: "Secure payments",       desc: "No chasing invoices. Payments are handled safely inside the app." },
-  { icon: "bi-star-fill",        accent: "#f59e0b", title: "Build your reputation",  desc: "Collect ratings and reviews that help you win more work over time." },
-  { icon: "bi-headset",          accent: "#ec4899", title: "Support that has your back", desc: "Our team is here to help you resolve issues and grow your business." },
+  { icon: "bi-cash-stack",       accent: "var(--brand)", title: "Earn on your terms",    desc: "Set your own rates and keep more of every job, with no monthly fees to start." },
+  { icon: "bi-calendar2-week",   accent: "var(--legacy-0ea5e9)", title: "Full schedule control", desc: "Accept only the jobs you want, when you want them. You're the boss." },
+  { icon: "bi-geo-alt-fill",     accent: "var(--info)", title: "Local customers",       desc: "We connect you with people in your neighbourhood who need your skills." },
+  { icon: "bi-shield-lock-fill", accent: "var(--brand-light)", title: "Secure payments",       desc: "No chasing invoices. Payments are handled safely inside the app." },
+  { icon: "bi-star-fill",        accent: "var(--warning)", title: "Build your reputation",  desc: "Collect ratings and reviews that help you win more work over time." },
+  { icon: "bi-headset",          accent: "var(--legacy-ec4899)", title: "Support that has your back", desc: "Our team is here to help you resolve issues and grow your business." },
 ];
 
 const VOICES = [
@@ -108,8 +109,8 @@ const BecomeProvider = () => {
   return (
     <div className="nh-page bp-page">
       <Seo
-        title="Become a Pro on Prolper — Get Local Jobs Across the GTA"
-        description="Grow your business with Prolper. Get matched with local customers across the Greater Toronto Area, set your own schedule, and get paid securely in-app. Free to join, no monthly fees."
+        title="Become a Pro on Prolper — Get Local Jobs Across the GTA & SW Ontario"
+        description="Grow your business with Prolper. Get matched with local customers across the GTA and Southwestern Ontario, set your own schedule, and get paid securely in-app. Free to join, no monthly fees."
         path="/become-a-provider"
         jsonLd={faqJsonLd}
       />
@@ -249,7 +250,10 @@ const BecomeProvider = () => {
           <div className="bp-faq-list nh-animate nh-d2">
             {FAQS.map((f, i) => (
               <div className={`bp-faq-item ${openFaq === i ? "is-open" : ""}`} key={f.q}>
-                <button className="bp-faq-q" onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>
+                <button className="bp-faq-q" onClick={() => {
+                  if (openFaq !== i) trackHelpOpened(f.q, "become_provider");
+                  setOpenFaq(openFaq === i ? -1 : i);
+                }}>
                   <span>{f.q}</span>
                   <i className={`bi ${openFaq === i ? "bi-dash-lg" : "bi-plus-lg"}`}></i>
                 </button>
@@ -270,11 +274,11 @@ const BecomeProvider = () => {
               <h2 className="bp-final-title">Ready to put your skills to work?</h2>
               <p className="bp-final-sub">Download the Prolper Pro app and start receiving job requests today.</p>
               <div className="bp-final-actions">
-                <a href={appLinks.business_ios} className="bp-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("ios", "become_provider_page", "provider")}>
+                <a href={appLinks.business_ios} className="bp-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("ios", "become_provider_page", "provider")}>
                   <i className="bi bi-apple"></i>
                   <div><small>Download on the</small><strong>App Store</strong></div>
                 </a>
-                <a href={appLinks.business_android} className="bp-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackAppDownloadClick("android", "become_provider_page", "provider")}>
+                <a href={appLinks.business_android} className="bp-store-btn" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("android", "become_provider_page", "provider")}>
                   <i className="bi bi-google-play"></i>
                   <div><small>GET IT ON</small><strong>Google Play</strong></div>
                 </a>

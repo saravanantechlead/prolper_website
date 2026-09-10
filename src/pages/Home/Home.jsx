@@ -30,8 +30,8 @@ const Home = () => {
   return (
     <div className="nh-page">
       <Seo
-        title="Local Services Across the GTA: Handyman, Cleaning & More | Prolper"
-        description="Book local pros across the Greater Toronto Area in minutes: handyman, cleaning, painting, car detailing, pet care, tutoring, CPA and fitness. Serving Toronto, Mississauga, Brampton, Markham, Vaughan, Oakville, Oshawa and 18 more GTA cities."
+        title="Handyman, Cleaning & More Across the GTA & SW Ontario | Prolper"
+        description="Book rated local pros across the GTA and Southwestern Ontario: handyman, cleaning, painting, pet care, tutoring and more. Upfront estimates, pay in-app."
         path="/"
       />
       <HeroSection />

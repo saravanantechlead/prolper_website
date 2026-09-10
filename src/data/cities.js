@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────────────────────
-   GTA city pages for local SEO — service × city.
+   City pages for local SEO — service × city.
 
    SOURCE OF TRUTH: the `slug` values here MUST match the city ids in
    Firestore `provinces/ON.cities_dropdown`, and every city here must be
@@ -27,6 +27,14 @@ export const CITIES = {
     blurb: "downtown condo towers and century semis",
     context:
       "Toronto spans everything from downtown condo towers and Victorian semis in the Annex and Riverdale to postwar bungalows across Scarborough, East York and North York. Access, parking and elevator booking matter as much as the work itself, so pros who know the building rules save you the second visit.",
+  },
+  etobicoke: {
+    name: "Etobicoke",
+    region: "Toronto",
+    center: { lat: 43.6205, lng: -79.5132 },
+    blurb: "lakeshore condo towers and postwar bungalows",
+    context:
+      "Etobicoke runs from the Humber Bay condo towers along the lakeshore through the wartime bungalows of Alderwood, Long Branch and Islington Village up to the deep lots of The Kingsway and Princess Gardens. A lakeshore condo job turns on parking and elevator booking; the older inland streets bring mature trees, original wiring and driveways too narrow for a van.",
   },
   mississauga: {
     name: "Mississauga",
@@ -68,62 +76,6 @@ export const CITIES = {
     context:
       "Vaughan covers Woodbridge, Maple, Kleinburg and Thornhill — large newer detached homes and estate properties alongside the fast-rising condo towers of the Vaughan Metropolitan Centre at the end of the subway line.",
   },
-  "richmond-hill": {
-    name: "Richmond Hill",
-    region: "York",
-    center: { lat: 43.8828, lng: -79.4403 },
-    blurb: "Yonge Street condos and Oak Ridges homes",
-    context:
-      "Richmond Hill stretches along the Yonge Street corridor, mixing mid-rise condos and older established neighbourhoods in the south with the newer, larger homes of Oak Ridges and Jefferson backing onto the moraine.",
-  },
-  newmarket: {
-    name: "Newmarket",
-    region: "York",
-    center: { lat: 44.0592, lng: -79.4613 },
-    blurb: "historic Main Street and family subdivisions",
-    context:
-      "Newmarket keeps a genuinely historic Main Street and older homes near the Holland River, surrounded by family subdivisions in Stonehaven, Glenway and Woodland Hill and the retail hub around Upper Canada Mall.",
-  },
-  aurora: {
-    name: "Aurora",
-    region: "York",
-    center: { lat: 44.0065, lng: -79.4504 },
-    blurb: "heritage core and large-lot established streets",
-    context:
-      "Aurora is an established York Region town with a protected heritage core along Yonge and Wellington, mature large-lot streets in the Aurora Heights and Regency Acres areas, and newer subdivisions filling in to the northeast.",
-  },
-  "whitchurch-stouffville": {
-    name: "Whitchurch-Stouffville",
-    region: "York",
-    center: { lat: 43.9709, lng: -79.2445 },
-    blurb: "small-town core with rural acreages",
-    context:
-      "Whitchurch-Stouffville combines a compact small-town core around Main Street with rapid subdivision growth and a large surrounding rural township of acreages, farms and country properties on the Oak Ridges Moraine.",
-  },
-  georgina: {
-    name: "Georgina",
-    region: "York",
-    center: { lat: 44.2333, lng: -79.4667 },
-    blurb: "Lake Simcoe shoreline cottages and year-round homes",
-    context:
-      "Georgina sits on the south shore of Lake Simcoe, taking in Keswick, Sutton and Jackson's Point. Housing runs from converted cottages and waterfront properties to newer year-round subdivisions, with a strong seasonal rhythm to what people need done.",
-  },
-  "east-gwillimbury": {
-    name: "East Gwillimbury",
-    region: "York",
-    center: { lat: 44.1024, lng: -79.4269 },
-    blurb: "brand-new subdivisions and rural hamlets",
-    context:
-      "East Gwillimbury has been one of the fastest-growing municipalities in the country, with brand-new subdivisions in Holland Landing, Sharon and Queensville going up alongside long-standing rural hamlets and farm properties.",
-  },
-  king: {
-    name: "King",
-    region: "York",
-    center: { lat: 43.9298, lng: -79.5285 },
-    blurb: "estate properties and horse-country acreages",
-    context:
-      "King Township is estate and horse country — large acreages, farms and custom homes around King City, Nobleton and Schomberg, with generous lots and long driveways that shape what outdoor and property work involves.",
-  },
   oakville: {
     name: "Oakville",
     region: "Halton",
@@ -156,14 +108,6 @@ export const CITIES = {
     context:
       "Halton Hills is really two towns plus countryside — Georgetown's older brick homes and downtown, Acton's compact village core, and the rural properties and hamlets between them along the escarpment.",
   },
-  oshawa: {
-    name: "Oshawa",
-    region: "Durham",
-    center: { lat: 43.8971, lng: -78.8658 },
-    blurb: "wartime housing and growing north-end subdivisions",
-    context:
-      "Oshawa's older south and central neighbourhoods carry wartime and postwar housing from the city's auto-manufacturing years, while the north end around Taunton and Windfields has filled in with newer family subdivisions and student rentals near Ontario Tech.",
-  },
   whitby: {
     name: "Whitby",
     region: "Durham",
@@ -188,44 +132,52 @@ export const CITIES = {
     context:
       "Pickering runs from the lakeside neighbourhoods of Bay Ridges and Rosebank up through established Amberlea and Liverpool, with the large new Seaton community adding thousands of newly built homes to the north.",
   },
-  clarington: {
-    name: "Clarington",
-    region: "Durham",
-    center: { lat: 43.9126, lng: -78.6879 },
-    blurb: "Bowmanville heritage streets and rural hamlets",
+  hamilton: {
+    name: "Hamilton",
+    region: "Hamilton",
+    center: { lat: 43.2557, lng: -79.8711 },
+    blurb: "escarpment neighbourhoods and century brick homes",
     context:
-      "Clarington takes in Bowmanville's heritage downtown and older brick homes, growing Courtice, plus Newcastle, Orono and a broad rural area of farms and hamlets stretching north from the lake.",
+      "Hamilton is split by the escarpment: century brick homes on tight lots below in Durand, Strathcona and the North End, and postwar subdivisions spread across the Mountain above. Stairs, rear-lane access and original plumbing are routine in the lower city, so a pro who already works those streets arrives with the right ladder the first time.",
   },
-  uxbridge: {
-    name: "Uxbridge",
-    region: "Durham",
-    center: { lat: 44.1085, lng: -79.1206 },
-    blurb: "historic downtown and trail-country acreages",
+  guelph: {
+    name: "Guelph",
+    region: "Guelph",
+    center: { lat: 43.5448, lng: -80.2482 },
+    blurb: "limestone heritage homes and student rentals",
     context:
-      "Uxbridge calls itself the Trail Capital of Canada — a historic downtown of older homes surrounded by moraine countryside, acreages and hobby farms where properties are large and spread out.",
+      "Guelph pairs limestone heritage houses around St. George's Square and The Ward with newer family subdivisions in the south end and a dense student rental belt near the university. That rental belt sets the city's rhythm — move-out cleans and fast turnaround repairs cluster into a few weeks each spring and fall.",
   },
-  scugog: {
-    name: "Scugog",
-    region: "Durham",
-    center: { lat: 44.1006, lng: -78.9456 },
-    blurb: "Port Perry lakefront and rural township",
+  kitchener: {
+    name: "Kitchener",
+    region: "Waterloo",
+    center: { lat: 43.4516, lng: -80.4925 },
+    blurb: "converted factory lofts and postwar family streets",
     context:
-      "Scugog centres on Port Perry's heritage main street and Lake Scugog waterfront, ringed by a rural township of farmland, island properties and country homes well outside the suburban grid.",
+      "Kitchener runs from converted factory lofts and new towers along the ION line downtown through settled postwar neighbourhoods in Forest Heights and Stanley Park out to the fast-growing subdivisions of Doon and Huron Park. Tech-sector hours push a lot of the work here into evenings and weekends.",
   },
-  brock: {
-    name: "Brock",
-    region: "Durham",
-    center: { lat: 44.43, lng: -79.145 },
-    blurb: "Beaverton lakeshore and farm country",
+  cambridge: {
+    name: "Cambridge",
+    region: "Waterloo",
+    center: { lat: 43.3616, lng: -80.3144 },
+    blurb: "three river towns and stone century houses",
     context:
-      "Brock Township is the northern edge of the GTA — Beaverton on the Lake Simcoe shore plus Cannington and Sunderland, surrounded by working farm country where trades travel real distances between jobs.",
+      "Cambridge is really three towns — Galt, Preston and Hespeler — stitched along the Grand and Speed rivers, with stone century houses near the old mills and newer subdivisions spreading east toward the 401. Street names repeat across the former towns, so a pro who knows which Main Street you mean saves a wasted trip.",
+  },
+  waterloo: {
+    name: "Waterloo",
+    region: "Waterloo",
+    center: { lat: 43.4643, lng: -80.5204 },
+    blurb: "university rentals and uptown professional homes",
+    context:
+      "Waterloo is shaped by its two universities: dense student rentals and purpose-built towers near campus, established professional homes around Uptown and Westmount, and newer builds pushing north past Conservation Drive. The May and September lease turnovers concentrate cleaning and repair work into a few intense weeks.",
   },
 };
 
 export const CITY_SLUGS = Object.keys(CITIES);
 
 /* Regions, for grouped internal linking on the landing pages. */
-export const REGIONS = ["Toronto", "Peel", "York", "Halton", "Durham"];
+export const REGIONS = ["Toronto", "Peel", "York", "Halton", "Durham", "Hamilton", "Waterloo", "Guelph"];
 
 export const CITIES_BY_REGION = REGIONS.map((region) => ({
   region,
@@ -239,13 +191,17 @@ export const CITY_BY_NAME = new Map(
   CITY_SLUGS.map((slug) => [CITIES[slug].name.toLowerCase(), { slug, ...CITIES[slug] }])
 );
 
-/* Rough GTA bounding box — soft locationBias for address autocomplete.
-   Wide enough to cover Burlington in the southwest and Brock in the northeast. */
-export const GTA_BOUNDS = { north: 44.50, south: 43.25, east: -78.50, west: -80.10 };
+/* Rough service-area bounding box — soft locationBias for address autocomplete.
+   It moved west with the service area: at west: -80.10 it cut off Kitchener
+   (-80.49), Waterloo (-80.52) and Cambridge (-80.31) entirely, and at
+   south: 43.25 it clipped Hamilton (43.26). */
+export const GTA_BOUNDS = { north: 44.05, south: 43.10, east: -78.80, west: -80.70 };
 
 /* Last-resort geoPoint when we can't resolve a city at all (downtown Toronto). */
 export const GTA_CENTER = { lat: 43.6532, lng: -79.3832 };
 
-export const SERVICE_AREA_LABEL = "the Greater Toronto Area";
-export const SERVICE_AREA_SHORT = "the GTA";
+/* The served area is no longer GTA-only: Hamilton, Guelph and Waterloo Region
+   sit outside it, so copy reading "the Greater Toronto Area" is now wrong. */
+export const SERVICE_AREA_LABEL = "the GTA and Southwestern Ontario";
+export const SERVICE_AREA_SHORT = "the GTA & SW Ontario";
 export const CITY_COUNT = CITY_SLUGS.length;

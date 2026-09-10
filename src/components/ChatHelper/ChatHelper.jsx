@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { getChatModel } from "../../firebase";
 import { buildSystemInstruction, QUICK_REPLIES, GREETING } from "../../data/assistantContext";
 import { answerFromFaq } from "../../data/faqAnswers";
 import { loadRemoteFaqs } from "../../data/remoteFaqs";
-import { trackChatOpened, trackChatMessageSent, trackChatFailed, trackChatLinkClicked, trackChatAnsweredLocally } from "../../analytics";
+import { trackHelpBotOpened, trackHelpBotMessageSent, trackHelpBotFailed, trackHelpBotLinkOpened, trackHelpBotAnsweredFromFaq } from "../../analytics";
 import "./ChatHelper.css";
 
 /*
@@ -43,7 +42,7 @@ function RichText({ text }) {
         key={m.index}
         to={m[2]}
         className="ch-link"
-        onClick={() => trackChatLinkClicked(m[2])}
+        onClick={() => trackHelpBotLinkOpened(m[2])}
       >
         {m[1]} <i className="bi bi-arrow-right" />
       </Link>
@@ -120,7 +119,7 @@ export default function ChatHelper() {
     setInput("");
     setMsgs((m) => [...m, { role: "user", text: q }, { role: "model", text: "" }]);
     setBusy(true);
-    trackChatMessageSent(location.pathname);
+    trackHelpBotMessageSent(location.pathname);
 
     try {
       if (aiDown.current) throw new Error("ai tier disabled for this session");
@@ -130,7 +129,11 @@ export default function ChatHelper() {
         // Gemini gets the FULL FAQ set: it can weigh "planned" against "live"
         // using the roadmap rule in the instruction, so a stale FAQ becomes a
         // correct nuanced answer rather than a dropped one.
-        const model = getChatModel(
+        /* PERF: imported on first send. The chat is mounted on every page
+           but used on few, and a static import made every visitor download
+           the Firebase SDK before first paint. */
+        const { getChatModel } = await import("../../firebase");
+        const model = await getChatModel(
           buildSystemInstruction(remoteFaqs.current.all, location.pathname)
         );
         chatRef.current = model.startChat({ history: [] });
@@ -150,7 +153,7 @@ export default function ChatHelper() {
       if (!acc.trim()) throw new Error("empty response");
     } catch (err) {
       console.error("[chat]", err);
-      trackChatFailed(err?.code || err?.message);
+      trackHelpBotFailed(err?.code || err?.message);
       chatRef.current = null; // don't reuse a session that may be half-open
       aiDown.current = true;
 
@@ -161,7 +164,7 @@ export default function ChatHelper() {
           ? `${local.a}\n\n[${local.link.label}](${local.link.to})`
           : local.a
         : "I don't have an answer for that one. The contact form on the home page reaches a human who can help — or you can [browse all services](/services).";
-      trackChatAnsweredLocally(local ? "faq" : "none");
+      trackHelpBotAnsweredFromFaq(local ? "faq" : "none");
       setMsgs((m) => {
         const next = [...m];
         next[next.length - 1] = { role: "model", text };
@@ -184,9 +187,10 @@ export default function ChatHelper() {
         aria-label={open ? "Close help" : "Ask for help"}
         aria-expanded={open}
         onClick={() => {
-          setOpen((o) => { if (!o) trackChatOpened(location.pathname); return !o; });
+          setOpen((o) => { if (!o) trackHelpBotOpened(location.pathname); return !o; });
         }}
       >
+        <span className="ch-fab-label" aria-hidden="true">Ask for help</span>
         <i className={`bi ${open ? "bi-x-lg" : "bi-chat-dots-fill"}`} />
       </button>
 

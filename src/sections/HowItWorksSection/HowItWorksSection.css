@@ -4,8 +4,8 @@
 .nh-how {
   padding: 88px 24px;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(20,184,166,0.05) 0%, transparent 42%),
-    #f8fafc;
+    radial-gradient(ellipse at 50% 0%, rgba(var(--brand-rgb),0.05) 0%, transparent 42%),
+    var(--background);
 }
 .nh-how-inner { max-width: 1140px; margin: 0 auto; }
 
@@ -13,7 +13,7 @@
 .nh-how-eyebrow {
   display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px;
   text-transform: uppercase; color: var(--nh-teal);
-  background: rgba(20,184,166,0.1); padding: 6px 14px; border-radius: 999px; margin-bottom: 16px;
+  background: rgba(var(--brand-rgb),0.1); padding: 6px 14px; border-radius: 999px; margin-bottom: 16px;
 }
 .nh-how-title {
   font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 900; letter-spacing: -0.5px;
@@ -35,7 +35,7 @@
   position: absolute;
   top: 92px; left: 12%; right: 12%;
   height: 3px; z-index: 0;
-  background: repeating-linear-gradient(90deg, rgba(20,184,166,0.55) 0 9px, transparent 9px 20px);
+  background: repeating-linear-gradient(90deg, rgba(var(--brand-rgb),0.55) 0 9px, transparent 9px 20px);
   background-size: 20px 100%;
   border-radius: 3px;
   transform: scaleX(0);
@@ -58,17 +58,17 @@
 .nh-how-tilt {
   position: relative;
   background: #fff;
-  border: 1px solid rgba(15,23,42,0.07);
+  border: 1px solid rgba(var(--surface-dark-rgb),0.07);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 8px 26px rgba(15,23,42,0.05);
+  box-shadow: 0 8px 26px rgba(var(--surface-dark-rgb),0.05);
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
   transition: transform 0.18s ease-out, box-shadow 0.3s ease;
   will-change: transform;
 }
 .nh-how-card:hover .nh-how-tilt {
   --lift: -6px;
-  box-shadow: 0 30px 56px rgba(15,23,42,0.16);
+  box-shadow: 0 30px 56px rgba(var(--surface-dark-rgb),0.16);
 }
 
 /* ── Image + effects ── */
@@ -82,7 +82,7 @@
 /* diagonal shine sweep */
 .nh-how-img::after {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(105deg, transparent 32%, rgba(255,255,255,0.4) 48%, transparent 64%);
+  background: linear-gradient(105deg, transparent 32%, rgba(var(--surface-rgb),0.4) 48%, transparent 64%);
   transform: translateX(-120%);
   transition: transform 0.8s ease;
 }
@@ -90,7 +90,7 @@
 /* cursor-following glare */
 .nh-how-glare {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.3), transparent 42%);
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(var(--surface-rgb),0.3), transparent 42%);
   opacity: 0; transition: opacity 0.3s ease;
 }
 .nh-how-card:hover .nh-how-glare { opacity: 1; }
@@ -101,9 +101,9 @@
   width: 46px; height: 46px; border-radius: 13px;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 1.15rem; font-weight: 900; color: #fff;
-  background: linear-gradient(120deg, #14b8a6, #2dd4bf, #0d9488, #14b8a6);
+  background: linear-gradient(120deg, var(--brand), var(--brand-light), var(--brand-strong), var(--brand));
   background-size: 220% 220%;
-  box-shadow: 0 8px 20px rgba(20,184,166,0.42);
+  box-shadow: 0 8px 20px rgba(var(--brand-rgb),0.42);
   animation: nhHowShimmer 4s linear infinite;
 }
 .nh-how-num::after {
@@ -116,12 +116,12 @@
 .nh-how-chip {
   position: absolute; left: 14px; bottom: 14px; z-index: 3;
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 0.74rem; font-weight: 700; color: #0f172a;
-  background: rgba(255,255,255,0.92);
+  font-size: 0.74rem; font-weight: 700; color: var(--surface-dark);
+  background: rgba(var(--surface-rgb),0.92);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.85);
+  border: 1px solid rgba(var(--surface-rgb),0.85);
   padding: 6px 12px; border-radius: 999px;
-  box-shadow: 0 8px 18px rgba(15,23,42,0.2);
+  box-shadow: 0 8px 18px rgba(var(--surface-dark-rgb),0.2);
   animation: nhHowChipFloat 4.5s ease-in-out infinite;
 }
 .nh-how-chip i { color: var(--nh-teal); font-size: 0.82rem; }
@@ -133,9 +133,9 @@
 /* ── Keyframes ── */
 @keyframes nhHowShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 220% 50%; } }
 @keyframes nhHowPulse {
-  0%   { box-shadow: 0 0 0 0 rgba(20,184,166,0.5); }
-  70%  { box-shadow: 0 0 0 13px rgba(20,184,166,0); }
-  100% { box-shadow: 0 0 0 0 rgba(20,184,166,0); }
+  0%   { box-shadow: 0 0 0 0 rgba(var(--brand-rgb),0.5); }
+  70%  { box-shadow: 0 0 0 13px rgba(var(--brand-rgb),0); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--brand-rgb),0); }
 }
 @keyframes nhHowChipFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 

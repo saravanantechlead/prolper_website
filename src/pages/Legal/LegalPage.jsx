@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { db } from "../../firebase";
-import { doc, getDoc } from "firebase/firestore";
 import Seo from "../../components/Seo/Seo";
 import "./LegalPage.css";
 
@@ -14,7 +12,7 @@ const CONFIG = {
     title:    "Pro Helper Terms of Use",
     sub:      "Terms and conditions governing service providers registered on the Prolper Business platform.",
     icon:     "bi-briefcase-fill",
-    accent:   "#818cf8",
+    accent:   "var(--info-light)",
   },
   customer: {
     docId:    "CustomerLegal_2026",
@@ -22,7 +20,7 @@ const CONFIG = {
     title:    "Customer Terms of Use",
     sub:      "Terms and conditions for customers using the Prolper app to book local service professionals.",
     icon:     "bi-person-fill",
-    accent:   "#0fba81",
+    accent:   "var(--brand-light)",
   },
 };
 
@@ -45,6 +43,9 @@ const LegalPage = () => {
 
     (async () => {
       try {
+        /* PERF: Firestore on first use — see src/firebase.js. */
+        const { firestoreApi } = await import("../../firebase");
+        const { db, doc, getDoc } = await firestoreApi();
         const snap = await getDoc(doc(db, "legal", cfg.docId));
         if (snap.exists()) {
           const d = snap.data();
@@ -143,7 +144,7 @@ const LegalPage = () => {
                   h1: ({ children }) => <h1 className="lp-h1">{children}</h1>,
                   h2: ({ children }) => (
                     <h2 className="lp-h2">
-                      <span className="lp-h2-accent" style={{ background: `linear-gradient(180deg, ${cfg.accent}, #818cf8)` }}></span>
+                      <span className="lp-h2-accent" style={{ background: `linear-gradient(180deg, ${cfg.accent}, var(--info-light))` }}></span>
                       {children}
                     </h2>
                   ),

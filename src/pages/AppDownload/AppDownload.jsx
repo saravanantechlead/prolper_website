@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { db } from "../../firebase";
-import { doc, getDocFromServer } from "firebase/firestore";
-import { trackAppDownloadClick } from "../../analytics";
+import { trackStoreOpened } from "../../analytics";
 import "./AppDownload.css";
 
 const detectOS = () => {
@@ -23,6 +21,9 @@ const AppDownload = ({ appType = "customer" }) => {
   useEffect(() => {
     (async () => {
       try {
+        /* PERF: Firestore on first use — see src/firebase.js. */
+        const { firestoreApi } = await import("../../firebase");
+        const { db, doc, getDocFromServer } = await firestoreApi();
         const [linksSnap, qrSnap] = await Promise.all([
           getDocFromServer(doc(db, "config", "links")),
           getDocFromServer(doc(db, "qr_links", "current_qrs")),
@@ -39,7 +40,19 @@ const AppDownload = ({ appType = "customer" }) => {
           if (url) {
             // Track the deep-link / QR-scan redirect before navigating away.
             // GA4 uses sendBeacon, so the event survives the page unload.
-            trackAppDownloadClick(os, "app_redirect_page", appType);
+            // Nothing on the site links here — /app and /get-app are reachable
+            // only from off-site, so in practice this event is the QR count.
+            // ?src= on the encoded QR target is the explicit answer and always
+            // wins. Until the codes carry it, referrer is a decent stand-in: a
+            // QR opened from a phone camera arrives with no referrer, while a
+            // click from an email or another site carries one. It can't tell a
+            // scan from a typed URL, but it does separate scans from links —
+            // the distinction that starts mattering the moment /app appears on
+            // a flyer or in an ad.
+            const src =
+              new URLSearchParams(window.location.search).get("src") ||
+              (document.referrer ? "referral" : "direct");
+            trackStoreOpened(os, "app_redirect_page", appType, src);
             window.location.href = url;
             return;
           }
@@ -60,8 +73,8 @@ const AppDownload = ({ appType = "customer" }) => {
   /* ── Mobile redirect screen — shown instantly while Firestore fetch runs ── */
   if (os !== "desktop") {
     const cfg        = appType === "customer"
-      ? { label: "Prolper",     icon: "bi-person-fill",    color: "#14b8a6" }
-      : { label: "Prolper Pro", icon: "bi-briefcase-fill", color: "#818cf8" };
+      ? { label: "Prolper",     icon: "bi-person-fill",    color: "var(--brand)" }
+      : { label: "Prolper Pro", icon: "bi-briefcase-fill", color: "var(--info-light)" };
     const storeLabel = os === "ios" ? "App Store" : "Google Play";
     const storeIcon  = os === "ios" ? "bi-apple"  : "bi-google-play";
 
@@ -136,16 +149,16 @@ const AppDownload = ({ appType = "customer" }) => {
               <div className="ad-qr-wrap"><div className="ad-qr-spinner ad-qr-spinner-teal" /></div>
             ) : qrUrls.customer ? (
               <div className="ad-qr-wrap">
-                <img src={qrUrls.customer} alt="Customer App QR" className="ad-qr-img" />
+                <img src={qrUrls.customer} alt="Customer App QR" className="ad-qr-img" loading="lazy" decoding="async" />
                 <p className="ad-qr-caption">Scan to download</p>
               </div>
             ) : null}
             <div className="ad-store-btns">
-              <a href={customerIos}     className="ad-store-btn-sm" target="_blank" rel="noreferrer" onClick={() => trackAppDownloadClick("ios", "app_download_page", "customer")}>
+              <a href={customerIos}     className="ad-store-btn-sm" target="_blank" rel="noreferrer" onClick={() => trackStoreOpened("ios", "app_download_page", "customer")}>
                 <i className="bi bi-apple"></i>
                 <span><small>Download on the</small>App Store</span>
               </a>
-              <a href={customerAndroid} className="ad-store-btn-sm" target="_blank" rel="noreferrer" onClick={() => trackAppDownloadClick("android", "app_download_page", "customer")}>
+              <a href={customerAndroid} className="ad-store-btn-sm" target="_blank" rel="noreferrer" onClick={() => trackStoreOpened("android", "app_download_page", "customer")}>
                 <i className="bi bi-google-play"></i>
                 <span><small>GET IT ON</small>Google Play</span>
               </a>
@@ -171,16 +184,16 @@ const AppDownload = ({ appType = "customer" }) => {
               <div className="ad-qr-wrap"><div className="ad-qr-spinner ad-qr-spinner-indigo" /></div>
             ) : qrUrls.business ? (
               <div className="ad-qr-wrap">
-                <img src={qrUrls.business} alt="Business App QR" className="ad-qr-img" />
+                <img src={qrUrls.business} alt="Business App QR" className="ad-qr-img" loading="lazy" decoding="async" />
                 <p className="ad-qr-caption">Scan to download</p>
               </div>
             ) : null}
             <div className="ad-store-btns">
-              <a href={businessIos}     className="ad-store-btn-sm ad-store-btn-indigo" target="_blank" rel="noreferrer" onClick={() => trackAppDownloadClick("ios", "app_download_page", "provider")}>
+              <a href={businessIos}     className="ad-store-btn-sm ad-store-btn-indigo" target="_blank" rel="noreferrer" onClick={() => trackStoreOpened("ios", "app_download_page", "provider")}>
                 <i className="bi bi-apple"></i>
                 <span><small>Download on the</small>App Store</span>
               </a>
-              <a href={businessAndroid} className="ad-store-btn-sm ad-store-btn-indigo" target="_blank" rel="noreferrer" onClick={() => trackAppDownloadClick("android", "app_download_page", "provider")}>
+              <a href={businessAndroid} className="ad-store-btn-sm ad-store-btn-indigo" target="_blank" rel="noreferrer" onClick={() => trackStoreOpened("android", "app_download_page", "provider")}>
                 <i className="bi bi-google-play"></i>
                 <span><small>GET IT ON</small>Google Play</span>
               </a>

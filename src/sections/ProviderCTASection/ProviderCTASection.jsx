@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { trackSignupClick } from "../../analytics";
+import { trackProLandingOpened } from "../../analytics";
 import "./ProviderCTASection.css";
 
 const PERKS = [
@@ -38,7 +38,7 @@ const ProviderCTASection = () => (
           </ul>
 
           <div className="nh-provcta-actions">
-            <Link to="/become-a-provider" className="nh-provcta-btn nh-provcta-btn-primary" onClick={() => trackSignupClick("provider", "provider_cta_section")}>
+            <Link to="/become-a-provider" className="nh-provcta-btn nh-provcta-btn-primary" onClick={() => trackProLandingOpened("provider_cta_section")}>
               Become a Provider <i className="bi bi-arrow-right"></i>
             </Link>
             <a href="#download-section" className="nh-provcta-btn nh-provcta-btn-ghost">

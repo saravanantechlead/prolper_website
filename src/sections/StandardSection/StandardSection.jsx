@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { SERVICE_AREA_SHORT } from "../../data/cities";
 import { REVIEWS } from "../../data/siteContent";
 import "./StandardSection.css";
 
@@ -7,29 +8,29 @@ const STAT_TOTAL = 4, STAT_GAP = 20;
 const CARDS = [
   {
     icon: "bi-stars",
-    color: "#0fba81",
-    colorBg: "rgba(15,186,129,0.1)",
+    color: "var(--brand-light)",
+    colorBg: "rgba(var(--brand-light-rgb),0.1)",
     label: "Unbiased Matching",
     desc: "Up to 3 local pros respond to your job. You choose the best fit.",
   },
   {
     icon: "bi-geo-alt-fill",
-    color: "#0fba81",
-    colorBg: "rgba(15,186,129,0.1)",
+    color: "var(--brand-light)",
+    colorBg: "rgba(var(--brand-light-rgb),0.1)",
     label: "Local First",
     desc: "Connecting you with local professionals in your area.",
   },
   {
     icon: "bi-shield-lock-fill",
-    color: "#7c3aed",
-    colorBg: "rgba(124,58,237,0.1)",
+    color: "var(--accent-violet)",
+    colorBg: "rgba(var(--accent-violet-rgb),0.1)",
     label: "Privacy Protected",
     desc: "Your personal information stays private.",
   },
   {
     icon: "bi-star-fill",
-    color: "#f59e0b",
-    colorBg: "rgba(245,158,11,0.1)",
+    color: "var(--warning)",
+    colorBg: "rgba(var(--warning-rgb),0.1)",
     label: "Real Reviews",
     desc: "Real ratings and reviews from real customers.",
   },
@@ -45,7 +46,17 @@ const StandardSection = () => {
     const el = statsCarouselRef.current;
     if (!el) return;
     const compute = () => {
-      const w = el.offsetWidth;
+      // Measure the TRACK's content box, not the carousel's border box: the
+      // track carries padding, and sizing cards to the full carousel width
+      // made each one that much too wide. The surplus pushed the card past
+      // the right padding into the carousel's overflow:hidden edge, so it
+      // sat with an even gutter on the left and a clipped one on the right.
+      const track = el.querySelector(".nh-stats-track");
+      const pad = track
+        ? parseFloat(getComputedStyle(track).paddingLeft) +
+          parseFloat(getComputedStyle(track).paddingRight)
+        : 0;
+      const w = el.offsetWidth - pad;
       const vis = w < 900 ? 1 : w < 1024 ? 2 : 3;
       setVisibleCount(vis);
       setCardPx((w - STAT_GAP * (vis - 1)) / vis);
@@ -134,7 +145,7 @@ const StandardSection = () => {
                     <i className={`bi ${card.icon}`}></i>
                   </div>
                 </div>
-                <h4 className="nh-stat-label">{card.label}</h4>
+                <h3 className="nh-stat-label">{card.label}</h3>
                 <p className="nh-stat-desc">{card.desc}</p>
               </div>
             ))}
@@ -174,7 +185,7 @@ const StandardSection = () => {
       <div className="nh-std-reviews" id="reviews">
         <p className="nh-std-reviews-label">
           <i className="bi bi-star-fill nh-std-reviews-star"></i>
-          <strong>4.8</strong> average · Loved by locals across the GTA
+          <strong>4.8</strong> average · Loved by locals across {SERVICE_AREA_SHORT}
         </p>
         <div
           className="nh-std-reviews-viewport"
@@ -204,7 +215,7 @@ const StandardSection = () => {
                   {"★".repeat(r.rating)}
                 </span>
                 <span className="nh-std-review-text">"{r.text}"</span>
-                <span className="nh-std-review-name">— {r.name}, {r.service}</span>
+                <span className="nh-std-review-name">— {r.name}<span className="nh-std-review-svc">, {r.service}</span></span>
 
                 {/* Full review on hover / focus */}
                 <div className="nh-std-review-pop" role="tooltip">

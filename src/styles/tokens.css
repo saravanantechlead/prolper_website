@@ -1,0 +1,103 @@
+/* ============================================================================
+   Prolper design tokens — the single source of colour for prolper.com.
+
+   These values are IDENTICAL to lib/theme/app_colors.dart in the Prolper app
+   and Prolper Pro. All three surfaces share one palette; changing a brand
+   colour means changing it in three places, and they must stay in step.
+
+   Each colour also has an -rgb triple so it can be used inside rgba():
+       background: rgba(var(--brand-rgb), 0.12);
+
+   Contrast figures are against white, per WCAG 2.1 AA
+   (4.5:1 for body text, 3:1 for buttons, icons and large text).
+   ========================================================================== */
+
+:root {
+  /* ── Brand ─────────────────────────────────────────────────────────────── */
+  --brand: #059669;              /* emerald-600 · 3.77:1 · fills, not body text */
+  --brand-rgb: 5, 150, 105;
+  --brand-strong: #047857;       /* emerald-700 · 5.48:1 · green text and links */
+  --brand-strong-rgb: 4, 120, 87;
+  --brand-light: #10b981;        /* emerald-500 · 2.54:1 · decorative only      */
+  --brand-light-rgb: 16, 185, 129;
+  --brand-tint: #ecfdf5;         /* emerald-50  · success backgrounds           */
+  --brand-tint-rgb: 236, 253, 245;
+
+  /* ── Text ──────────────────────────────────────────────────────────────── */
+  --text-primary: #111827;       /* gray-900 · 17.7:1 */
+  --text-primary-rgb: 17, 24, 39;
+  --text-body: #374151;          /* gray-700 · 10.3:1 */
+  --text-body-rgb: 55, 65, 81;
+  --text-secondary: #6b7280;     /* gray-500 ·  4.83:1 */
+  --text-secondary-rgb: 107, 114, 128;
+  --text-muted: #9ca3af;         /* gray-400 ·  2.54:1 · inactive content only */
+  --text-muted-rgb: 156, 163, 175;
+  --text-on-brand: #ffffff;
+
+  /* ── Surfaces and lines ────────────────────────────────────────────────── */
+  --background: #f9fafb;         /* gray-50  */
+  --background-rgb: 249, 250, 251;
+  --surface: #ffffff;
+  --surface-rgb: 255, 255, 255;
+  --surface-muted: #f3f4f6;      /* gray-100 */
+  --surface-muted-rgb: 243, 244, 246;
+  --border: #e5e7eb;             /* gray-200 */
+  --border-rgb: 229, 231, 235;
+  --surface-dark: #0f172a;       /* slate-900 · dark sections */
+  --surface-dark-rgb: 15, 23, 42;
+
+  /* ── Semantic ──────────────────────────────────────────────────────────── */
+  --error: #ef4444;              /* red-500   · 3.76:1 */
+  --error-rgb: 239, 68, 68;
+  --warning: #f59e0b;            /* amber-500 · 2.15:1 · fills and icons only */
+  --warning-rgb: 245, 158, 11;
+  --warning-strong: #d97706;     /* amber-600 · 3.19:1 */
+  --warning-strong-rgb: 217, 119, 6;
+  --info: #2563eb;               /* blue-600  · 5.17:1 */
+  --info-rgb: 37, 99, 235;
+  --info-light: #3b82f6;         /* blue-500  · 3.68:1 */
+  --info-light-rgb: 59, 130, 246;
+  --rating: #ffb800;             /* star gold */
+  --rating-rgb: 255, 184, 0;
+
+  /* ── Accents ───────────────────────────────────────────────────────────── */
+  --accent-violet: #7c3aed;      /* violet-600 · 5.70:1 */
+  --accent-violet-rgb: 124, 58, 237;
+  --black: #000000;
+  --black-rgb: 0, 0, 0;
+
+  /* ── Holding layer ───────────────────────────────────────────────────────
+     Colours with no home in the system yet: each is either a duplicate of a
+     token above wearing a different hex, or a genuine colour that deserves a
+     real name. The job is to empty this block. Do not add to it. */
+  --legacy-ec4899: #ec4899;  /* 5 uses */
+  --legacy-ec4899-rgb: 236, 72, 153;
+  --legacy-0ea5e9: #0ea5e9;  /* 4 uses */
+  --legacy-0ea5e9-rgb: 14, 165, 233;
+  --legacy-0a1f1c: #0a1f1c;  /* 3 uses */
+  --legacy-0a1f1c-rgb: 10, 31, 28;
+  --legacy-1c1c1e: #1c1c1e;  /* 3 uses */
+  --legacy-1c1c1e-rgb: 28, 28, 30;
+  --legacy-4f46e5: #4f46e5;  /* 2 uses */
+  --legacy-4f46e5-rgb: 79, 70, 229;
+  --legacy-92400e: #92400e;  /* 2 uses */
+  --legacy-92400e-rgb: 146, 64, 14;
+  --legacy-99f6e4: #99f6e4;  /* 2 uses */
+  --legacy-99f6e4-rgb: 153, 246, 228;
+  --legacy-b0bec5: #b0bec5;  /* 2 uses */
+  --legacy-b0bec5-rgb: 176, 190, 197;
+  --legacy-45c824: #45c824;  /* 1 use */
+  --legacy-45c824-rgb: 69, 200, 36;
+  --legacy-a16207: #a16207;  /* 1 use */
+  --legacy-a16207-rgb: 161, 98, 7;
+  --legacy-a5b4fc: #a5b4fc;  /* 1 use */
+  --legacy-a5b4fc-rgb: 165, 180, 252;
+  --legacy-b6bfca: #b6bfca;  /* 1 use */
+  --legacy-b6bfca-rgb: 182, 191, 202;
+  --legacy-dc2626: #dc2626;  /* 1 use */
+  --legacy-dc2626-rgb: 220, 38, 38;
+  --legacy-f43f5e: #f43f5e;  /* 1 use */
+  --legacy-f43f5e-rgb: 244, 63, 94;
+  --legacy-fde3b8: #fde3b8;  /* 1 use */
+  --legacy-fde3b8-rgb: 253, 227, 184;
+}

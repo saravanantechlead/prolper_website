@@ -9,7 +9,7 @@
   flex-direction: column;
   justify-content: center;
   padding: clamp(72px, 9vh, 104px) 24px clamp(40px, 6vh, 72px);
-  background: linear-gradient(170deg, #f4fdfb 0%, #eef3fe 55%, #f6f5ff 100%);
+  background: linear-gradient(170deg, var(--background) 0%, var(--surface-muted) 55%, var(--surface-muted) 100%);
   overflow: hidden;
 }
 .nh-getapp-blob {
@@ -24,8 +24,8 @@
 .nh-getapp-eyebrow {
   display: inline-flex; align-items: center; gap: 7px;
   font-size: 0.75rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
-  color: #0a7f76; background: rgba(20,184,166,0.12);
-  border: 1px solid rgba(20,184,166,0.22);
+  color: var(--brand); background: rgba(var(--brand-rgb),0.12);
+  border: 1px solid rgba(var(--brand-rgb),0.22);
   padding: 6px 14px; border-radius: 999px; margin-bottom: 16px;
 }
 .nh-getapp-title {
@@ -37,31 +37,31 @@
 /* Switch (segmented control) */
 .nh-getapp-toggle {
   position: relative; display: inline-flex; gap: 0;
-  background: linear-gradient(180deg, #eef1f6, #e6eaf1);
-  border: 1px solid rgba(15,23,42,0.06);
+  background: linear-gradient(180deg, var(--surface-muted), var(--border));
+  border: 1px solid rgba(var(--surface-dark-rgb),0.06);
   border-radius: 16px; padding: 6px;
-  box-shadow: inset 0 2px 4px rgba(15,23,42,0.07);
+  box-shadow: inset 0 2px 4px rgba(var(--surface-dark-rgb),0.07);
 }
-.nh-getapp-toggle:focus-within { box-shadow: inset 0 2px 4px rgba(15,23,42,0.07), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.nh-getapp-toggle:focus-within { box-shadow: inset 0 2px 4px rgba(var(--surface-dark-rgb),0.07), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .nh-getapp-thumb {
   position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc(50% - 6px);
   border-radius: 11px; z-index: 0;
-  box-shadow: 0 3px 8px color-mix(in srgb, var(--accent) 34%, transparent), 0 1px 2px rgba(15,23,42,0.14), inset 0 1px 0 rgba(255,255,255,0.28);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--accent) 34%, transparent), 0 1px 2px rgba(var(--surface-dark-rgb),0.14), inset 0 1px 0 rgba(var(--surface-rgb),0.28);
   transition: transform 0.4s cubic-bezier(0.34,1.45,0.5,1), background 0.4s ease, box-shadow 0.4s ease;
 }
-.nh-getapp-toggle[data-active="customer"] .nh-getapp-thumb { transform: translateX(0);    background: linear-gradient(135deg, #0d9488, #14b8a6); }
-.nh-getapp-toggle[data-active="pro"]      .nh-getapp-thumb { transform: translateX(100%); background: linear-gradient(135deg, #4f46e5, #6366f1); }
+.nh-getapp-toggle[data-active="customer"] .nh-getapp-thumb { transform: translateX(0);    background: linear-gradient(135deg, var(--brand-strong), var(--brand)); }
+.nh-getapp-toggle[data-active="pro"]      .nh-getapp-thumb { transform: translateX(100%); background: linear-gradient(135deg, var(--legacy-4f46e5), var(--info)); }
 .nh-getapp-tab {
   position: relative; z-index: 1; flex: 1 1 0; min-width: 132px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   border: none; background: none; cursor: pointer; font-family: inherit;
-  font-size: 0.94rem; font-weight: 700; color: #6b7684; white-space: nowrap;
+  font-size: 0.94rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap;
   text-align: center; padding: 11px 20px; border-radius: 11px;
   transition: color 0.3s ease, transform 0.2s ease;
   -webkit-tap-highlight-color: transparent; outline: none;
 }
 .nh-getapp-tab i { font-size: 0.95rem; transition: transform 0.3s ease; }
-.nh-getapp-tab:not(.active):hover { color: #334155; }
+.nh-getapp-tab:not(.active):hover { color: var(--text-body); }
 .nh-getapp-tab.active { color: #fff; }
 .nh-getapp-tab.active i { transform: scale(1.08); }
 
@@ -73,16 +73,29 @@
   gap: clamp(24px, 5vw, 64px);
 }
 
-/* Back-to-back phones */
+/* Back-to-back phones.
+
+   Everything here hangs off --gphone-w. The screenshot is a 2.165:1 image
+   inside a border, so the frame's rendered height is a fixed function of its
+   width; --gframe-h states that, which lets the stage guarantee it is tall
+   enough for the phone (the frame used to spill 3-26px past its own box on
+   every desktop size) and lets the app icon sit on the frame's corner instead
+   of at a percentage that drifted across the screenshot as sizes changed. */
 .nh-getapp-phones {
-  position: relative; height: clamp(430px, 55vh, 760px);
+  --gphone-w: clamp(238px, 32vh, 330px);
+  --gphone-b: 11px;                                   /* frame border width */
+  --gframe-h: calc((var(--gphone-w) - 2 * var(--gphone-b)) * 2.165 + 2 * var(--gphone-b));
+  --gicon-w: 96px;
+  position: relative;
+  height: max(clamp(430px, 55vh, 760px), calc(var(--gframe-h) + 20px));
   display: flex; align-items: center; justify-content: center;
 }
 .nh-gphone {
   position: absolute;
-  width: clamp(238px, 32vh, 360px); border-radius: 44px;
-  border: 11px solid #1c1c1e; background: #0d0d0d; overflow: hidden;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.16), 0 26px 54px rgba(15,23,42,0.32), 0 10px 22px rgba(15,23,42,0.2);
+  width: var(--gphone-w); border-radius: 44px;
+  border: 11px solid var(--legacy-1c1c1e); border-width: var(--gphone-b);
+  background: var(--black); overflow: hidden;
+  box-shadow: inset 0 2px 0 rgba(var(--surface-rgb),0.16), 0 26px 54px rgba(var(--surface-dark-rgb),0.32), 0 10px 22px rgba(var(--surface-dark-rgb),0.2);
   transition: transform 0.6s cubic-bezier(0.34,1.4,0.5,1), opacity 0.5s ease, filter 0.5s ease;
   will-change: transform;
 }
@@ -107,9 +120,14 @@
 
 /* Floating app icon of the active variant */
 .nh-getapp-appicon {
-  position: absolute; z-index: 4; bottom: 42px; left: 8%;
-  width: 96px; aspect-ratio: 1 / 1; border-radius: 26%; overflow: hidden;
-  box-shadow: 0 16px 34px rgba(15,23,42,0.3), inset 0 0 0 3px rgba(255,255,255,0.9), 0 0 0 1px rgba(15,23,42,0.06);
+  position: absolute; z-index: 4;
+  /* Half a badge over the frame's lower-left corner. 0.54 is half the frame
+     plus the 4% the active phone is nudged left; 0.55 of the icon keeps most
+     of it off the screenshot, where at left:8% it covered up to 22% of it. */
+  left: calc(50% - var(--gphone-w) * 0.54 - var(--gicon-w) * 0.55);
+  bottom: calc(50% - var(--gframe-h) / 2);
+  width: var(--gicon-w); aspect-ratio: 1 / 1; border-radius: 26%; overflow: hidden;
+  box-shadow: 0 16px 34px rgba(var(--surface-dark-rgb),0.3), inset 0 0 0 3px rgba(var(--surface-rgb),0.9), 0 0 0 1px rgba(var(--surface-dark-rgb),0.06);
   animation: nhGetAppIconIn 0.5s cubic-bezier(0.34,1.56,0.64,1), nhGetAppFloat 5s ease-in-out infinite 0.5s;
 }
 .nh-getapp-appicon img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -134,7 +152,7 @@
 .nh-getapp-panel-lead { font-size: 1.05rem; line-height: 1.65; color: var(--nh-muted); margin-bottom: 22px; max-width: 480px; }
 
 .nh-getapp-perks { list-style: none; padding: 0; margin: 0 0 26px; display: flex; flex-direction: column; gap: 11px; }
-.nh-getapp-perks li { display: flex; align-items: center; gap: 11px; font-size: 0.95rem; color: #334155; font-weight: 500; }
+.nh-getapp-perks li { display: flex; align-items: center; gap: 11px; font-size: 0.95rem; color: var(--text-body); font-weight: 500; }
 .nh-getapp-perks i {
   width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;
@@ -145,23 +163,23 @@
 .nh-getapp-download { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .nh-getapp-qr {
   display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px;
-  background: rgba(255,255,255,0.7);
+  background: rgba(var(--surface-rgb),0.7);
   backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 12px 30px rgba(15,23,42,0.1);
+  border: 1px solid rgba(var(--surface-rgb),0.85); box-shadow: 0 12px 30px rgba(var(--surface-dark-rgb),0.1);
 }
 .nh-getapp-qr img, .nh-getapp-qr-ph {
   width: 132px; height: 132px; border-radius: 12px; background: #fff; display: block; object-fit: contain;
-  padding: 5px; box-shadow: 0 2px 8px rgba(15,23,42,0.08);
+  padding: 5px; box-shadow: 0 2px 8px rgba(var(--surface-dark-rgb),0.08);
 }
-.nh-getapp-qr-ph { display: flex; align-items: center; justify-content: center; color: #cbd5e1; font-size: 2.4rem; }
-.nh-getapp-qr span { font-size: 0.86rem; font-weight: 700; color: #475569; line-height: 1.25; }
+.nh-getapp-qr-ph { display: flex; align-items: center; justify-content: center; color: var(--border); font-size: 2.4rem; }
+.nh-getapp-qr span { font-size: 0.86rem; font-weight: 700; color: var(--text-body); line-height: 1.25; }
 
 .nh-getapp-stores { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .nh-getapp-store {
   display: inline-flex; align-items: center; gap: 10px;
-  background: #0d0d18; color: #fff; text-decoration: none;
+  background: var(--text-primary); color: #fff; text-decoration: none;
   padding: 10px 16px; border-radius: 12px; transition: transform 0.2s ease;
-  box-shadow: 0 10px 22px rgba(15,23,42,0.18);
+  box-shadow: 0 10px 22px rgba(var(--surface-dark-rgb),0.18);
 }
 .nh-getapp-store:hover { transform: translateY(-2px); color: #fff; }
 .nh-getapp-store i { font-size: 1.45rem; }
@@ -181,9 +199,17 @@
   .nh-getapp-head { margin-bottom: clamp(12px, 1.8vh, 24px); }
   .nh-getapp-title { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin-bottom: 6px; }
   .nh-getapp-lead { font-size: 0.9rem; line-height: 1.45; }
-  .nh-getapp-phones { height: clamp(400px, calc(100vh - 285px), 880px); }
-  .nh-gphone { width: clamp(262px, calc((100vh - 290px) / 2.05), 430px); }
-  .nh-getapp-appicon { width: clamp(88px, 10vh, 130px); bottom: 24px; }
+  /* The frame is capped at 320px, not 400px, and grows more slowly (/2.6).
+     The column beside it is ~508px wide, so a 400px frame filled ~77% of it
+     and swallowed the section on a tall window; ~62% sits properly against
+     the copy. The stage is then sized from the frame rather than from the
+     viewport — at 100vh - 285px it reserved 880px for a 690px phone and left
+     a void around it. */
+  .nh-getapp-phones {
+    --gphone-w: clamp(262px, calc((100vh - 330px) / 2.6), 320px);
+    --gicon-w: clamp(80px, 8vh, 104px);
+    height: max(calc(var(--gframe-h) + 28px), 420px);
+  }
   .nh-getapp-badge { margin-bottom: 9px; }
   .nh-getapp-panel-title { font-size: clamp(1.35rem, 2.3vw, 1.8rem); margin-bottom: 7px; }
   .nh-getapp-panel-lead { font-size: 0.92rem; line-height: 1.45; margin-bottom: 12px; }
@@ -201,15 +227,55 @@
 @media (max-width: 860px) {
   .nh-getapp { min-height: 0; padding: 60px 18px 70px; }
   .nh-getapp-stage { grid-template-columns: 1fr; gap: 24px; }
-  .nh-getapp-phones { order: -1; height: clamp(600px, 182vw, 820px); }
-  .nh-gphone { width: clamp(310px, 88vw, 400px); }
-  .nh-getapp-appicon { width: clamp(100px, 28vw, 128px); }
+  .nh-getapp-phones {
+    --gphone-w: clamp(300px, 45vw, 366px);
+    --gicon-w: clamp(88px, 12vw, 116px);
+    order: -1; height: max(clamp(560px, 98vw, 800px), calc(var(--gframe-h) + 20px));
+  }
   .nh-getapp-panel { text-align: center; display: flex; flex-direction: column; align-items: center; }
   .nh-getapp-perks li { text-align: left; }
   .nh-getapp-download { justify-content: center; }
 }
+/* The stage shows the active phone in front and the other peeking behind it,
+   offset 30%, rotated 9deg and scaled 0.84. That peek needs room: the back
+   phone's ROTATED bounding box is ~1.33x its own width, so keeping it on
+   screen requires a frame narrower than ~0.58 x viewport — 177px at 320px
+   wide, well under the 310px the layout asks for. Below 700px it was landing
+   ~90px past the right edge and rendering as a torn sliver of fragments.
+   The toggle above already switches between the apps, so nothing is lost by
+   showing only the active phone at these widths. */
+@media (max-width: 700px) {
+  /* Frame width tracks the viewport at 60vw (was 84vw): a phone that filled
+     nearly the whole screen width ran ~680px tall on a 390px handset, taller
+     than the viewport itself. The stage height follows the same curve —
+     130vw ~= 60vw x the 2.165 screenshot ratio plus the frame chrome — so the
+     phone never outgrows the box reserved for it. */
+  .nh-getapp-phones {
+    --gphone-w: clamp(200px, 60vw, 300px);
+    --gphone-b: 9px;
+    --gicon-w: clamp(64px, 18vw, 92px);
+    height: max(clamp(420px, 130vw, 640px), calc(var(--gframe-h) + 20px));
+  }
+  .nh-gphone { border-radius: 38px; }
+  .nh-gphone-island { top: 9px; width: 72px; height: 21px; }
+  .nh-getapp-phones[data-active="customer"] .nh-gphone-customer,
+  .nh-getapp-phones[data-active="pro"] .nh-gphone-pro {
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+  .nh-getapp-phones[data-active="customer"] .nh-gphone-pro,
+  .nh-getapp-phones[data-active="pro"] .nh-gphone-customer {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
-  .nh-getapp-appicon { left: 2%; bottom: 26px; }
+  .nh-getapp-phones {
+    --gphone-w: clamp(190px, 58vw, 280px);
+    --gphone-b: 8px;
+    height: max(clamp(390px, 126vw, 620px), calc(var(--gframe-h) + 20px));
+  }
+  .nh-gphone { border-radius: 34px; }
+  .nh-gphone-island { top: 8px; width: 64px; height: 19px; }
   .nh-getapp-qr { display: none; }
 }
 

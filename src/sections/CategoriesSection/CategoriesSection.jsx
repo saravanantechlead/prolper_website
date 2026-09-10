@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import useServiceManifest, { biIcon, CATEGORY_ACCENTS } from "../../hooks/useServiceManifest";
 import "./CategoriesSection.css";
+import { trackCategoryOpened } from "../../analytics";
 
 const CategoriesSection = () => {
   const navigate = useNavigate();
@@ -52,7 +53,10 @@ const CategoriesSection = () => {
                 <button
                   key={cat.serviceId || cat.name}
                   type="button"
-                  onClick={() => navigate(`/service/${cat.serviceId}`)}
+                  onClick={() => {
+                    trackCategoryOpened(cat.serviceId, "categories_section");
+                    navigate(`/service/${cat.serviceId}`);
+                  }}
                   className={`nh-cat-card nh-animate nh-d${(i % 6) + 1}`}
                   style={{ "--cat-accent": CATEGORY_ACCENTS[i % CATEGORY_ACCENTS.length] }}
                   aria-label={`${cat.name} — ${cat.description || ""}`}

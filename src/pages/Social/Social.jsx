@@ -25,7 +25,7 @@ valuable insights and exciting updates</p>
 <a className="text-start fs-5">www.prolper.com
 </a>
 <p className="text-start fs-5">Follow us on:</p>
-<img className="" src={socialLogo} alt="Logo" width="320" height="80" />
+<img className="" src={socialLogo} alt="Logo" width="320" height="80" loading="lazy" decoding="async" />
 <p className="text-start lh-lg fs-5 mt-4">To unsubscribe, kindly click here!</p>
   </div>
   );

@@ -28,6 +28,7 @@ const ROUTES = [
   "/",
   "/services",
   "/become-a-provider",
+  "/about",
   "/service/handyman",
   "/service/painting",
   "/service/cleaning",
@@ -75,20 +76,32 @@ try {
     await page.waitForFunction(() => document.title && document.title.length > 0, { timeout: 5000 }).catch(() => {});
     await wait(800);
     const html = await page.evaluate(() => {
-      // index.html carries static fallback <title>/og tags for the pre-JS and
-      // no-JS case. Helmet PREPENDS the page-specific ones rather than
-      // replacing them, so the snapshot would ship two titles and two og:title
-      // /og:url per page. Keep the Helmet copy (data-rh) and drop the
-      // duplicate static one, so each page has exactly one of each.
+      // index.html carries static fallback <title>/og/twitter tags for the
+      // pre-JS and no-JS case, each marked data-seo-fallback. Helmet ADDS its
+      // page-specific copy rather than replacing them, so a raw snapshot ships
+      // two of each. Drop the static half; keep Helmet's.
+      //
+      // Document order cannot decide this: Helmet inserts its <title> BEFORE
+      // the static one and its <meta> tags AFTER. The previous version sorted
+      // on data-rh, which react-helmet-async only emits when rendering on the
+      // server — on a live DOM the sort was a no-op and first-in-document won,
+      // so all 137 pages shipped the home page's og:title, og:description and
+      // og:url. Every shared city link resolved to the home page. Hence the
+      // explicit marker in index.html rather than an inference.
       const head = document.head;
       const dedupe = (selector, keyOf) => {
-        const seen = new Set();
-        for (const el of [...head.querySelectorAll(selector)].sort(
-          (a, b) => (b.hasAttribute("data-rh") ? 1 : 0) - (a.hasAttribute("data-rh") ? 1 : 0),
-        )) {
+        const groups = new Map();
+        for (const el of head.querySelectorAll(selector)) {
           const key = keyOf(el);
-          if (seen.has(key)) el.remove();
-          else seen.add(key);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(el);
+        }
+        for (const els of groups.values()) {
+          // Prefer a Helmet tag (unmarked). If the route rendered no <Seo>,
+          // every candidate is a fallback and the static one is kept.
+          const keep = els.find((e) => !e.hasAttribute("data-seo-fallback")) ?? els[0];
+          for (const el of els) if (el !== keep) el.remove();
+          keep.removeAttribute("data-seo-fallback");
         }
       };
       // App Check's reCAPTCHA injects a badge, iframes and a script into
@@ -97,9 +110,13 @@ try {
       // render into a container that already has a widget, throws "placeholder
       // element must be empty", and never resolves: the chat hangs forever
       // instead of failing over to its FAQ answers. Strip them here.
+      // NOTE: the App Check container is #fire_app_check_[DEFAULT] and holds a
+      // SRC-LESS iframe, so it matched none of the recaptcha selectors below
+      // and survived into every snapshot — which is exactly the failure this
+      // block exists to prevent. Match it by id explicitly.
       for (const el of document.querySelectorAll(
         'script[src*="recaptcha"], iframe[src*="recaptcha"], .grecaptcha-badge, ' +
-        '[id^="g-recaptcha"], textarea#g-recaptcha-response'
+        '[id^="g-recaptcha"], textarea#g-recaptcha-response, [id^="fire_app_check"]'
       )) {
         if (!el.closest("#root")) el.remove();
       }
@@ -108,6 +125,17 @@ try {
         if (el.tagName === "DIV" && !el.id && !el.className && !el.children.length && !el.textContent.trim()) {
           el.remove();
         }
+      }
+
+      // Vite's lazy-import helper injects <link rel="modulepreload" as="script">
+      // at RUNTIME for each dynamic chunk it pulls in. Snapshotting the live DOM
+      // bakes those into the static HTML, which turns a deliberately deferred
+      // chunk — Firestore, for instance — back into a high-priority download
+      // that races the LCP image. The build-time preloads Vite writes into
+      // index.html itself carry no `as` attribute, so this only removes the
+      // runtime ones and leaves the intended entry preloads alone.
+      for (const el of document.querySelectorAll('link[rel="modulepreload"][as="script"]')) {
+        el.remove();
       }
 
       dedupe("title", () => "title");
@@ -122,6 +150,44 @@ try {
     if (++captured % 20 === 0 || captured === ROUTES.length) {
       console.log(`  ✓ captured ${captured}/${ROUTES.length}`);
     }
+  }
+
+  /* Every page must end up with ITS OWN canonical and og:url. Getting this
+     wrong is invisible — the page looks perfect, and only a crawler or a
+     shared link shows that 137 pages all claim to be the home page. It has
+     happened once (see the dedupe note above), so it is asserted rather than
+     assumed. Fail the build: a snapshot that self-identifies as the wrong URL
+     is worse than no snapshot. */
+  const mismatched = [];
+  for (const { route, html } of snapshots) {
+    const want = "https://www.prolper.com" + (route === "/" ? "/" : route);
+    for (const [label, re] of [
+      ["og:url", /<meta[^>]+property="og:url"[^>]+content="([^"]*)"/],
+      ["canonical", /<link[^>]+rel="canonical"[^>]+href="([^"]*)"/],
+    ]) {
+      const got = html.match(re)?.[1];
+      if (got !== want) mismatched.push(`${route} — ${label} is ${got ?? "MISSING"}, expected ${want}`);
+    }
+    /* Exactly one <title>, and it must agree with og:title — Seo.jsx sets them
+       from the same string, so a disagreement means the dedupe kept the static
+       fallback for one of the two groups. Cheap, and it caught precisely that. */
+    const titles = html.match(/<title[^>]*>([\s\S]*?)<\/title>/g) || [];
+    if (titles.length !== 1) mismatched.push(`${route} — ${titles.length} <title> elements, expected 1`);
+    const title = titles[0]?.replace(/<[^>]*>/g, "");
+    const ogTitle = html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]*)"/)?.[1];
+    if (title !== ogTitle) mismatched.push(`${route} — <title> "${title}" != og:title "${ogTitle}"`);
+    /* The marker is a build-time hint; it must never reach a shipped page. */
+    if (html.includes("data-seo-fallback")) mismatched.push(`${route} — data-seo-fallback leaked into the output`);
+  }
+  if (mismatched.length) {
+    console.error(
+      `\n✗ prerender — ${mismatched.length} page(s) have inconsistent SEO tags:\n` +
+      mismatched.slice(0, 10).map((m) => "    " + m).join("\n") +
+      (mismatched.length > 10 ? `\n    ...and ${mismatched.length - 10} more` : "") +
+      `\n\n  Nothing was written. Check the Helmet dedupe in this file.\n`,
+    );
+    process.exitCode = 1;
+    throw new Error("canonical/og:url mismatch");
   }
 
   // Now write them all.

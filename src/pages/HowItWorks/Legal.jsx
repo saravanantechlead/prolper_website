@@ -205,7 +205,7 @@ const Legal = () => {
             </p>
 
             {/* Section: Customer Terms */}
-            <div className="legal-section-card mb-4" style={{borderLeft: '4px solid #0e766d'}}>
+            <div className="legal-section-card mb-4" style={{borderLeft: '4px solid var(--brand)'}}>
               <h2 className="fs-4 fw-bold teal-text mb-3">Terms for Customers</h2>
               <p className="fs-6 text-slate mb-3">These terms apply to individuals using the <strong>Prolper Customer App</strong> to find and book local service providers.</p>
               <div className="mb-3">
@@ -231,8 +231,8 @@ const Legal = () => {
             </div>
 
             {/* Section: Provider Terms */}
-            <div className="legal-section-card mb-4" style={{borderLeft: '4px solid #45C824'}}>
-              <h2 className="fs-4 fw-bold mb-3" style={{color: '#2d7a2d'}}>Terms for Local Providers</h2>
+            <div className="legal-section-card mb-4" style={{borderLeft: '4px solid var(--legacy-45c824)'}}>
+              <h2 className="fs-4 fw-bold mb-3" style={{color: 'var(--brand)'}}>Terms for Local Providers</h2>
               <p className="fs-6 text-slate mb-3">These terms apply to individuals and businesses using the <strong>Prolper Business App</strong> to offer services to customers.</p>
               <div className="mb-3">
                 <h3 className="fs-6 fw-bold text-dark mb-1">Eligibility</h3>
@@ -360,7 +360,7 @@ const Legal = () => {
             <div className="footer-brand">
                <Link to="/" className="footer-logo-link">
           {/* Logo is kept in its natural style/black */}
-          <img src={logo} alt="Prolper" className="logo-black" />
+          <img src={logo} alt="Prolper" className="logo-black" width="844" height="228" loading="lazy" decoding="async" />
         </Link>
               <p className="footer-mini-text">Streamlining services with intelligent matching.</p>
             </div>

@@ -1,6 +1,6 @@
 import React from "react";
 import useAppLinks from "../../hooks/useAppLinks";
-import { trackAppDownloadClick } from "../../analytics";
+import { trackStoreOpened } from "../../analytics";
 import "./MobileAppBar.css";
 
 /** Slim sticky bar shown on phones only — quick access to the app stores. */
@@ -14,10 +14,10 @@ const MobileAppBar = () => {
         <span>Book a local pro in minutes</span>
       </div>
       <div className="nh-appbar-btns">
-        <a href={appLinks.customer_ios} className="nh-appbar-btn" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store" onClick={() => trackAppDownloadClick("ios", "mobile_bar", "customer")}>
+        <a href={appLinks.customer_ios} className="nh-appbar-btn" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store" onClick={() => trackStoreOpened("ios", "mobile_bar", "customer")}>
           <i className="bi bi-apple"></i>
         </a>
-        <a href={appLinks.customer_android} className="nh-appbar-btn" target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play" onClick={() => trackAppDownloadClick("android", "mobile_bar", "customer")}>
+        <a href={appLinks.customer_android} className="nh-appbar-btn" target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play" onClick={() => trackStoreOpened("android", "mobile_bar", "customer")}>
           <i className="bi bi-google-play"></i>
         </a>
       </div>

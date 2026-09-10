@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { db } from "../firebase";
-import { doc, getDoc } from "firebase/firestore";
 
 /* Maps the app's Material icon names (stored in Firestore) to the
    Bootstrap Icons the website uses. Unknown icons fall back to a briefcase. */
@@ -24,8 +22,8 @@ export const biIcon = (materialName) =>
 /* Accent palette applied to categories by position so the grid stays colourful
    regardless of how many categories the manifest returns. */
 export const CATEGORY_ACCENTS = [
-  "#14b8a6", "#0ea5e9", "#6366f1", "#f59e0b", "#ec4899", "#22c55e",
-  "#8b5cf6", "#ef4444", "#0d9488", "#f43f5e", "#eab308", "#64748b",
+  "var(--brand)", "var(--legacy-0ea5e9)", "var(--info)", "var(--warning)", "var(--legacy-ec4899)", "var(--brand-light)",
+  "var(--accent-violet)", "var(--error)", "var(--brand-strong)", "var(--legacy-f43f5e)", "var(--rating)", "var(--text-secondary)",
 ];
 
 const EMPTY = { categories: [], services: [] };
@@ -52,6 +50,10 @@ export default function useServiceManifest() {
     let alive = true;
     (async () => {
       try {
+        /* PERF: imported here rather than at module scope, so the ~590 KB
+           Firebase SDK stays out of every page's eager chunk graph. */
+        const { firestoreApi } = await import("../firebase");
+        const { db, doc, getDoc } = await firestoreApi();
         const snap = await getDoc(doc(db, "services", "services_manifest"));
         if (!snap.exists()) throw new Error("services_manifest missing");
         const raw = snap.data() || {};

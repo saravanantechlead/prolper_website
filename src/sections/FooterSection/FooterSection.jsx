@@ -1,10 +1,9 @@
 import React, { useState } from "react";
+import { CITY_COUNT } from "../../data/cities";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { db } from "../../firebase";
-import { collection, addDoc, query, where, getDocs } from "firebase/firestore";
 import Swal from "sweetalert2";
 import useAppLinks from "../../hooks/useAppLinks";
-import { trackAppDownloadClick, trackSignupClick } from "../../analytics";
+import { trackStoreOpened, trackProLandingOpened } from "../../analytics";
 import "./FooterSection.css";
 
 const FooterSection = () => {
@@ -40,6 +39,11 @@ const FooterSection = () => {
 
     setLoading(true);
     try {
+      /* PERF: loaded on submit, not on import. The Firebase SDK is ~590 KB
+         and this form is the only thing on the page that needs it, so a
+         static import put it on the critical path of every page view. */
+      const { firestoreApi } = await import("../../firebase");
+      const { db, collection, addDoc, query, where, getDocs } = await firestoreApi();
       const existing = await getDocs(
         query(collection(db, "newsletter_subscribers"), where("email", "==", email))
       );
@@ -48,15 +52,15 @@ const FooterSection = () => {
           iconHtml: '<i class="bi bi-envelope-fill"></i>',
           title: "Already Subscribed!",
           html: `
-            <p style="margin:0 0 6px;color:#334155;font-size:15px;line-height:1.6;">
+            <p style="margin:0 0 6px;color:var(--text-body);font-size:15px;line-height:1.6;">
               <strong>${email}</strong> is already on our list.
             </p>
-            <p style="margin:0;color:#64748b;font-size:14px;line-height:1.6;">
+            <p style="margin:0;color:var(--text-secondary);font-size:14px;line-height:1.6;">
               You'll keep receiving our updates, no action needed.
             </p>`,
           confirmButtonText: "Got it!",
-          confirmButtonColor: "#14B8A6",
-          background: "#ffffff",
+          confirmButtonColor: "var(--brand)",
+          background: "var(--surface)",
           customClass: { icon: "prolper-swal-icon", popup: "prolper-swal-popup" },
         });
         setLoading(false);
@@ -74,15 +78,15 @@ const FooterSection = () => {
         iconHtml: '<i class="bi bi-envelope-check-fill"></i>',
         title: "You're in! 🎉",
         html: `
-          <p style="margin:0 0 6px;color:#334155;font-size:15px;line-height:1.6;">
+          <p style="margin:0 0 6px;color:var(--text-body);font-size:15px;line-height:1.6;">
             Welcome to the <strong>Prolper community</strong>.
           </p>
-          <p style="margin:0;color:#64748b;font-size:14px;line-height:1.6;">
+          <p style="margin:0;color:var(--text-secondary);font-size:14px;line-height:1.6;">
             We've just sent a welcome email, check your inbox (and spam, just in case).
           </p>`,
         confirmButtonText: "Great, thanks!",
-        confirmButtonColor: "#14B8A6",
-        background: "#ffffff",
+        confirmButtonColor: "var(--brand)",
+        background: "var(--surface)",
         buttonsStyling: true,
         customClass: { icon: "prolper-swal-icon", popup: "prolper-swal-popup" },
       });
@@ -91,7 +95,7 @@ const FooterSection = () => {
         icon: "error",
         title: "Something went wrong",
         text: "We couldn't subscribe you right now. Please try again in a moment.",
-        confirmButtonColor: "#14B8A6",
+        confirmButtonColor: "var(--brand)",
       });
     } finally {
       setLoading(false);
@@ -110,9 +114,9 @@ const FooterSection = () => {
               <React.Fragment key={r}>
                 <span><i className="bi bi-telephone-fill"></i> In-app calling</span>
                 <span className="nh-dot">•</span>
-                <span><i className="bi bi-geo-alt-fill"></i> Live across the GTA</span>
+                <span><i className="bi bi-geo-alt-fill"></i> Live in {CITY_COUNT} cities</span>
                 <span className="nh-dot">•</span>
-                <span><i className="bi bi-shield-check-fill"></i> Secure in-app payments</span>
+                <span><i className="bi bi-shield-fill-check"></i> Secure in-app payments</span>
                 <span className="nh-dot">•</span>
                 <span><i className="bi bi-star-fill"></i> Real Ratings from Real Customers</span>
                 <span className="nh-dot">•</span>
@@ -140,11 +144,11 @@ const FooterSection = () => {
                 <span>Guelph, Ontario, Canada</span>
               </div>
               <div className="nh-footer-apps">
-                <a href={appLinks.customer_ios} target="_blank" rel="noreferrer" className="nh-footer-app" onClick={() => trackAppDownloadClick("ios", "footer", "customer")}>
+                <a href={appLinks.customer_ios} target="_blank" rel="noreferrer" className="nh-footer-app" onClick={() => trackStoreOpened("ios", "footer", "customer")}>
                   <i className="bi bi-apple"></i>
                   <span><small>Download on the</small><strong>App Store</strong></span>
                 </a>
-                <a href={appLinks.customer_android} target="_blank" rel="noreferrer" className="nh-footer-app" onClick={() => trackAppDownloadClick("android", "footer", "customer")}>
+                <a href={appLinks.customer_android} target="_blank" rel="noreferrer" className="nh-footer-app" onClick={() => trackStoreOpened("android", "footer", "customer")}>
                   <i className="bi bi-google-play"></i>
                   <span><small>Get it on</small><strong>Google Play</strong></span>
                 </a>
@@ -152,18 +156,19 @@ const FooterSection = () => {
             </div>
 
             <div className="nh-footer-col">
-              <h4 className="nh-footer-col-title">Explore</h4>
+              <h3 className="nh-footer-col-title">Explore</h3>
               <ul className="nh-footer-nav">
                 <li><a href="/#how-it-works" onClick={(e) => goToSection(e, "how-it-works")}>How it works</a></li>
                 <li><a href="/#why-us" onClick={(e) => goToSection(e, "why-us")}>Why us</a></li>
                 <li><a href="/#get-app" onClick={(e) => goToSection(e, "get-app")}>Get the app</a></li>
-                <li><Link to="/become-a-provider" onClick={() => trackSignupClick("provider", "footer")}>Become a Pro</Link></li>
+                <li><Link to="/become-a-provider" onClick={() => trackProLandingOpened("footer")}>Become a Pro</Link></li>
+                <li><Link to="/about">About us</Link></li>
                 <li><a href="/#contact-section" onClick={(e) => goToSection(e, "contact-section")}>Contact us</a></li>
               </ul>
             </div>
 
             <div className="nh-footer-newsletter">
-              <h4 className="nh-nl-title">Stay in the Loop</h4>
+              <h3 className="nh-nl-title">Stay in the Loop</h3>
               <p className="nh-nl-sub">
                 Get notified about our Exclusive Content.
               </p>
@@ -183,10 +188,10 @@ const FooterSection = () => {
                 </button>
               </form>
               <div className="nh-footer-socials">
-                <a href="https://www.facebook.com/Prolperapp" target="_blank" rel="noreferrer" className="nh-social-icon"><i className="bi bi-facebook"></i></a>
-                <a href="https://www.instagram.com/prolperapp" target="_blank" rel="noreferrer" className="nh-social-icon"><i className="bi bi-instagram"></i></a>
-                <a href="https://x.com/ProlperApp" target="_blank" rel="noreferrer" className="nh-social-icon"><i className="bi bi-twitter-x"></i></a>
-                <a href="https://www.linkedin.com/company/prolper" target="_blank" rel="noreferrer" className="nh-social-icon"><i className="bi bi-linkedin"></i></a>
+                <a href="https://www.facebook.com/Prolperapp" target="_blank" rel="noreferrer" className="nh-social-icon" aria-label="Prolper on Facebook"><i className="bi bi-facebook"></i></a>
+                <a href="https://www.instagram.com/prolperapp" target="_blank" rel="noreferrer" className="nh-social-icon" aria-label="Prolper on Instagram"><i className="bi bi-instagram"></i></a>
+                <a href="https://x.com/ProlperApp" target="_blank" rel="noreferrer" className="nh-social-icon" aria-label="Prolper on X"><i className="bi bi-twitter-x"></i></a>
+                <a href="https://www.linkedin.com/company/prolper" target="_blank" rel="noreferrer" className="nh-social-icon" aria-label="Prolper on LinkedIn"><i className="bi bi-linkedin"></i></a>
               </div>
             </div>
 

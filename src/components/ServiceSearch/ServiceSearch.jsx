@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { matchServices, AUTOTYPE_QUERIES } from "../../data/serviceSearch";
 import "./ServiceSearch.css";
+import { trackServiceSearched, trackCategoryOpened } from "../../analytics";
 
 /* Quick, tappable examples that seed the search and show how it works. */
 const POPULAR = ["Handyman", "House cleaning", "TV mounting", "Dog grooming", "Painting"];
@@ -52,7 +53,20 @@ export default function ServiceSearch({ showChips = false }) {
     return () => document.removeEventListener("mousedown", onDoc);
   }, []);
 
-  const go = (id) => { if (id) navigate(`/service/${id}`); };
+  // Someone "searched" when they stopped typing, not on every keystroke. Note
+  // that only the result count is reported — the typed text never leaves the
+  // browser, because people put addresses and phone numbers in search boxes.
+  useEffect(() => {
+    if (q.length < 3) return undefined;
+    const t = setTimeout(() => trackServiceSearched(results.length), 700);
+    return () => clearTimeout(t);
+  }, [q, results.length]);
+
+  const go = (id) => {
+    if (!id) return;
+    trackCategoryOpened(id, "service_search");
+    navigate(`/service/${id}`);
+  };
 
   // The Search button / Enter with no open list → jump to the best match.
   const runSearch = () => {
@@ -105,7 +119,7 @@ export default function ServiceSearch({ showChips = false }) {
             <i className="bi bi-x-lg" />
           </button>
         )}
-        <button type="button" className="ss-go" onClick={runSearch}>
+        <button type="button" className="ss-go" aria-label="Search" onClick={runSearch}>
           <span>Search</span><i className="bi bi-arrow-right" />
         </button>
 

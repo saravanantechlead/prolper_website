@@ -40,7 +40,7 @@ export const GENERAL_FAQS = [
   {
     id: "coverage",
     keywords: ["city", "cities", "area", "areas", "cover", "covered", "serve", "serves", "servicing", "location", "locations", "near me", "gta", "ontario", "where", "available", "operate", "operating"],
-    a: `We currently cover ${SERVICE_AREA_LABEL} — all ${CITY_SLUGS.length} municipalities, from Toronto and Mississauga out to Oshawa, Newmarket, Burlington and Brock. Tell me your city and I'll confirm.`,
+    a: `We currently cover ${SERVICE_AREA_LABEL} — all ${CITY_SLUGS.length} municipalities, from Toronto and Mississauga out to Hamilton, Guelph, Kitchener and Waterloo. Tell me your city and I'll confirm.`,
     link: { label: "Browse all services", to: "/services" },
   },
   {
@@ -98,16 +98,20 @@ const SERVICE_FAQS = ALL_SERVICE_IDS.flatMap((id) =>
   }))
 );
 
-/* Ontario cities that are disabled in provinces/ON, plus non-GTA Ontario.
+/* Ontario cities that are disabled in provinces/ON, plus Ontario outside the
+   service area.
    Kept as a denylist rather than "any city not in CITIES" because prose
    mentioning a served city in passing is fine. */
+const SERVED = new Set(CITY_SLUGS.map((s) => CITIES[s].name.toLowerCase()));
+
+/* Filtered against the live city list on purpose. Hamilton, Guelph, Kitchener,
+   Cambridge and Waterloo sat on these denylists AFTER they became served
+   cities, so enabling a city must never be able to leave a stale "no" behind. */
 const UNSERVED = [
   "hamilton", "guelph", "kitchener", "waterloo", "cambridge", "barrie",
   "st. catharines", "st catharines", "niagara", "ottawa", "windsor",
   "kingston", "peterborough", "brantford",
-];
-
-const SERVED = new Set(CITY_SLUGS.map((s) => CITIES[s].name.toLowerCase()));
+].filter((c) => !SERVED.has(c));
 
 /* Claims of a far larger catalogue than we actually run. */
 const OVERCLAIM = [/\b\d{2,}\+?\s*(service\s*)?categories\b/i, /\bevery service\b/i];
@@ -152,7 +156,8 @@ export function cityInQuery(text) {
 
 /* Cities we deliberately don't serve yet, so "do you cover Hamilton?" gets a
    straight no instead of falling through to the generic coverage answer. */
-const KNOWN_UNSERVED = ["hamilton","kitchener","cambridge","waterloo","guelph","brantford","barrie","ottawa","london","windsor","niagara","st catharines","kingston","peterborough"];
+const KNOWN_UNSERVED = ["hamilton","kitchener","cambridge","waterloo","guelph","brantford","barrie","ottawa","london","windsor","niagara","st catharines","kingston","peterborough"]
+  .filter((c) => !SERVED.has(c));
 
 export function unservedCityInQuery(text) {
   const t = (text || "").toLowerCase();

@@ -1,0 +1,42 @@
+# Prolper
+
+> Prolper is a service marketplace that matches customers with rated local
+> professionals across the GTA and Southwestern Ontario. Request a job, receive up to
+> three responses with upfront estimates, chat or call the pro, and pay
+> securely in-app once the work is agreed and done. Booking runs on the web
+> and in the Prolper iOS and Android apps; pros use the Prolper Pro app.
+
+## Services
+
+- [Handyman](https://www.prolper.com/service/handyman): Book a local handyman across the GTA and Southwestern Ontario for repairs, furniture assembly, TV mounting and all the odd jobs on your list.
+- [Painting](https://www.prolper.com/service/painting): Find a local painter across the GTA and Southwestern Ontario for interior and exterior painting done clean.
+- [Cleaning](https://www.prolper.com/service/cleaning): Book house and office cleaning across the GTA and Southwestern Ontario you can rely on.
+- [Car Detailing](https://www.prolper.com/service/car-detailing): Book mobile car detailing across the GTA and Southwestern Ontario — wash, polish and interior detailing that comes to you.
+- [Pet Care](https://www.prolper.com/service/pet-care): Find local pet care across the GTA and Southwestern Ontario — grooming, sitting and dog walking from rated pet lovers.
+- [CPA Services](https://www.prolper.com/service/cpa-services): Connect with a local CPA across the GTA and Southwestern Ontario for accounting, tax planning and filing.
+- [Tutor](https://www.prolper.com/service/tutor): Find a local tutor across the GTA and Southwestern Ontario for academic and personal tutoring in any subject.
+- [Fitness Coach](https://www.prolper.com/service/fitness-coach): Book a personal trainer or fitness coach across the GTA and Southwestern Ontario.
+
+## Service area
+
+Prolper serves 19 cities: Toronto, Etobicoke, Mississauga, Brampton, Caledon, Markham, Vaughan, Oakville, Burlington, Milton, Halton Hills, Whitby, Ajax, Pickering, Hamilton, Guelph, Kitchener, Cambridge, Waterloo.
+
+Each of these services has a per-city page at `/service/{service}/{city}`,
+for example https://www.prolper.com/service/cleaning/guelph. City pages exist for:
+handyman, painting, cleaning, car-detailing, pet-care.
+
+## Key pages
+
+- [All services](https://www.prolper.com/services): Every service category with pricing context and FAQs
+- [Book a service](https://www.prolper.com/book): The booking flow — service, address, date, contact
+- [Become a provider](https://www.prolper.com/become-a-provider): How pros join, get matched and get paid
+- [Get the app](https://www.prolper.com/app): iOS and Android download links for the customer app
+
+## Policies
+
+- [Terms](https://www.prolper.com/legal/terms): Customer and provider terms of use
+- [Privacy policy](https://www.prolper.com/privacy-policy): How Prolper handles personal data
+
+## Optional
+
+- [Full URL list](https://www.prolper.com/sitemap.xml): Every indexable page, including all city pages

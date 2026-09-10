@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────
    Mississauga neighbourhood pages for local SEO — service × area.
 
-   This is the sub-city tier. The city tier (25 GTA cities) lives in
+   This is the sub-city tier. The city tier (the served cities) lives in
    cities.js; both feed the same /service/:id/:area route, and the slug
    namespaces must not collide — see AREA_SLUG_COLLISIONS below.
 
@@ -70,7 +70,7 @@ export const AREA_ROUTES = LOCAL_SERVICE_IDS.flatMap((sid) =>
   NEIGHBORHOOD_SLUGS.map((slug) => `/service/${sid}/${slug}`)
 );
 
-// Every service × city path (GTA city tier).
+// Every service × city path (city tier).
 export const CITY_ROUTES = LOCAL_SERVICE_IDS.flatMap((sid) =>
   CITY_SLUGS.map((slug) => `/service/${sid}/${slug}`)
 );

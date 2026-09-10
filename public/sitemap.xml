@@ -16,6 +16,11 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://www.prolper.com/about</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://www.prolper.com/service/handyman</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -61,6 +66,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.prolper.com/service/handyman/etobicoke</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.prolper.com/service/handyman/mississauga</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -86,41 +96,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/handyman/richmond-hill</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/handyman/newmarket</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/handyman/aurora</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/handyman/whitchurch-stouffville</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/handyman/georgina</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/handyman/east-gwillimbury</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/handyman/king</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/handyman/oakville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -141,11 +116,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/handyman/oshawa</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/handyman/whitby</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -161,27 +131,37 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/handyman/clarington</loc>
+    <loc>https://www.prolper.com/service/handyman/hamilton</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/handyman/uxbridge</loc>
+    <loc>https://www.prolper.com/service/handyman/guelph</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/handyman/scugog</loc>
+    <loc>https://www.prolper.com/service/handyman/kitchener</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/handyman/brock</loc>
+    <loc>https://www.prolper.com/service/handyman/cambridge</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/handyman/waterloo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.prolper.com/service/painting/toronto</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/painting/etobicoke</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -211,41 +191,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/painting/richmond-hill</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/painting/newmarket</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/painting/aurora</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/painting/whitchurch-stouffville</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/painting/georgina</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/painting/east-gwillimbury</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/painting/king</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/painting/oakville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -266,11 +211,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/painting/oshawa</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/painting/whitby</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -286,27 +226,37 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/painting/clarington</loc>
+    <loc>https://www.prolper.com/service/painting/hamilton</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/painting/uxbridge</loc>
+    <loc>https://www.prolper.com/service/painting/guelph</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/painting/scugog</loc>
+    <loc>https://www.prolper.com/service/painting/kitchener</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/painting/brock</loc>
+    <loc>https://www.prolper.com/service/painting/cambridge</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/painting/waterloo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.prolper.com/service/cleaning/toronto</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/cleaning/etobicoke</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -336,41 +286,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/cleaning/richmond-hill</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/cleaning/newmarket</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/cleaning/aurora</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/cleaning/whitchurch-stouffville</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/cleaning/georgina</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/cleaning/east-gwillimbury</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/cleaning/king</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/cleaning/oakville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -391,11 +306,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/cleaning/oshawa</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/cleaning/whitby</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -411,27 +321,37 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/cleaning/clarington</loc>
+    <loc>https://www.prolper.com/service/cleaning/hamilton</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/cleaning/uxbridge</loc>
+    <loc>https://www.prolper.com/service/cleaning/guelph</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/cleaning/scugog</loc>
+    <loc>https://www.prolper.com/service/cleaning/kitchener</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/cleaning/brock</loc>
+    <loc>https://www.prolper.com/service/cleaning/cambridge</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/cleaning/waterloo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.prolper.com/service/car-detailing/toronto</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/car-detailing/etobicoke</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -461,41 +381,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/car-detailing/richmond-hill</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/car-detailing/newmarket</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/car-detailing/aurora</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/car-detailing/whitchurch-stouffville</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/car-detailing/georgina</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/car-detailing/east-gwillimbury</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/car-detailing/king</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/car-detailing/oakville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -516,11 +401,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/car-detailing/oshawa</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/car-detailing/whitby</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -536,27 +416,37 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/car-detailing/clarington</loc>
+    <loc>https://www.prolper.com/service/car-detailing/hamilton</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/car-detailing/uxbridge</loc>
+    <loc>https://www.prolper.com/service/car-detailing/guelph</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/car-detailing/scugog</loc>
+    <loc>https://www.prolper.com/service/car-detailing/kitchener</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/car-detailing/brock</loc>
+    <loc>https://www.prolper.com/service/car-detailing/cambridge</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/car-detailing/waterloo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.prolper.com/service/pet-care/toronto</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/pet-care/etobicoke</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -586,41 +476,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/pet-care/richmond-hill</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/pet-care/newmarket</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/pet-care/aurora</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/pet-care/whitchurch-stouffville</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/pet-care/georgina</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/pet-care/east-gwillimbury</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.prolper.com/service/pet-care/king</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/pet-care/oakville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -641,11 +496,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/pet-care/oshawa</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.prolper.com/service/pet-care/whitby</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -661,22 +511,27 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/pet-care/clarington</loc>
+    <loc>https://www.prolper.com/service/pet-care/hamilton</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/pet-care/uxbridge</loc>
+    <loc>https://www.prolper.com/service/pet-care/guelph</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/pet-care/scugog</loc>
+    <loc>https://www.prolper.com/service/pet-care/kitchener</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prolper.com/service/pet-care/brock</loc>
+    <loc>https://www.prolper.com/service/pet-care/cambridge</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prolper.com/service/pet-care/waterloo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

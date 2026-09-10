@@ -11,19 +11,19 @@ import "./AppShowcaseSection.css";
 const FEATURES = [
   {
     icon: "bi-chat-dots-fill",
-    accent: "#14b8a6",
+    accent: "var(--brand)",
     title: "Chat or call your pro",
     desc: "Message or call your provider directly in the app to discuss the job.",
   },
   {
     icon: "bi-shield-lock-fill",
-    accent: "#818cf8",
+    accent: "var(--info-light)",
     title: "Secure in-app payments",
     desc: "Pay safely through the app — no cash, no chasing invoices.",
   },
   {
     icon: "bi-patch-check-fill",
-    accent: "#f59e0b",
+    accent: "var(--warning)",
     title: "Local pros & real reviews",
     desc: "Every provider is vetted and rated by real customers like you.",
   },

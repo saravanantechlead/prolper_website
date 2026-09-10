@@ -3,6 +3,10 @@ import { HOW_STEPS } from "../../data/siteContent";
 import "./HowItWorksSection.css";
 
 /* A small action chip per step, floated on the photo. */
+/* The card is one of three in a 1140px container above 860px, and a single
+   column capped at 460px below it. */
+const HOW_IMG_SIZES = "(min-width: 861px) 364px, min(92vw, 460px)";
+
 const CHIPS = [
   { icon: "bi-ui-checks-grid", label: "Pick a service" },
   { icon: "bi-chat-dots-fill", label: "Chat or call, agree a price" },
@@ -48,7 +52,16 @@ const HowItWorksSection = () => {
             >
               <div className="nh-how-tilt">
                 <div className="nh-how-img">
-                  <img src={s.img} alt={s.title} loading="lazy" />
+                  <img
+                    src={s.img}
+                    srcSet={s.srcSet}
+                    sizes={s.srcSet ? HOW_IMG_SIZES : undefined}
+                    alt={s.title}
+                    width={s.width}
+                    height={s.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="nh-how-glare" aria-hidden="true"></span>
                   <span className="nh-how-num">{s.n}</span>
                   <span className="nh-how-chip">

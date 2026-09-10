@@ -1,0 +1,70 @@
+/* ──────────────────────────────────────────────────────────
+   Self-hosted Inter + Poppins.
+
+   These were loaded from fonts.googleapis.com, which made the critical path
+   three levels deep: HTML → googleapis CSS (722 ms) → gstatic woff2 (1,516 ms),
+   across two extra origins that each needed DNS, TCP and TLS before a single
+   byte of font arrived. Lighthouse scored the stylesheet as render-blocking.
+
+   Serving the same files ourselves flattens that: the @font-face rules ride in
+   the CSS bundle the page already blocks on, and the two latin woff2 files are
+   preloaded from index.html so they download in parallel with it rather than
+   after it.
+
+   Inter's latin file is a VARIABLE font — Google serves one file for weights
+   400 through 900, which is why this is a single rule with a weight range and
+   not six. Poppins is here for exactly one element (.nh-hero-title, weight 700),
+   so only that weight is fetched; we were downloading 600/800/900 unused.
+
+   The latin-ext faces cost nothing unless a page actually contains those
+   characters — unicode-range gates the download.
+
+   Unicode ranges copied verbatim from Google's css2 output (Inter v20,
+   Poppins v24). To update a font, download the new file, bump the version in
+   its filename — public/ is served immutable, so a stable name would never
+   refresh — and update the preloads in index.html.
+   ────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/inter-v20-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/inter-v20-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/poppins-v24-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/poppins-v24-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}

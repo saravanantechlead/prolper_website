@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { db } from "../firebase";
-import { doc, getDoc } from "firebase/firestore";
 
 /* QR images live in Firestore at qr_links/current_qrs:
    { customer_qr_url, business_qr_url }. Publicly readable. Cached per session. */
@@ -14,6 +12,12 @@ export default function useQrLinks() {
     let alive = true;
     (async () => {
       try {
+        /* PERF: imported here rather than at module scope. A static import
+           pulled the ~590 KB Firebase SDK into the chunk graph of every page,
+           where Vite then modulepreloaded it and it competed for bandwidth
+           with the LCP image. The fallback above covers the extra tick. */
+        const { firestoreApi } = await import("../firebase");
+        const { db, doc, getDoc } = await firestoreApi();
         const snap = await getDoc(doc(db, "qr_links", "current_qrs"));
         const d = snap.exists() ? snap.data() : {};
         const resolved = {

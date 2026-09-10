@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import { db } from "../../firebase";
-import { collection, addDoc } from "firebase/firestore";
 import Swal from "sweetalert2";
 import "./ContactSection.css";
 
@@ -18,6 +16,11 @@ const ContactSection = () => {
       didOpen: () => Swal.showLoading(),
     });
     try {
+      /* PERF: loaded on submit, not on import. The Firebase SDK is ~590 KB
+         and this form is the only thing on the page that needs it, so a
+         static import put it on the critical path of every page view. */
+      const { firestoreApi } = await import("../../firebase");
+      const { db, collection, addDoc } = await firestoreApi();
       await addDoc(collection(db, "contacts"), {
         name,
         email,
@@ -29,7 +32,7 @@ const ContactSection = () => {
         icon: "success",
         title: "Message Sent!",
         text: "We will get back to you shortly.",
-        confirmButtonColor: "#0fba81",
+        confirmButtonColor: "var(--brand-light)",
         timer: 3000,
       });
       setName("");

@@ -3,7 +3,7 @@
    with a typewriter placeholder and a suggestions dropdown.
    ────────────────────────────────────────────────────────── */
 .ss {
-  --ss-accent: #14b8a6;
+  --ss-accent: var(--brand);
   position: relative;
   width: 100%;
   max-width: 620px;
@@ -17,15 +17,15 @@
   align-items: center;
   gap: 14px;
   background: #fff;
-  border: 2px solid #e6edeb;
+  border: 2px solid var(--border);
   border-radius: 22px;
   padding: 8px 8px 8px 24px;
-  box-shadow: 0 26px 56px -24px rgba(15, 23, 42, 0.34);
+  box-shadow: 0 26px 56px -24px rgba(var(--surface-dark-rgb), 0.34);
   transition: border-color 0.16s, box-shadow 0.2s;
 }
 .ss-bar.is-focused {
   border-color: var(--ss-accent);
-  box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.16), 0 28px 56px -22px rgba(15, 23, 42, 0.34);
+  box-shadow: 0 0 0 5px rgba(var(--brand-rgb), 0.16), 0 28px 56px -22px rgba(var(--surface-dark-rgb), 0.34);
 }
 .ss-icon { color: var(--ss-accent); font-size: 24px; flex: none; }
 
@@ -38,7 +38,7 @@
   font-family: inherit;
   font-size: 19px;
   font-weight: 500;
-  color: #0f172a;
+  color: var(--surface-dark);
   padding: 21px 0;
 }
 
@@ -48,25 +48,25 @@
   display: inline-flex; align-items: center; gap: 8px;
   border: none; cursor: pointer; font-family: inherit;
   font-size: 16px; font-weight: 700; color: #fff;
-  background: linear-gradient(135deg, #14b8a6, #0d9488);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
   padding: 14px 24px; border-radius: 15px;
-  box-shadow: 0 12px 24px -10px rgba(20, 184, 166, 0.6);
+  box-shadow: 0 12px 24px -10px rgba(var(--brand-rgb), 0.6);
   transition: transform 0.12s, box-shadow 0.2s, filter 0.15s;
 }
-.ss-go:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -10px rgba(20, 184, 166, 0.7); filter: brightness(1.03); }
+.ss-go:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -10px rgba(var(--brand-rgb), 0.7); filter: brightness(1.03); }
 .ss-go:active { transform: scale(0.98); }
-.ss-input::placeholder { color: #94a3b8; opacity: 1; }
+.ss-input::placeholder { color: var(--text-muted); opacity: 1; }
 
 .ss-clear {
   flex: none;
   width: 34px; height: 34px;
   border: none; border-radius: 50%;
-  background: #f1f5f4; color: #64748b;
+  background: var(--surface-muted); color: var(--text-secondary);
   cursor: pointer; display: grid; place-items: center;
   font-size: 13px; margin-right: 4px;
   transition: background 0.15s, color 0.15s;
 }
-.ss-clear:hover { background: #e2e8e6; color: #0f172a; }
+.ss-clear:hover { background: var(--border); color: var(--surface-dark); }
 
 /* ── Suggestions dropdown ─────────────────────────────────── */
 .ss-list {
@@ -77,15 +77,15 @@
   left: 0; right: 0; top: 100%;
   z-index: 30;
   background: #fff;
-  border: 1px solid #e6edeb;
+  border: 1px solid var(--border);
   border-radius: 16px;
-  box-shadow: 0 26px 54px -18px rgba(15, 23, 42, 0.34);
+  box-shadow: 0 26px 54px -18px rgba(var(--surface-dark-rgb), 0.34);
   text-align: left;
   max-height: 340px;
   overflow-y: auto;
 }
 .ss-opt {
-  --opt: #14b8a6;
+  --opt: var(--brand);
   display: flex;
   align-items: center;
   gap: 13px;
@@ -104,11 +104,11 @@
   color: var(--opt);
   background: color-mix(in srgb, var(--opt) 13%, #fff);
 }
-.ss-opt-name { font-size: 15.5px; font-weight: 700; color: #1e293b; flex: 1; }
-.ss-opt-arrow { color: #cbd5e1; font-size: 15px; transition: transform 0.13s, color 0.13s; }
+.ss-opt-name { font-size: 15.5px; font-weight: 700; color: var(--text-primary); flex: 1; }
+.ss-opt-arrow { color: var(--border); font-size: 15px; transition: transform 0.13s, color 0.13s; }
 .ss-opt.is-active .ss-opt-arrow { color: var(--opt); transform: translateX(3px); }
 
-.ss-empty { padding: 14px 12px; font-size: 14px; color: #64748b; }
+.ss-empty { padding: 14px 12px; font-size: 14px; color: var(--text-secondary); }
 .ss-empty button {
   border: none; background: none; padding: 0;
   color: var(--ss-accent); font-weight: 700; cursor: pointer; font-size: 14px;
@@ -122,17 +122,17 @@
 }
 .ss-chips-label {
   font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-  color: #94a3b8; margin-right: 2px;
+  color: var(--text-muted); margin-right: 2px;
 }
 .ss-chip {
-  font-family: inherit; font-size: 14px; font-weight: 600; color: #334155;
-  background: #fff; border: 1.5px solid #e2e8e6;
+  font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text-body);
+  background: #fff; border: 1.5px solid var(--border);
   padding: 8px 15px; border-radius: 100px; cursor: pointer;
   transition: border-color 0.15s, color 0.15s, box-shadow 0.2s, transform 0.12s;
 }
 .ss-chip:hover {
-  border-color: var(--ss-accent); color: #0f766e;
-  box-shadow: 0 8px 18px -12px rgba(20, 184, 166, 0.5);
+  border-color: var(--ss-accent); color: var(--brand);
+  box-shadow: 0 8px 18px -12px rgba(var(--brand-rgb), 0.5);
   transform: translateY(-1px);
 }
 

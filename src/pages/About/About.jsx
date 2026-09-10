@@ -1,11 +1,29 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Seo from "../../components/Seo/Seo";
+import { SERVICE_AREA_LABEL, CITY_COUNT } from "../../data/cities";
 import "./About.css"; // Custom styles (optional)
 import socialLogo from "/social-white.png";
+
+/* AboutPage tied to the Organization node declared in index.html, so this page
+   reinforces the same entity rather than describing a second one. */
+const ABOUT_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: "About Prolper",
+  url: "https://www.prolper.com/about",
+  mainEntity: { "@id": "https://www.prolper.com/#organization" },
+};
 
 const About = () => {
   return (
     <>
+      <Seo
+        title="About Prolper — Local Pros, Booked in Minutes"
+        description={`Rated local pros across ${SERVICE_AREA_LABEL} — 8 service categories in ${CITY_COUNT} cities, upfront estimates, secure in-app payment.`}
+        path="/about"
+        jsonLd={ABOUT_JSON_LD}
+      />
       <div className="container my-5 px-5">
         {/* About Us Heading */}
         <h1 className="text-center fw-bold mb-5">About Us</h1>
@@ -54,7 +72,7 @@ const About = () => {
                 </th>
                 <th
                   style={{
-                    backgroundColor: "#363445",
+                    backgroundColor: "var(--text-body)",
                     color: "white",
                     padding: "10px",
                   }}
@@ -65,13 +83,13 @@ const About = () => {
             </thead>
             <tbody>
               <tr>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   Potential for Misleading Information
                 </td>
                 <td style={{ backgroundColor: "white", color: "black" }}>
                   May be misleading and/or fake.
                 </td>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   Provides unbiased referrals based on an AI-driven algorithm.
                 </td>
               </tr>
@@ -79,7 +97,7 @@ const About = () => {
                 <td style={{ backgroundColor: "white", color: "black" }}>
                   Source of Rating
                 </td>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   May not be Rated by a real customer.
                 </td>
                 <td style={{ backgroundColor: "white", color: "black" }}>
@@ -87,13 +105,13 @@ const About = () => {
                 </td>
               </tr>
               <tr>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   Monetary Incentives
                 </td>
                 <td style={{ backgroundColor: "white", color: "black" }}>
                   Referrers may earn commissions for service referrals.
                 </td>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   No revenue share for referring service providers.
                 </td>
               </tr>
@@ -101,7 +119,7 @@ const About = () => {
                 <td style={{ backgroundColor: "white", color: "black" }}>
                   Accountability for Service Quality
                 </td>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   No implications for poor service quality.
                 </td>
                 <td style={{ backgroundColor: "white", color: "black" }}>
@@ -109,13 +127,13 @@ const About = () => {
                 </td>
               </tr>
               <tr>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   Data Security
                 </td>
                 <td style={{ backgroundColor: "white", color: "black" }}>
                   Customer information could be at risk.
                 </td>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   Prolper doesn't share customer information with service
                   providers.
                 </td>
@@ -124,7 +142,7 @@ const About = () => {
                 <td style={{ backgroundColor: "white", color: "black" }}>
                   Availability
                 </td>
-                <td style={{ backgroundColor: "#f0f0f0", color: "black" }}>
+                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
                   The service provider’s availability on the required day and
                   time is not guaranteed.
                 </td>
@@ -160,6 +178,8 @@ const About = () => {
                   alt="Logo"
                   width="100"
                   height="20"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>

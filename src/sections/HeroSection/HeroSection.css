@@ -12,7 +12,7 @@
   padding: clamp(120px, 16vh, 180px) 24px clamp(60px, 9vh, 96px);
   overflow: hidden;
   /* Fallback ground if the photo fails to load */
-  background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #14b8a6 100%);
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-strong) 55%, var(--brand) 100%);
   text-align: center;
 }
 
@@ -63,8 +63,8 @@
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(180deg, rgba(6, 20, 24, 0.62) 0%, rgba(6, 20, 24, 0.42) 42%, rgba(6, 20, 24, 0.66) 100%),
-    radial-gradient(ellipse at 50% 40%, rgba(6, 20, 24, 0.12), rgba(6, 20, 24, 0.5));
+    linear-gradient(180deg, rgba(var(--black-rgb), 0.62) 0%, rgba(var(--black-rgb), 0.42) 42%, rgba(var(--black-rgb), 0.66) 100%),
+    radial-gradient(ellipse at 50% 40%, rgba(var(--black-rgb), 0.12), rgba(var(--black-rgb), 0.5));
 }
 
 .nh-hero-inner {
@@ -81,19 +81,19 @@
 .nh-hero-eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 0.82rem; font-weight: 600; color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(var(--surface-rgb), 0.16);
+  border: 1px solid rgba(var(--surface-rgb), 0.28);
   backdrop-filter: blur(6px);
   padding: 7px 16px; border-radius: 999px; margin-bottom: 22px;
 }
-.nh-hero-eyebrow i { color: #5eead4; }
+.nh-hero-eyebrow i { color: var(--brand-light); }
 
 .nh-hero-title {
   font-family: "Poppins", "Inter", -apple-system, sans-serif;
   font-size: clamp(1.25rem, 2.7vw, 1.95rem);
   font-weight: 700; line-height: 1.16; letter-spacing: -0.3px;
   color: #fff; margin: 0 0 24px; max-width: 24ch;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 2px 24px rgba(var(--black-rgb), 0.35);
   text-wrap: balance;
 }
 .nh-hero-title .nh-teal {
@@ -107,29 +107,39 @@
 
 .nh-hero-help {
   margin: 20px 0 0;
-  font-size: 1rem; font-weight: 500; color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+  font-size: 1rem; font-weight: 500; color: rgba(var(--surface-rgb), 0.92);
+  text-shadow: 0 1px 10px rgba(var(--black-rgb), 0.4);
 }
 .nh-hero-help a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.nh-hero-help a:hover { color: #99f6e4; }
+.nh-hero-help a:hover { color: var(--legacy-99f6e4); }
 
 .nh-hero-viewall {
   margin-top: 26px;
   display: inline-flex; align-items: center; gap: 9px;
   font-family: inherit; font-size: 1.02rem; font-weight: 700; color: #fff;
-  background: linear-gradient(135deg, #14b8a6, #0d9488);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
   border: none; cursor: pointer;
   padding: 15px 34px; border-radius: 100px;
-  box-shadow: 0 16px 34px -12px rgba(13, 148, 136, 0.75);
+  box-shadow: 0 16px 34px -12px rgba(var(--brand-strong-rgb), 0.75);
   transition: transform 0.14s, box-shadow 0.2s, filter 0.15s;
 }
-.nh-hero-viewall:hover { transform: translateY(-2px); box-shadow: 0 22px 42px -12px rgba(13, 148, 136, 0.85); filter: brightness(1.04); }
+.nh-hero-viewall:hover { transform: translateY(-2px); box-shadow: 0 22px 42px -12px rgba(var(--brand-strong-rgb), 0.85); filter: brightness(1.04); }
 .nh-hero-viewall:active { transform: scale(0.98); }
 
 @media (max-width: 560px) {
   .nh-hero { min-height: 88vh; padding: 108px 18px 64px; }
   .nh-hero-title { font-size: clamp(1.8rem, 8vw, 2.4rem); margin-bottom: 24px; }
   .nh-hero-viewall { width: 100%; justify-content: center; }
+  /* At 1rem the sentence filled the screen edge to edge and split the link,
+     leaving "with us" stranded on its own line under a full-bleed first one.
+     Smaller type in a narrower centred column wraps it into two balanced
+     lines, and the link stays in one piece. */
+  .nh-hero-help {
+    font-size: 0.88rem; line-height: 1.5;
+    max-width: 27ch; margin-top: 16px;
+    text-wrap: balance;
+  }
+  .nh-hero-help a { white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

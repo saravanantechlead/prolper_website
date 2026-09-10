@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { db } from "../../firebase";
-import { doc, getDoc } from "firebase/firestore";
 import Seo from "../../components/Seo/Seo";
 import "./Privacy.css";
 
@@ -19,6 +17,9 @@ const Privacy = () => {
     window.scrollTo(0, 0);
     (async () => {
       try {
+        /* PERF: Firestore on first use — see src/firebase.js. */
+        const { firestoreApi } = await import("../../firebase");
+        const { db, doc, getDoc } = await firestoreApi();
         const snap = await getDoc(doc(db, "legal", "PrivacyPolicy_2026"));
         if (snap.exists()) {
           const d = snap.data();

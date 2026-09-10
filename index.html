@@ -59,23 +59,34 @@
     <link rel="apple-touch-icon" href="/favicon-180.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#14b8a6" />
+    <meta name="theme-color" content="var(--brand)" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="author" content="Prolper" />
 
     <!-- Primary meta. Per-page <title>, description and canonical are managed at
          runtime by react-helmet-async (src/components/Seo) so each route gets its
-         own. The <title> here is the pre-JS fallback for the home page. -->
-    <title>Local Services Across the GTA: Handyman, Cleaning &amp; More | Prolper</title>
+         own. The <title> here is the pre-JS fallback for the home page.
+
+         data-seo-fallback marks every tag below that src/components/Seo also
+         emits. Helmet ADDS its copy rather than replacing this one, so the
+         pre-rendered snapshot would carry both; scripts/prerender.mjs uses the
+         attribute to drop the static half and keep the page-specific one. It
+         cannot go by document order — Helmet inserts <title> BEFORE this one
+         and its <meta> tags AFTER — and react-helmet-async sets no data-rh on
+         the client, so the marker has to live here. Keep it on any tag that
+         Seo.jsx also renders, and off any tag it does not (og:type,
+         og:site_name, og:locale, og:image:width/height/alt, twitter:card,
+         twitter:site), which are page-independent and must survive. -->
+    <title data-seo-fallback>Handyman, Cleaning &amp; More Across the GTA &amp; SW Ontario | Prolper</title>
     <!-- NB: Google has ignored the keywords meta tag since 2009; it is kept only
          for the handful of minor engines that still read it. The keyword work
          that actually ranks lives in the per-service and per-city page titles,
          H1s and FAQs (see src/data/services.js and src/data/cities.js). -->
-    <meta name="keywords" content="handyman near me, house cleaning near me, painting services GTA, mobile car detailing Toronto, dog grooming near me, tutor near me, CPA near me, personal trainer near me, furniture assembly, TV mounting, drywall repair, move out cleaning, deep cleaning, interior painting, ceramic coating, dog walking, tax filing, exam prep, home services Toronto, home services Mississauga, home services Brampton, book a local pro, Prolper" />
+    <meta name="keywords" content="handyman near me, house cleaning near me, painting services GTA, mobile car detailing Toronto, dog grooming near me, tutor near me, CPA near me, personal trainer near me, furniture assembly, TV mounting, drywall repair, move out cleaning, deep cleaning, interior painting, ceramic coating, dog walking, tax filing, exam prep, home services Toronto, home services Mississauga, home services Brampton, home services Hamilton, home services Guelph, home services Kitchener, book a local pro, Prolper" />
 
-    <!-- Geo targeting (Greater Toronto Area, Ontario) -->
+    <!-- Geo targeting (GTA + Southwestern Ontario) -->
     <meta name="geo.region" content="CA-ON" />
-    <meta name="geo.placename" content="Greater Toronto Area" />
+    <meta name="geo.placename" content="Greater Toronto Area and Southwestern Ontario" />
     <meta name="geo.position" content="43.6532;-79.3832" />
     <meta name="ICBM" content="43.6532, -79.3832" />
 
@@ -83,25 +94,31 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Prolper" />
     <meta property="og:locale" content="en_CA" />
-    <meta property="og:title" content="Prolper — Find your local Pro Helper across the GTA" />
-    <meta property="og:description" content="Book local pros in minutes: handyman, cleaning, painting, pet care and more. Get matched, chat or call, pay and rate, all in the Prolper app." />
-    <meta property="og:url" content="https://www.prolper.com/" />
-    <meta property="og:image" content="https://www.prolper.com/banner1.png" />
+    <meta data-seo-fallback property="og:title" content="Prolper — Find your local Pro Helper across the GTA &amp; SW Ontario" />
+    <meta data-seo-fallback property="og:description" content="Book local pros in minutes: handyman, cleaning, painting, pet care and more. Get matched, chat or call, pay and rate, all in the Prolper app." />
+    <meta data-seo-fallback property="og:url" content="https://www.prolper.com/" />
+    <meta data-seo-fallback property="og:image" content="https://www.prolper.com/banner1.png" />
     <meta property="og:image:width" content="1294" />
     <meta property="og:image:height" content="646" />
-    <meta property="og:image:alt" content="Prolper — book local pros across the Greater Toronto Area" />
+    <meta property="og:image:alt" content="Prolper — book local pros across the GTA and Southwestern Ontario" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@ProlperApp" />
-    <meta name="twitter:title" content="Prolper — Find your local Pro Helper across the GTA" />
-    <meta name="twitter:description" content="Book local pros in minutes. Get matched, chat or call, pay and rate, all in the Prolper app." />
-    <meta name="twitter:image" content="https://www.prolper.com/banner1.png" />
+    <meta data-seo-fallback name="twitter:title" content="Prolper — Find your local Pro Helper across the GTA &amp; SW Ontario" />
+    <meta data-seo-fallback name="twitter:description" content="Book local pros in minutes. Get matched, chat or call, pay and rate, all in the Prolper app." />
+    <meta data-seo-fallback name="twitter:image" content="https://www.prolper.com/banner1.png" />
 
     <!-- Perf: warm up the image + font + icon CDNs -->
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
     <link rel="dns-prefetch" href="https://images.unsplash.com">
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fonts are self-hosted (see src/styles/fonts.css). Preloaded here so
+         they download in parallel with the CSS bundle instead of after it —
+         the googleapis stylesheet these replaced added a whole extra level to
+         the critical path, plus two cross-origin handshakes. Only the latin
+         subsets are preloaded; latin-ext is left to unicode-range so it costs
+         nothing on pages that never use those characters. -->
+    <link rel="preload" href="/fonts/bootstrap-icons-subset.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/inter-v20-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/poppins-v24-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Perf: the hero photo is the LCP element, but it lives inside a React
          component, so the preload scanner can't see it until the bundle has
@@ -112,10 +129,6 @@
           href="/proworker-1536.webp"
           imagesrcset="/proworker-640.webp 640w, /proworker-960.webp 960w, /proworker-1280.webp 1280w, /proworker-1536.webp 1536w"
           imagesizes="100vw">
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Structured data -->
     <script type="application/ld+json">
@@ -128,33 +141,27 @@
           "name": "Prolper",
           "url": "https://www.prolper.com/",
           "logo": "https://www.prolper.com/prolper.png",
-          "description": "Prolper connects you with local professionals for home, business and personal services across the Greater Toronto Area, Ontario.",
+          "description": "Prolper connects you with local professionals for home, business and personal services across the GTA and Southwestern Ontario.",
           "areaServed": [
             { "@type": "City", "name": "Toronto" },
+            { "@type": "City", "name": "Etobicoke" },
             { "@type": "City", "name": "Mississauga" },
             { "@type": "City", "name": "Brampton" },
             { "@type": "City", "name": "Caledon" },
             { "@type": "City", "name": "Markham" },
             { "@type": "City", "name": "Vaughan" },
-            { "@type": "City", "name": "Richmond Hill" },
-            { "@type": "City", "name": "Newmarket" },
-            { "@type": "City", "name": "Aurora" },
-            { "@type": "City", "name": "Whitchurch-Stouffville" },
-            { "@type": "City", "name": "Georgina" },
-            { "@type": "City", "name": "East Gwillimbury" },
-            { "@type": "City", "name": "King" },
             { "@type": "City", "name": "Oakville" },
             { "@type": "City", "name": "Burlington" },
             { "@type": "City", "name": "Milton" },
             { "@type": "City", "name": "Halton Hills" },
-            { "@type": "City", "name": "Oshawa" },
             { "@type": "City", "name": "Whitby" },
             { "@type": "City", "name": "Ajax" },
             { "@type": "City", "name": "Pickering" },
-            { "@type": "City", "name": "Clarington" },
-            { "@type": "City", "name": "Uxbridge" },
-            { "@type": "City", "name": "Scugog" },
-            { "@type": "City", "name": "Brock" }
+            { "@type": "City", "name": "Hamilton" },
+            { "@type": "City", "name": "Guelph" },
+            { "@type": "City", "name": "Kitchener" },
+            { "@type": "City", "name": "Cambridge" },
+            { "@type": "City", "name": "Waterloo" }
           ],
           "sameAs": [
             "https://www.facebook.com/Prolperapp",
@@ -184,31 +191,25 @@
           "serviceType": "Local home and personal services",
           "provider": { "@id": "https://www.prolper.com/#organization" },
           "areaServed": [
-            { "@type": "City", "name": "Toronto", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Mississauga", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Brampton", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Caledon", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Markham", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Vaughan", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Richmond Hill", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Newmarket", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Aurora", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Whitchurch-Stouffville", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Georgina", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "East Gwillimbury", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "King", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Oakville", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Burlington", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Milton", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Halton Hills", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Oshawa", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Whitby", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Ajax", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Pickering", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Clarington", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Uxbridge", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Scugog", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } },
-            { "@type": "City", "name": "Brock", "containedInPlace": { "@type": "AdministrativeArea", "name": "Ontario, Canada" } }
+            { "@type": "City", "name": "Toronto" },
+            { "@type": "City", "name": "Etobicoke" },
+            { "@type": "City", "name": "Mississauga" },
+            { "@type": "City", "name": "Brampton" },
+            { "@type": "City", "name": "Caledon" },
+            { "@type": "City", "name": "Markham" },
+            { "@type": "City", "name": "Vaughan" },
+            { "@type": "City", "name": "Oakville" },
+            { "@type": "City", "name": "Burlington" },
+            { "@type": "City", "name": "Milton" },
+            { "@type": "City", "name": "Halton Hills" },
+            { "@type": "City", "name": "Whitby" },
+            { "@type": "City", "name": "Ajax" },
+            { "@type": "City", "name": "Pickering" },
+            { "@type": "City", "name": "Hamilton" },
+            { "@type": "City", "name": "Guelph" },
+            { "@type": "City", "name": "Kitchener" },
+            { "@type": "City", "name": "Cambridge" },
+            { "@type": "City", "name": "Waterloo" }
           ],
           "hasOfferCatalog": {
             "@type": "OfferCatalog",

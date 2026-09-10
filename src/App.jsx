@@ -374,7 +374,7 @@
 
 // export default App;
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -384,17 +384,28 @@ import {
   useLocation,
   Navigate,
 } from "react-router-dom";
+/* Laziness is matched to what scripts/prerender.mjs snapshots.
+   Pre-rendered routes (Home, ExploreServices, BecomeProvider, ServiceLanding)
+   stay EAGER: their HTML is already in the response, and React would replace
+   that real content with the Suspense fallback while a chunk downloads —
+   measured as a visible flash and LCP 1.9s -> 5.4s on a throttled service page.
+   The client-only routes below have no pre-rendered HTML to protect, so
+   deferring them costs nothing and keeps react-markdown (legal + privacy) and
+   the booking flow out of the first payload. */
 import Home from "./pages/Home/Home";
-import About from "./pages/About/About";
-import Legal from "./pages/HowItWorks/Legal";
-import LegalPage from "./pages/Legal/LegalPage";
-import AppDownload from "./pages/AppDownload/AppDownload";
 import BecomeProvider from "./pages/BecomeProvider/BecomeProvider";
 import ServiceLanding from "./pages/ServiceLanding/ServiceLanding";
+// Eager, not lazy: /about is pre-rendered, and a lazy route bakes its Suspense
+// fallback into the snapshot instead of the page content.
+import About from "./pages/About/About";
 import ExploreServices from "./pages/ExploreServices/ExploreServices";
-import Book from "./pages/Book/Book";
-import Social from "./pages/Social/Social";
-import Privacy from "./pages/Privacy/Privacy";
+
+const Legal = lazy(() => import("./pages/HowItWorks/Legal"));
+const LegalPage = lazy(() => import("./pages/Legal/LegalPage"));
+const AppDownload = lazy(() => import("./pages/AppDownload/AppDownload"));
+const Book = lazy(() => import("./pages/Book/Book"));
+const Social = lazy(() => import("./pages/Social/Social"));
+const Privacy = lazy(() => import("./pages/Privacy/Privacy"));
 import logo from "/prolper-cropped.svg";
 import MobileAppBar from "./components/MobileAppBar/MobileAppBar";
 import linkedin from "./assets/in.png";
@@ -403,11 +414,13 @@ import instagram from "./assets/insta.png";
 import twitter from "./assets/x.png";
 import "./App.css";
 import ChatHelper from "./components/ChatHelper/ChatHelper";
+import { trackNavOpened } from "./analytics";
 
 function App() {
   return (
     <Router basename="/">
       <AppChrome />
+      <Suspense fallback={<div className="nh-route-loading" aria-busy="true" />}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -425,6 +438,7 @@ function App() {
         <Route path="/book" element={<Book />} />
         <Route path="/book/:serviceId" element={<Book />} />
       </Routes>
+      </Suspense>
       <ChatHelper />
     </Router>
   );
@@ -483,6 +497,7 @@ function Navbar() {
 
   const handleNavigateAndScroll = useCallback((e, sectionId) => {
     e.preventDefault();
+    trackNavOpened(sectionId, "header");
     const wasMenuOpen = isMobileMenuOpen;
     setIsMobileMenuOpen(false); // Close mobile menu on click
 
@@ -539,7 +554,19 @@ function Navbar() {
           to="/" 
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
-          <img src={logo} alt="Prolper Logo" className="ios-logo" />
+          <img src={logo} alt="Prolper Logo" className="ios-logo" width="844" height="228" />
+        </Link>
+
+        {/* Below xl the nav links collapse behind the hamburger, so the
+            booking action rides in the bar itself — a visitor arriving on a
+            phone shouldn't have to open a menu to book. Above xl this is
+            hidden and the list item at the end of the links takes over. */}
+        <Link
+          to="/book"
+          className="btn ios-cta-book ios-cta-book-top"
+          onClick={() => setIsMobileMenuOpen(false)}
+        >
+          Book<span className="ios-book-word"> Now</span>
         </Link>
 
         <button
@@ -579,19 +606,19 @@ function Navbar() {
               </div>
             </li>
 
-            <li className="nav-item d-none d-xl-flex align-items-center">
-              <div className="ios-nav-divider"></div>
+            {/* Last item in the list on purpose: on xl that lands it at the far
+                right, after the links; on a phone it sits inside the hamburger
+                menu with everything else rather than beside the toggler. */}
+            <li className="nav-item ios-nav-actions">
+              <Link
+                to="/book"
+                className="btn ios-cta-book"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Book Now
+              </Link>
             </li>
 
-            <li className="nav-item">
-              <a
-                href="#get-app"
-                className="btn ios-cta-glass"
-                onClick={(e) => handleNavigateAndScroll(e, "get-app")}
-              >
-                Get the app
-              </a>
-            </li>
           </ul>
         </div>
       </div>
