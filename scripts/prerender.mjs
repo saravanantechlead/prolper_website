@@ -29,6 +29,7 @@ const ROUTES = [
   "/services",
   "/become-a-provider",
   "/about",
+  "/locations",
   "/service/handyman",
   "/service/painting",
   "/service/cleaning",
@@ -58,7 +59,18 @@ let browser;
 try {
   // wait for the server to accept connections
   for (let i = 0; i < 40; i++) {
-    try { const r = await fetch(BASE); if (r.ok) break; } catch { /* not up yet */ }
+    try {
+      const r = await fetch(BASE);
+      // Drain the body. Leaving it unconsumed keeps the socket parked in
+      // undici's pool with a pending stream; minutes later its idle timeout
+      // rejects that stream, and because nothing is awaiting it any more the
+      // rejection is unhandled and takes the whole process down. That is a
+      // crash AFTER most of the routes are captured, with an opaque
+      // UND_ERR_INFO and no mention of this line — it only started showing up
+      // once the run grew past the timeout. r.body.cancel() would do as well.
+      await r.arrayBuffer();
+      if (r.ok) break;
+    } catch { /* not up yet */ }
     await wait(250);
   }
 
@@ -72,7 +84,10 @@ try {
   let captured = 0;
   for (const route of ROUTES) {
     await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector(".nh-page, .sl-page, .bp-page", { timeout: 10000 }).catch(() => {});
+    // Every page root is `<prefix>-page`. Listing them individually meant
+    // /services and /locations matched nothing and burned the full 10s timeout
+    // (plus 5s on the title wait) before falling through to the fixed delay.
+    await page.waitForSelector('[class$="-page"], [class*="-page "]', { timeout: 10000 }).catch(() => {});
     await page.waitForFunction(() => document.title && document.title.length > 0, { timeout: 5000 }).catch(() => {});
     await wait(800);
     const html = await page.evaluate(() => {
@@ -182,6 +197,23 @@ try {
     /* The marker is a build-time hint; it must never reach a shipped page. */
     if (html.includes("data-seo-fallback")) mismatched.push(`${route} — data-seo-fallback leaked into the output`);
   }
+  /* Snippet length is a warning, not a failure: an over-long description still
+     works, Google just truncates it. Worth surfacing when new copy or a new
+     city blurb pushes a page past what will actually be shown. */
+  const longDesc = [];
+  for (const { route, html: raw } of snapshots) {
+    const d = raw.replace(/<!--[\s\S]*?-->/g, "")
+      .match(/<meta[^>]+name="description"[^>]+content="([^"]*)"/)?.[1];
+    if (d && d.length > 160) longDesc.push(`${route} (${d.length})`);
+  }
+  if (longDesc.length) {
+    console.warn(
+      `  ⚠ ${longDesc.length} page(s) have a meta description over 160 chars ` +
+      `and will be truncated in search results:\n      ${longDesc.slice(0, 5).join(", ")}` +
+      (longDesc.length > 5 ? `, +${longDesc.length - 5} more` : ""),
+    );
+  }
+
   if (mismatched.length) {
     console.error(
       `\n✗ prerender — ${mismatched.length} page(s) have inconsistent SEO tags:\n` +
