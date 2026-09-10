@@ -28,6 +28,7 @@ handyman, painting, cleaning, car-detailing, pet-care.
 ## Key pages
 
 - [All services](https://www.prolper.com/services): Every service category with pricing context and FAQs
+- [Service areas](https://www.prolper.com/locations): Every city and neighbourhood served, with links to each
 - [Book a service](https://www.prolper.com/book): The booking flow — service, address, date, contact
 - [Become a provider](https://www.prolper.com/become-a-provider): How pros join, get matched and get paid
 - [Get the app](https://www.prolper.com/app): iOS and Android download links for the customer app

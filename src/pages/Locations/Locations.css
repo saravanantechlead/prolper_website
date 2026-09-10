@@ -1,0 +1,84 @@
+/* ──────────────────────────────────────────────────────────
+   /locations — service-area hub. Region headings, city cards,
+   and the full set of per-city service links.
+   ────────────────────────────────────────────────────────── */
+.lo-page { background: var(--surface); }
+
+.lo-hero {
+  padding: clamp(120px, 15vh, 168px) 24px clamp(36px, 5vh, 56px);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(var(--brand-rgb), 0.12) 0%, transparent 60%),
+    var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+}
+.lo-hero-inner { max-width: 720px; margin: 0 auto; text-align: center; }
+.lo-title {
+  font-size: clamp(1.7rem, 3.8vw, 2.6rem); font-weight: 900; line-height: 1.1;
+  letter-spacing: -1px; color: var(--text-primary); margin: 0 0 12px; text-wrap: balance;
+}
+.lo-sub {
+  font-size: 1.04rem; line-height: 1.55; color: var(--text-secondary);
+  margin: 0 auto; max-width: 56ch;
+}
+
+.lo-body {
+  max-width: 1080px; margin: 0 auto;
+  padding: clamp(30px, 5vw, 52px) 24px clamp(40px, 6vw, 64px);
+}
+
+.lo-region + .lo-region { margin-top: clamp(28px, 4vw, 44px); }
+.lo-region-name {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px;
+  color: var(--text-primary); margin: 0 0 14px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.lo-region-count {
+  font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);
+  letter-spacing: 0; text-transform: uppercase;
+}
+
+.lo-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+@media (max-width: 860px) { .lo-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .lo-grid { grid-template-columns: 1fr; } }
+
+.lo-card {
+  padding: 16px 18px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.lo-city {
+  font-size: 1.02rem; font-weight: 800; letter-spacing: -0.2px;
+  color: var(--text-primary); margin: 0 0 4px;
+}
+.lo-blurb {
+  font-size: 0.85rem; line-height: 1.45; color: var(--text-secondary);
+  margin: 0 0 12px;
+}
+
+.lo-links { list-style: none; margin: 0; padding: 0; }
+.lo-links li + li { margin-top: 2px; }
+.lo-links a {
+  display: block; padding: 6px 8px; margin: 0 -8px;
+  font-size: 0.88rem; font-weight: 600;
+  color: var(--brand); text-decoration: none;
+  border-radius: 8px;
+}
+.lo-links a:hover,
+.lo-links a:focus-visible {
+  background: rgba(var(--brand-rgb), 0.08);
+  text-decoration: underline;
+}
+/* The city half of each link is there for crawlers and screen readers — it is
+   the same on every row of a card, so it stays quiet visually. */
+.lo-in { font-weight: 500; color: var(--text-secondary); }
+
+.lo-foot {
+  margin: clamp(28px, 4vw, 44px) 0 0;
+  padding-top: 20px; border-top: 1px solid var(--border);
+  font-size: 0.94rem; color: var(--text-secondary); text-align: center;
+}
+.lo-foot a { color: var(--brand); font-weight: 700; }

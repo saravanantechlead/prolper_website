@@ -163,6 +163,7 @@ const FooterSection = () => {
                 <li><a href="/#get-app" onClick={(e) => goToSection(e, "get-app")}>Get the app</a></li>
                 <li><Link to="/become-a-provider" onClick={() => trackProLandingOpened("footer")}>Become a Pro</Link></li>
                 <li><Link to="/about">About us</Link></li>
+                <li><Link to="/locations">Service areas</Link></li>
                 <li><a href="/#contact-section" onClick={(e) => goToSection(e, "contact-section")}>Contact us</a></li>
               </ul>
             </div>

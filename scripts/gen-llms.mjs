@@ -55,6 +55,7 @@ const lines = [
   "## Key pages",
   "",
   `- [All services](${SITE}/services): Every service category with pricing context and FAQs`,
+  `- [Service areas](${SITE}/locations): Every city and neighbourhood served, with links to each`,
   `- [Book a service](${SITE}/book): The booking flow — service, address, date, contact`,
   `- [Become a provider](${SITE}/become-a-provider): How pros join, get matched and get paid`,
   `- [Get the app](${SITE}/app): iOS and Android download links for the customer app`,

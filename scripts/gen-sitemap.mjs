@@ -18,6 +18,7 @@ const entries = [
   { loc: "/services",          changefreq: "weekly",  priority: "0.9" },
   { loc: "/become-a-provider", changefreq: "weekly",  priority: "0.9" },
   { loc: "/about",             changefreq: "yearly",  priority: "0.5" },
+  { loc: "/locations",         changefreq: "monthly", priority: "0.8" },
   // Service hubs (GTA-wide).
   ...Object.keys(SERVICE_CONTENT).map((id) => ({
     loc: `/service/${id}`, changefreq: "monthly", priority: "0.8",
