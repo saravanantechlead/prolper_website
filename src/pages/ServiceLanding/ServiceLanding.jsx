@@ -125,11 +125,18 @@ const ServiceLanding = () => {
           : hood
           ? `${svc.title} in ${hood.name}, Mississauga | Book a Local Pro | Prolper`
           : `${svc.title} in ${SERVICE_AREA_SHORT} | Book a Local Pro | Prolper`}
+        /* Kept under ~155 chars: Google truncates the snippet past roughly
+           that, and these ran to 218. The city blurb stays because it is the
+           only thing making 95 otherwise-identical descriptions unique — a
+           near-duplicate on every city page is its own Search Console warning.
+           Longest combination lands at 147; scripts/prerender.mjs warns if new
+           data pushes any page over 160. svc.metaDescription (not svc.intro)
+           for the same reason: intro is on-page copy and runs ~190. */
         description={city
-          ? `Book ${svc.title.toLowerCase()} services in ${city.name}, Ontario. Get matched with a rated local pro who already works ${city.name} — ${city.blurb}. Request online in minutes, then finish in the app.`
+          ? `Book ${svc.title.toLowerCase()} services in ${city.name}, ON — ${city.blurb}. Rated local pros, upfront estimates, pay in-app.`
           : hood
-          ? `Book ${svc.title.toLowerCase()} in ${hood.name}, Mississauga. Get matched with a trusted local pro serving ${hood.name}. Request online in minutes, then finish in the app.`
-          : svc.intro}
+          ? `Book ${svc.title.toLowerCase()} services in ${hood.name}, Mississauga. Rated local pros who work your area — upfront estimates, pay in-app.`
+          : svc.metaDescription}
         path={path}
         jsonLd={jsonLd}
       />

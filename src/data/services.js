@@ -15,6 +15,10 @@ const RICH = {
     category: "Home services",
     intro:
       "Book a local handyman across the GTA and Southwestern Ontario for repairs, furniture assembly, TV mounting and all the odd jobs on your list. Get matched with a rated pro in minutes and pay securely in the app.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Book a local handyman across the GTA and Southwestern Ontario for repairs, assembly, TV mounting and odd jobs. Upfront estimates, pay in-app.",
     included: [
       "Furniture & IKEA assembly",
       "TV, shelf & mirror mounting",
@@ -36,6 +40,10 @@ const RICH = {
     category: "Home services",
     intro:
       "Find a local painter across the GTA and Southwestern Ontario for interior and exterior painting done clean. Get matched with a rated pro, see a clear estimate, and book in minutes.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Find a local painter across the GTA and Southwestern Ontario for interior and exterior work done clean. Rated pros, clear estimates, pay in-app.",
     included: [
       "Interior wall & ceiling painting",
       "Exterior & trim painting",
@@ -57,6 +65,10 @@ const RICH = {
     category: "Home services",
     intro:
       "Book house and office cleaning across the GTA and Southwestern Ontario you can rely on. Match with a rated local cleaner for a one-off deep clean or a regular schedule, and pay securely in the app.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Book house and office cleaning across the GTA and Southwestern Ontario — a one-off deep clean or a regular schedule. Rated locals, pay in-app.",
     included: [
       "Standard & deep cleaning",
       "Kitchen & bathroom cleaning",
@@ -78,6 +90,10 @@ const RICH = {
     category: "Auto services",
     intro:
       "Book mobile car detailing across the GTA and Southwestern Ontario — wash, polish and interior detailing that comes to you. Match with a rated local detailer and pay securely in the app.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Mobile car detailing across the GTA and Southwestern Ontario: wash, polish and interior detailing that comes to you. Rated pros, pay in-app.",
     included: [
       "Exterior hand wash & wax",
       "Paint polish & decontamination",
@@ -99,6 +115,10 @@ const RICH = {
     category: "Pet services",
     intro:
       "Find local pet care across the GTA and Southwestern Ontario — grooming, sitting and dog walking from rated pet lovers. Match in minutes and book with secure in-app payment.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Local pet care across the GTA and Southwestern Ontario — grooming, sitting and dog walking from rated pet lovers. Matched in minutes, pay in-app.",
     included: [
       "Dog walking & drop-in visits",
       "Pet sitting & boarding",
@@ -120,6 +140,10 @@ const RICH = {
     category: "Professional services",
     intro:
       "Connect with a local CPA across the GTA and Southwestern Ontario for accounting, tax planning and filing. Match with a rated professional and handle it all through the Prolper app.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Find a local CPA across the GTA and Southwestern Ontario for accounting, tax planning and filing. Rated professionals, handled in the Prolper app.",
     included: [
       "Personal & business tax filing",
       "Bookkeeping & accounting",
@@ -141,6 +165,10 @@ const RICH = {
     category: "Learning services",
     intro:
       "Find a local tutor across the GTA and Southwestern Ontario for academic and personal tutoring in any subject. Match with a rated tutor for in-person or online lessons and book in minutes.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Find a local tutor across the GTA and Southwestern Ontario for any subject, in person or online. Rated tutors, upfront rates, booked in minutes.",
     included: [
       "Math, science & English",
       "Elementary to high school",
@@ -162,6 +190,10 @@ const RICH = {
     category: "Health & fitness",
     intro:
       "Book a personal trainer or fitness coach across the GTA and Southwestern Ontario. Match with a rated coach for training and coaching that fits your goals — at home, in the gym or online.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Book a personal trainer across the GTA and Southwestern Ontario — at home, in the gym or online. Rated coaches, upfront rates, booked in minutes.",
     included: [
       "1-on-1 personal training",
       "Custom workout programs",
@@ -192,6 +224,7 @@ export const SERVICE_CONTENT = SERVICES.reduce((acc, s) => {
     img: s.img,
     category: rich.category || "Local services",
     intro: rich.intro || s.desc,
+    metaDescription: rich.metaDescription || rich.intro || s.desc,
     included: rich.included || [],
     faqs: rich.faqs || [],
   };

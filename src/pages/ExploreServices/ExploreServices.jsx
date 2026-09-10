@@ -16,7 +16,7 @@ const ExploreServices = () => {
     <div className="ex-page">
       <Seo
         title="Explore Services Across the GTA & SW Ontario | Prolper"
-        description="Browse every service Prolper offers across the GTA and Southwestern Ontario — handyman, cleaning, painting, car detailing, pet care, CPA, tutoring and fitness. Search what you need and book a local pro in minutes."
+        description="Every Prolper service across the GTA and Southwestern Ontario: handyman, cleaning, painting, car detailing, pet care, CPA, tutoring and fitness."
         path="/services"
       />
 
