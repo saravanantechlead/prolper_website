@@ -159,7 +159,10 @@ try {
      assumed. Fail the build: a snapshot that self-identifies as the wrong URL
      is worse than no snapshot. */
   const mismatched = [];
-  for (const { route, html } of snapshots) {
+  for (const { route, html: raw } of snapshots) {
+    // Strip comments first: index.html's own explanatory comment names these
+    // very tags and attributes, and the checks below would match the prose.
+    const html = raw.replace(/<!--[\s\S]*?-->/g, "");
     const want = "https://www.prolper.com" + (route === "/" ? "/" : route);
     for (const [label, re] of [
       ["og:url", /<meta[^>]+property="og:url"[^>]+content="([^"]*)"/],

@@ -63,20 +63,21 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="author" content="Prolper" />
 
-    <!-- Primary meta. Per-page <title>, description and canonical are managed at
-         runtime by react-helmet-async (src/components/Seo) so each route gets its
-         own. The <title> here is the pre-JS fallback for the home page.
+    <!-- Primary meta. The per-page title, description and canonical are managed
+         at runtime by react-helmet-async (src/components/Seo) so each route gets
+         its own. The title below is the pre-JS fallback for the home page.
 
          data-seo-fallback marks every tag below that src/components/Seo also
          emits. Helmet ADDS its copy rather than replacing this one, so the
          pre-rendered snapshot would carry both; scripts/prerender.mjs uses the
          attribute to drop the static half and keep the page-specific one. It
-         cannot go by document order — Helmet inserts <title> BEFORE this one
-         and its <meta> tags AFTER — and react-helmet-async sets no data-rh on
-         the client, so the marker has to live here. Keep it on any tag that
-         Seo.jsx also renders, and off any tag it does not (og:type,
-         og:site_name, og:locale, og:image:width/height/alt, twitter:card,
-         twitter:site), which are page-independent and must survive. -->
+         cannot go by document order — Helmet inserts its title element BEFORE
+         this one and its meta elements AFTER — and react-helmet-async sets no
+         data-rh attribute on the client, so the marker has to live here. Keep
+         it on any tag Seo.jsx also renders, and off any tag it does not
+         (og:type, og:site_name, og:locale, og:image:width/height/alt,
+         twitter:card, twitter:site), which are page-independent and must
+         survive. -->
     <title data-seo-fallback>Handyman, Cleaning &amp; More Across the GTA &amp; SW Ontario | Prolper</title>
     <!-- NB: Google has ignored the keywords meta tag since 2009; it is kept only
          for the handful of minor engines that still read it. The keyword work
