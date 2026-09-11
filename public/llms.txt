@@ -32,6 +32,7 @@ handyman, painting, cleaning, car-detailing, pet-care.
 - [Book a service](https://www.prolper.com/book): The booking flow — service, address, date, contact
 - [Become a provider](https://www.prolper.com/become-a-provider): How pros join, get matched and get paid
 - [Get the app](https://www.prolper.com/app): iOS and Android download links for the customer app
+- [Contact](https://www.prolper.com/contact): Email, phone and a message form for support
 
 ## Policies
 

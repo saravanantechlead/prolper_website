@@ -30,6 +30,7 @@ const ROUTES = [
   "/become-a-provider",
   "/about",
   "/locations",
+  "/contact",
   "/service/handyman",
   "/service/painting",
   "/service/cleaning",

@@ -1,28 +1,97 @@
-// import React from "react";
-// const Contact = () => {
-//   return (
-//     <div className="container my-5 px-5">
-//       {/* About Us Heading */}
-//       <h1 className="text-start mb-5">Contact Us:</h1>
+import React from "react";
+import { Link } from "react-router-dom";
+import Seo from "../../components/Seo/Seo";
+import ContactSection from "../../sections/ContactSection/ContactSection";
+import FooterSection from "../../sections/FooterSection/FooterSection";
+import { SERVICE_AREA_LABEL, CITY_COUNT } from "../../data/cities";
+import "./Contact.css";
 
-//       <p className="text-start lh-lg fs-4">We’re Here for You!</p>
-//       {/* Description */}
-//       <p className="text-start lh-lg fs-4">
-//         Got a question? Need support? Just want to share your thoughts? Our
-//         friendly team is ready to help! Whether you’re looking for information
-//         or assistance, we’re all ears and eager to connect.
-//       </p>
-//       <p className="text-start lh-lg fs-4">
-//         Reaching out is simple—just fill out the form or drop us an email. We
-//         genuinely value your feedback and strive to respond promptly because
-//         your satisfaction is our top priority.
-//       </p>
-//       <p className="text-start mb-5 lh-lg fs-4">
-//         Don’t hesitate—get in touch today! We can’t wait to hear from you and
-//         provide the support you need.{" "}
-//       </p>
-//     </div>
-//   );
-// };
+const SITE = "https://www.prolper.com";
 
-// export default Contact;
+/* The single source of truth for how to reach Prolper. These strings are
+   duplicated in the Organization schema in index.html and in the contact
+   section's own markup; if one changes, change all three. */
+export const EMAIL = "contact@prolper.com";
+export const PHONE_DISPLAY = "(226) 971-2195";
+export const PHONE_E164 = "+12269712195";
+
+/* /contact — the audit asked for a real page rather than only an anchor into
+ * the home page's contact section. The form itself is <ContactSection />, not
+ * a copy of it: it writes to Firestore, and a second implementation would be a
+ * second thing to keep correct.
+ *
+ * The details above the form are links, not text. The home page renders the
+ * phone and email as plain spans, so a visitor on a phone cannot tap to call.
+ */
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": `${SITE}/contact`,
+      name: "Contact Prolper",
+      url: `${SITE}/contact`,
+      about: { "@id": `${SITE}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Contact", item: `${SITE}/contact` },
+      ],
+    },
+  ],
+};
+
+const Contact = () => (
+  <div className="ct-page">
+    <Seo
+      title="Contact Prolper — Support for Customers & Pros"
+      description={`Get in touch with Prolper. Email, phone or send a message — we usually reply within 24 hours. Serving ${CITY_COUNT} cities across ${SERVICE_AREA_LABEL}.`}
+      path="/contact"
+      jsonLd={JSON_LD}
+    />
+
+    <section className="ct-hero">
+      <div className="ct-hero-inner">
+        <h1 className="ct-title">Talk to us</h1>
+        <p className="ct-sub">
+          Questions about a booking, your account, or joining as a pro — we usually
+          reply within 24 hours.
+        </p>
+      </div>
+    </section>
+
+    <section className="ct-cards-sec">
+      <div className="ct-cards">
+        <a className="ct-card" href={`mailto:${EMAIL}`}>
+          <span className="ct-card-icon"><i className="bi bi-envelope-fill"></i></span>
+          <span className="ct-card-label">Email us</span>
+          <span className="ct-card-value">{EMAIL}</span>
+        </a>
+        <a className="ct-card" href={`tel:${PHONE_E164}`}>
+          <span className="ct-card-icon"><i className="bi bi-telephone-fill"></i></span>
+          <span className="ct-card-label">Call us</span>
+          <span className="ct-card-value">{PHONE_DISPLAY}</span>
+        </a>
+        <div className="ct-card ct-card-static">
+          <span className="ct-card-icon"><i className="bi bi-geo-alt-fill"></i></span>
+          <span className="ct-card-label">Where we are</span>
+          <span className="ct-card-value">Guelph, Ontario, Canada</span>
+        </div>
+      </div>
+
+      <p className="ct-note">
+        Looking for something specific? See <Link to="/locations">the cities we cover</Link>,
+        or <Link to="/become-a-provider">join as a pro</Link>. To start a job,
+        the fastest route is <Link to="/book">a booking</Link> — you&apos;ll hear from
+        matched pros directly.
+      </p>
+    </section>
+
+    <ContactSection />
+    <FooterSection />
+  </div>
+);
+
+export default Contact;

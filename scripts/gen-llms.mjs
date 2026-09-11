@@ -59,6 +59,7 @@ const lines = [
   `- [Book a service](${SITE}/book): The booking flow — service, address, date, contact`,
   `- [Become a provider](${SITE}/become-a-provider): How pros join, get matched and get paid`,
   `- [Get the app](${SITE}/app): iOS and Android download links for the customer app`,
+  `- [Contact](${SITE}/contact): Email, phone and a message form for support`,
   "",
   "## Policies",
   "",

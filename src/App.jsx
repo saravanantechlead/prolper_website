@@ -402,6 +402,7 @@ import ExploreServices from "./pages/ExploreServices/ExploreServices";
 // Eager for the same reason as About: /locations is pre-rendered, and a lazy
 // route bakes its Suspense fallback into the snapshot instead of the page.
 import Locations from "./pages/Locations/Locations";
+import Contact from "./pages/Contact/Contact";
 
 const Legal = lazy(() => import("./pages/HowItWorks/Legal"));
 const LegalPage = lazy(() => import("./pages/Legal/LegalPage"));
@@ -437,6 +438,7 @@ function App() {
         <Route path="/become-a-provider" element={<BecomeProvider />} />
         <Route path="/services" element={<ExploreServices />} />
         <Route path="/locations" element={<Locations />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/service/:id" element={<ServiceLanding />} />
         <Route path="/service/:id/:area" element={<ServiceLanding />} />
         <Route path="/book" element={<Book />} />
