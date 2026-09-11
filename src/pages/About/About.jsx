@@ -1,193 +1,188 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Seo from "../../components/Seo/Seo";
+import FooterSection from "../../sections/FooterSection/FooterSection";
+import { SERVICES } from "../../data/siteContent";
 import { SERVICE_AREA_LABEL, CITY_COUNT } from "../../data/cities";
-import "./About.css"; // Custom styles (optional)
-import socialLogo from "/social-white.png";
+import "./About.css";
 
-/* AboutPage tied to the Organization node declared in index.html, so this page
-   reinforces the same entity rather than describing a second one. */
+const SITE = "https://www.prolper.com";
+
+/* Copy here is the Prolper app's own About and How-It-Works screens
+   (customer app: lib/i18n/en.i18n.json, keys `about.*` and `howItWorksV2.*`),
+   so the site and the app tell the same story in the same words. If the app
+   changes that copy, change it here too. */
+const STEPS = [
+  { n: "1", title: "Post your job", desc: "Pick a service, describe what you need, and choose your preferred date and time." },
+  { n: "2", title: "Get matched", desc: "Receive responses from up to 3 verified local service providers." },
+  { n: "3", title: "Compare & choose", desc: "Compare estimates, chat or call, and pick the provider that's right for you." },
+  { n: "4", title: "Get it done & pay", desc: "Your pro completes the work and you pay securely through the app." },
+];
+
+const STANDARD = [
+  { icon: "bi-people-fill", title: "Unbiased matching", desc: "Providers don't pay us for placement, so a match reflects your job — not a referral fee." },
+  { icon: "bi-geo-alt-fill", title: "Local first", desc: `Every pro works the area they're matched to, across ${CITY_COUNT} cities in ${SERVICE_AREA_LABEL}.` },
+  { icon: "bi-shield-lock-fill", title: "Privacy protected", desc: "Your contact details stay in the app. We don't hand them to providers." },
+  { icon: "bi-star-fill", title: "Trusted reviews", desc: "Ratings come only from customers who actually booked and paid for the job." },
+];
+
+/* The comparison that was already on this page, kept because it is the
+   clearest statement of what Prolper is for — rebuilt as a real table with
+   tokens instead of hardcoded red inline styles. */
+const COMPARISON = [
+  { criteria: "Who you're referred to", others: "May be misleading or fake.", prolper: "Matched by algorithm, not by who paid to be listed." },
+  { criteria: "Source of ratings", others: "May not come from a real customer.", prolper: "Given exclusively by customers who booked the job." },
+  { criteria: "Monetary incentives", others: "Referrers may earn commission on referrals.", prolper: "No revenue share for referring a provider." },
+  { criteria: "Accountability", others: "No consequence for poor quality.", prolper: "Providers can be delisted after investigation." },
+  { criteria: "Your data", others: "Your information may be passed around.", prolper: "Contact details aren't shared with providers." },
+  { criteria: "Availability", others: "One provider, who may not be free when you need them.", prolper: "Requests go to several providers at once." },
+];
+
 const ABOUT_JSON_LD = {
   "@context": "https://schema.org",
-  "@type": "AboutPage",
-  name: "About Prolper",
-  url: "https://www.prolper.com/about",
-  mainEntity: { "@id": "https://www.prolper.com/#organization" },
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${SITE}/about`,
+      name: "About Prolper",
+      url: `${SITE}/about`,
+      /* Tied to the Organization declared in index.html so this page
+         reinforces that entity rather than describing a second one. */
+      mainEntity: { "@id": `${SITE}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "About", item: `${SITE}/about` },
+      ],
+    },
+  ],
 };
 
-const About = () => {
-  return (
-    <>
-      <Seo
-        title="About Prolper — Local Pros, Booked in Minutes"
-        description={`Rated local pros across ${SERVICE_AREA_LABEL} — 8 service categories in ${CITY_COUNT} cities, upfront estimates, secure in-app payment.`}
-        path="/about"
-        jsonLd={ABOUT_JSON_LD}
-      />
-      <div className="container my-5 px-5">
-        {/* About Us Heading */}
-        <h1 className="text-center fw-bold mb-5">About Us</h1>
+const About = () => (
+  <div className="ab-page">
+    <Seo
+      title="About Prolper — Local Pros, Booked in Minutes"
+      description={`Rated local pros across ${SERVICE_AREA_LABEL} — ${SERVICES.length} service categories in ${CITY_COUNT} cities, upfront estimates, secure in-app payment.`}
+      path="/about"
+      jsonLd={ABOUT_JSON_LD}
+    />
 
-        {/* Description */}
-        <p className="text-start mt-5 lh-lg ">
-          With just a couple of clicks, our advanced AI-based algorithm quickly
-          identifies the best available local providers tailored to your
-          preferred location, date, and time. Whether you’re in need of a
-          Handyman, Painting, Cleaning, Car Detailing, Pet Care, CPA Services, Tutoring, or Fitness Coaching,
-          Prolper has you covered across 8 service categories.
+    <section className="ab-hero">
+      <div className="ab-hero-inner">
+        <span className="ab-eyebrow">About Prolper</span>
+        <h1 className="ab-title">Find your Pro Helper</h1>
+        <p className="ab-sub">
+          With just a few clicks, Prolper connects you with local service providers
+          based on your location and your preferred date and time — at home, for your
+          business, or for your personal needs.
         </p>
-        <p className="text-start lh-lg ">
-          Join Prolper today for free and experience a new level of
-          convenience in finding the services you need in real time, whenever
-          you need them!
-        </p>
+        <div className="ab-stats">
+          <div className="ab-stat"><b>{SERVICES.length}</b><span>service categories</span></div>
+          <div className="ab-stat"><b>{CITY_COUNT}</b><span>cities served</span></div>
+          <div className="ab-stat"><b>3</b><span>quotes per job</span></div>
+        </div>
+      </div>
+    </section>
 
-        <p className="text-start mb-5 lh-lg ">
-          This table highlights the distinctions between a Referral/online
-          Search and Prolper.
+    <section className="ab-sec ab-mission">
+      <div className="ab-inner ab-narrow">
+        <h2 className="ab-h2">Simplifying your search</h2>
+        <p>
+          Finding a reliable service provider is harder than it should be. Between search
+          engines, referrals, ratings and reviews, it is genuinely difficult to tell which
+          businesses are trustworthy and which are simply the best at being found.
         </p>
+        <p>
+          Prolper exists to close that gap. Tell us what you need and when, and we put the
+          request in front of local professionals in that category at the same time. You
+          get real responses with upfront estimates, from people who work your area —
+          and you decide.
+        </p>
+      </div>
+    </section>
 
-        {/* Table Section */}
-        <div className="table-responsive">
-          <table className="table table-bordered text-center align-middle ">
-            <thead className="table">
-              <tr style={{ backgroundColor: "red", color: "white" }}>
-                <th
-                  style={{
-                    backgroundColor: "red",
-                    color: "white",
-                    padding: "10px",
-                  }}
-                >
-                  Criteria
-                </th>
-                <th
-                  style={{
-                    backgroundColor: "red",
-                    color: "white",
-                    padding: "10px",
-                  }}
-                >
-                  Referral/Online Search
-                </th>
-                <th
-                  style={{
-                    backgroundColor: "var(--text-body)",
-                    color: "white",
-                    padding: "10px",
-                  }}
-                >
-                  Prolper
-                </th>
+    <section className="ab-sec ab-alt">
+      <div className="ab-inner">
+        <h2 className="ab-h2 ab-center">How Prolper works</h2>
+        <p className="ab-lede">Four steps, start to finish.</p>
+        <ol className="ab-steps">
+          {STEPS.map((s) => (
+            <li className="ab-step" key={s.n}>
+              <span className="ab-step-n" aria-hidden="true">{s.n}</span>
+              <h3 className="ab-step-title">{s.title}</h3>
+              <p className="ab-step-desc">{s.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section className="ab-sec">
+      <div className="ab-inner">
+        <h2 className="ab-h2 ab-center">The Prolper standard</h2>
+        <p className="ab-lede">What we hold ourselves to.</p>
+        <div className="ab-grid">
+          {STANDARD.map((c) => (
+            <div className="ab-card" key={c.title}>
+              <span className="ab-card-icon"><i className={`bi ${c.icon}`}></i></span>
+              <h3 className="ab-card-title">{c.title}</h3>
+              <p className="ab-card-desc">{c.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section className="ab-sec ab-alt">
+      <div className="ab-inner">
+        <h2 className="ab-h2 ab-center">Ready to know the difference?</h2>
+        <p className="ab-lede">Prolper next to an ordinary referral or search result.</p>
+        <div className="ab-table-wrap">
+          <table className="ab-table">
+            <caption className="ab-sr-only">
+              Comparison of a referral or online search against Prolper, across six criteria.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Criteria</th>
+                <th scope="col">Referral / online search</th>
+                <th scope="col" className="ab-col-brand">Prolper</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  Potential for Misleading Information
-                </td>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  May be misleading and/or fake.
-                </td>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  Provides unbiased referrals based on an AI-driven algorithm.
-                </td>
-              </tr>
-              <tr>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  Source of Rating
-                </td>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  May not be Rated by a real customer.
-                </td>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  Ratings are given exclusively by real customers.
-                </td>
-              </tr>
-              <tr>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  Monetary Incentives
-                </td>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  Referrers may earn commissions for service referrals.
-                </td>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  No revenue share for referring service providers.
-                </td>
-              </tr>
-              <tr>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  Accountability for Service Quality
-                </td>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  No implications for poor service quality.
-                </td>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  Businesses may be delisted after a thorough investigation.
-                </td>
-              </tr>
-              <tr>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  Data Security
-                </td>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  Customer information could be at risk.
-                </td>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  Prolper doesn't share customer information with service
-                  providers.
-                </td>
-              </tr>
-              <tr>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  Availability
-                </td>
-                <td style={{ backgroundColor: "var(--surface-muted)", color: "black" }}>
-                  The service provider’s availability on the required day and
-                  time is not guaranteed.
-                </td>
-                <td style={{ backgroundColor: "white", color: "black" }}>
-                  Availability isn’t an issue as service calls are shared with
-                  multiple providers simultaneously.
-                </td>
-              </tr>
+              {COMPARISON.map((r) => (
+                <tr key={r.criteria}>
+                  <th scope="row">{r.criteria}</th>
+                  <td>{r.others}</td>
+                  <td className="ab-col-brand">{r.prolper}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </div>
-      {/* Footer Section */}
-      <footer className="text-center bg-dark text-white py-4 pt-5 pb-5 mt-5">
-        <div className="container">
-          <div className="row align-items-center">
-            <div className="col-md-4">
-              <h4 className="mb-3">Prolper</h4>
-            </div>
-            <div className="col-md-4">
-              <p className="mb-2">© 2024 Prolper. All rights reserved.</p>
-              <div className="footer-links">
-                <Link to="/privacy-policy" className="text-white text-decoration-none">
-                  Privacy Policy
-                </Link>
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="social-icons">
-                <img
-                  className="ms-2"
-                  src={socialLogo}
-                  alt="Logo"
-                  width="100"
-                  height="20"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </div>
-          </div>
+    </section>
+
+    <section className="ab-sec ab-cta-sec">
+      <div className="ab-inner ab-narrow ab-center">
+        <h2 className="ab-h2">Join Prolper and see the difference</h2>
+        <p>
+          Free to join, and you only ever pay for the job you agree to.
+        </p>
+        <div className="ab-cta-row">
+          <Link className="ab-btn ab-btn-primary" to="/book">Book a service</Link>
+          <Link className="ab-btn" to="/become-a-provider">Join as a pro</Link>
         </div>
-      </footer>
-    </>
-  );
-};
+        <p className="ab-fine">
+          Not sure we cover you? See <Link to="/locations">the {CITY_COUNT} cities we serve</Link>.
+        </p>
+      </div>
+    </section>
+
+    <FooterSection />
+  </div>
+);
 
 export default About;
