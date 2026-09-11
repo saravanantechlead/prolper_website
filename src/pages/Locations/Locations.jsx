@@ -8,7 +8,8 @@ import {
   SERVICE_AREA_SHORT,
 } from "../../data/cities";
 import { NEIGHBORHOODS, NEIGHBORHOOD_SLUGS, LOCAL_SERVICE_IDS } from "../../data/neighborhoods";
-import { SERVICE_CONTENT } from "../../data/services";
+import { SERVICE_CONTENT, ALL_SERVICE_IDS } from "../../data/services";
+import { SERVICES as SERVICE_CARDS } from "../../data/siteContent";
 import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./Locations.css";
@@ -27,6 +28,21 @@ const SITE = "https://www.prolper.com";
  * the regions are how people here actually describe where they are.
  */
 const SERVICES = LOCAL_SERVICE_IDS.map((id) => SERVICE_CONTENT[id]);
+
+/* The other three. Only LOCAL_SERVICE_IDS get per-city pages — the rest are
+   delivered online or anywhere in the service area, so a page per city would
+   be 57 near-identical ones saying the same thing.
+   Derived rather than listed, so moving a service into LOCAL_SERVICE_IDS
+   removes it from this section automatically instead of showing it twice. */
+const ANYWHERE_SERVICES = ALL_SERVICE_IDS
+  .filter((id) => !LOCAL_SERVICE_IDS.includes(id))
+  .map((id) => ({
+    ...SERVICE_CONTENT[id],
+    /* siteContent's one-line `desc`, not metaDescription: these sit next to
+       the city blurbs, which are short phrases. A 140-char meta description
+       here had to be line-clamped, which cut it mid-clause. */
+    blurb: SERVICE_CARDS.find((c) => c.id === id)?.desc ?? "",
+  }));
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -62,8 +78,8 @@ const Locations = () => (
       <div className="lo-hero-inner">
         <h1 className="lo-title">Find a local pro where you live</h1>
         <p className="lo-sub">
-          Prolper covers {CITY_COUNT} cities across {SERVICE_AREA_LABEL}. Pick your city to see
-          the pros working it, or book from anywhere and we&apos;ll confirm your address.
+          Prolper covers {CITY_COUNT} cities across {SERVICE_AREA_LABEL}. Pick your city for the
+          services booked locally, and see below for the ones we cover everywhere we operate.
         </p>
       </div>
     </section>
@@ -119,6 +135,33 @@ const Locations = () => (
                     </Link>
                   </li>
                 ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="lo-region lo-anywhere">
+        <h2 className="lo-region-name">
+          Available everywhere we operate
+          <span className="lo-region-count">all {CITY_COUNT} cities</span>
+        </h2>
+        <p className="lo-anywhere-lede">
+          These three aren&apos;t tied to a neighbourhood — they run online, at your place,
+          or wherever suits — so they have one page each rather than one per city. All of
+          them are available in every city listed above.
+        </p>
+        <div className="lo-grid">
+          {ANYWHERE_SERVICES.map((s) => (
+            <div className="lo-card" key={s.id}>
+              <h3 className="lo-city">{s.title}</h3>
+              <p className="lo-blurb">{s.blurb}</p>
+              <ul className="lo-links">
+                <li>
+                  <Link to={`/service/${s.id}`}>
+                    {s.title} <span className="lo-in">across {SERVICE_AREA_LABEL}</span>
+                  </Link>
+                </li>
               </ul>
             </div>
           ))}
