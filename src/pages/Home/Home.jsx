@@ -30,7 +30,7 @@ const Home = () => {
   return (
     <div className="nh-page">
       <Seo
-        title="Handyman, Cleaning & More Across the GTA & SW Ontario | Prolper"
+        title="Book Local Pros in the GTA | Handyman, Cleaning, Painting | Prolper"
         description="Book rated local pros across the GTA and Southwestern Ontario: handyman, cleaning, painting, pet care, tutoring and more. Upfront estimates, pay in-app."
         path="/"
       />
