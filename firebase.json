@@ -2,6 +2,9 @@
   "hosting": [
     {
       "target": "prolper-client",
+      "predeploy": [
+        "node \"$RESOURCE_DIR/../scripts/check-dist.mjs\""
+      ],
       "public": "dist",
       "ignore": [
         "firebase.json",
