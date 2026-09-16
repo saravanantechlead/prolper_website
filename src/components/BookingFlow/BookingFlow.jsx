@@ -168,6 +168,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
 
   const validInitial = initialServiceId && SERVICE_CONTENT[initialServiceId] ? initialServiceId : "";
   const isCard = variant === "card";
+  const StepHeading = isCard ? "h2" : "h1";
   // In the embedded card the service is fixed by the host page — drop the picker.
   const hideServiceStep = isCard && !!validInitial;
   const steps = useMemo(
@@ -475,7 +476,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   const stepContent = (
     <form className="bk-step-anim" key={step} onSubmit={onSubmitStep}>
       {stepKey === "service" && (
-        <StepShell icon="bi-grid-3x3-gap-fill" title="What do you need done?" sub="Choose the service you're booking.">
+        <StepShell as={StepHeading} icon="bi-grid-3x3-gap-fill" title="What do you need done?" sub="Choose the service you're booking.">
           <div className="bk-search">
             <i className="bi bi-search" />
             <input placeholder="Search services…" value={form.serviceQuery} onChange={(e) => set({ serviceQuery: e.target.value })} />
@@ -497,7 +498,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
       )}
 
       {stepKey === "when" && (
-        <StepShell icon="bi-geo-alt-fill" title="Where and when?" sub={`Your address and a preferred time. We currently serve ${SERVICE_AREA_LABEL}.`}>
+        <StepShell as={StepHeading} icon="bi-geo-alt-fill" title="Where and when?" sub={`Your address and a preferred time. We currently serve ${SERVICE_AREA_LABEL}.`}>
           <AddressStep form={form} set={set} enabledCities={enabledCities} onConfirm={() => {
             // Address just picked — if date + time are already set, move on.
             if (form.date && form.timeSlot && !(form.timeSlot === "9 AM - 1 PM" && isMorningBlocked(form.date))) advanceSoon(500);
@@ -573,6 +574,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
 
       {stepKey === "details" && (
         <StepShell
+          as={StepHeading}
           icon="bi-card-text"
           title="Tell the pro about the job"
           sub="A short description helps them quote accurately. Add a photo if it helps."
@@ -588,6 +590,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
 
       {stepKey === "contact" && (
         <StepShell
+          as={StepHeading}
           icon="bi-person-fill"
           title="Almost done"
           sub={otpSent
@@ -652,7 +655,7 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
       )}
 
       {stepKey === "review" && (
-        <StepShell icon="bi-check2-circle" title="Review your request" sub="Confirm the details before we notify local pros.">
+        <StepShell as={StepHeading} icon="bi-check2-circle" title="Review your request" sub="Confirm the details before we notify local pros.">
           <div className="bk-review">
             <ReviewRow icon={svc?.icon || "bi-tools"} label="Service" value={svc?.title} />
             <ReviewRow icon="bi-calendar3" label="When" value={`${form.date} · ${slot?.sub || form.timeSlot}`} />
@@ -1044,11 +1047,20 @@ function PhotoGrid({ photos, onAdd, onRemove, lead }) {
   );
 }
 
-function StepShell({ icon, title, sub, children }) {
+/* `as` carries the heading level because this flow renders in two places. On
+   /book it is the page, so its step title is the h1. Embedded in a service
+   page it sits under that page's own h1, and a second h1 there left every
+   city page announcing both "Handyman in Guelph" and "Where and when?" as
+   top-level headings. */
+function StepShell({ icon, title, sub, children, as = "h1" }) {
+  /* Assigned rather than destructured under an alias: this config has no
+     eslint-plugin-react, so JSX use does not count as a read and only
+     capitalised *variables* are exempt via varsIgnorePattern. */
+  const Heading = as;
   return (
     <div className="bk-step">
       <div className="bk-step-ic"><i className={`bi ${icon}`} /></div>
-      <h1 className="bk-title">{title}</h1>
+      <Heading className="bk-title">{title}</Heading>
       {sub && <p className="bk-sub">{sub}</p>}
       <div className="bk-body">{children}</div>
     </div>
@@ -1069,11 +1081,12 @@ function ReviewRow({ icon, label, value, wide }) {
 
 function SuccessView({ form, svc, appLinks, onHome, variant, accent }) {
   const isCard = variant === "card";
+  const Heading = isCard ? "h2" : "h1";
   const qr = useQrLinks();
   const inner = (
     <div className="bk-success-card">
       <div className="bk-success-check"><i className="bi bi-check-lg" /></div>
-      <h1>Your request is in! 🎉</h1>
+      <Heading>Your request is in! 🎉</Heading>
       <p className="bk-success-sub">
         We're notifying local pros for <strong>{svc?.title || "your service"}</strong>. You'll get a quote soon.
       </p>
