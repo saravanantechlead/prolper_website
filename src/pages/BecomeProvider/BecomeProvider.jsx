@@ -8,8 +8,6 @@ import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./BecomeProvider.css";
 
-const face = (id) =>
-  `https://images.unsplash.com/photo-${id}?w=120&q=80&auto=format&fit=crop&crop=faces`;
 
 const STEPS = [
   { icon: "bi-person-plus-fill", title: "Create your profile",  desc: "Sign up in minutes, list your skills and set your service area." },
@@ -28,10 +26,10 @@ const BENEFITS = [
 ];
 
 const VOICES = [
-  { name: "Marcus T.", trade: "Handyman",     img: face("1500648767791-00dcc994a43e"), quote: "I get steady local jobs without spending a cent on ads. The app handles quotes and payment, so I just show up and do great work." },
-  { name: "Amara O.",  trade: "Cleaner",      img: face("1580489944761-15a19d654956"), quote: "Payments hit my account fast, no chasing invoices. Best decision I made for my business this year." },
-  { name: "Jason L.",  trade: "Auto Detailer",img: face("1519085360753-af0119f7cbe7"), quote: "I pick the jobs that fit my schedule. Booked solid most weekends now thanks to Prolper." },
-  { name: "Priya S.",  trade: "Pet Groomer",  img: face("1573496359142-b8d87734a5a2"), quote: "Started with zero reviews, now I'm one of the top-rated pros in my area. The ratings really bring in work." },
+  { name: "Marcus T.", trade: "Handyman",     img: "/voice-01.webp", quote: "I get steady local jobs without spending a cent on ads. The app handles quotes and payment, so I just show up and do great work." },
+  { name: "Amara O.",  trade: "Cleaner",      img: "/voice-02.webp", quote: "Payments hit my account fast, no chasing invoices. Best decision I made for my business this year." },
+  { name: "Jason L.",  trade: "Auto Detailer",img: "/voice-03.webp", quote: "I pick the jobs that fit my schedule. Booked solid most weekends now thanks to Prolper." },
+  { name: "Priya S.",  trade: "Pet Groomer",  img: "/voice-04.webp", quote: "Started with zero reviews, now I'm one of the top-rated pros in my area. The ratings really bring in work." },
 ];
 
 const FAQS = [

@@ -108,9 +108,10 @@
     <meta data-seo-fallback name="twitter:description" content="Book local pros in minutes. Get matched, chat or call, pay and rate, all in the Prolper app." />
     <meta data-seo-fallback name="twitter:image" content="https://www.prolper.com/og-image.jpg" />
 
-    <!-- Perf: warm up the image + font + icon CDNs -->
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
-    <link rel="dns-prefetch" href="https://images.unsplash.com">
+    <!-- No image-CDN preconnect any more: every photo is served from this
+         origin, so the connection the browser needs is the one it already has.
+         Keeping a hint for a host we no longer call would cost a DNS lookup and
+         a TLS handshake for nothing. -->
     <!-- Fonts are self-hosted (see src/styles/fonts.css). Preloaded here so
          they download in parallel with the CSS bundle instead of after it —
          the googleapis stylesheet these replaced added a whole extra level to
