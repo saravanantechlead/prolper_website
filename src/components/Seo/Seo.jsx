@@ -2,7 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 
 const SITE = "https://www.prolper.com";
-const DEFAULT_IMAGE = `${SITE}/banner1.png`;
+const DEFAULT_IMAGE = `${SITE}/og-image.jpg`;
 
 /**
  * Per-page SEO: sets a unique title, description, canonical URL, and
