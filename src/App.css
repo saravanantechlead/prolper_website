@@ -57,14 +57,24 @@ html, body {
    2. NAVBAR STYLES — floating pill
    ========================================================================== */
 .ios-nav {
-  /* Lightened from 0.82/0.75. The pill has to hold white text over two very
-     different backdrops: the dark hero on the home page, and the light heroes
-     on /services and the service pages. Over white this lands around #595959,
-     which keeps white text near 6.4:1 — comfortably past AA. Going lighter
-     starts failing on the light pages first, so check those before raising it. */
-  background: rgba(var(--black-rgb), 0.65) !important;
-  backdrop-filter: blur(48px) saturate(160%) brightness(0.90);
-  -webkit-backdrop-filter: blur(48px) saturate(160%) brightness(0.90);
+  /* The pill holds its text over two very different backdrops: the dark hero
+     on the home page, and the light heroes on /services, /locations and the
+     service pages. The light ones are the binding constraint — measured over
+     /services this renders #5a6362.
+
+     What made this lighter was NOT the overlay, it was .ios-link below: at
+     rgba(white, 0.72) the links only cleared AA by a hair, so the pill had to
+     stay dark to compensate. Raising the links to 0.92 bought enough headroom
+     to lighten the pill from #434a49 to #5a6362 and still measure 5.54:1.
+
+     Measured, not estimated — sample the pill on a LIGHT page and check the
+     link contrast before changing either value. Below roughly alpha 0.55 the
+     light pages fail AA no matter what the links do. */
+  background: rgba(var(--black-rgb), 0.58) !important;
+  /* No brightness(): at 1.0 it was a no-op, and anything under it only made
+     the pill darker on exactly the pages that can least afford it. */
+  backdrop-filter: blur(48px) saturate(160%);
+  -webkit-backdrop-filter: blur(48px) saturate(160%);
   border-radius: 20px !important;
   border: 1px solid rgba(var(--surface-rgb), 0.10) !important;
   padding: 15px 28px !important;
@@ -85,12 +95,12 @@ html, body {
 }
 
 .nav-scrolled {
-  /* Lightened from 0.92/0.65, but deliberately still darker than the resting
-     pill above: once the page scrolls, arbitrary page content runs underneath,
-     so this state carries the contrast burden. */
-  background: rgba(var(--black-rgb), 0.80) !important;
-  backdrop-filter: blur(56px) saturate(140%) brightness(0.80) !important;
-  -webkit-backdrop-filter: blur(56px) saturate(140%) brightness(0.80) !important;
+  /* Still deliberately darker than the resting pill: once the page scrolls,
+     arbitrary content runs underneath, so this state carries the contrast
+     burden and cannot be tuned against one known backdrop. */
+  background: rgba(var(--black-rgb), 0.70) !important;
+  backdrop-filter: blur(56px) saturate(140%) brightness(0.92) !important;
+  -webkit-backdrop-filter: blur(56px) saturate(140%) brightness(0.92) !important;
   border-color: rgba(var(--surface-rgb), 0.08) !important;
   box-shadow:
     0 4px 16px rgba(var(--black-rgb),0.45),
@@ -116,7 +126,9 @@ html, body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
   font-weight: 500;
   font-size: 15px !important;
-  color: rgba(var(--surface-rgb), 0.72) !important;
+  /* 0.92, not 0.72: the softer value was the single thing forcing the pill to
+     stay dark. Still under 1 so :hover below has somewhere to go. */
+  color: rgba(var(--surface-rgb), 0.92) !important;
   padding: 9px 13px !important;
   border-radius: 10px;
   white-space: nowrap;
