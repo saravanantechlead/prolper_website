@@ -82,15 +82,3 @@
   font-size: 0.94rem; color: var(--text-secondary); text-align: center;
 }
 .lo-foot a { color: var(--brand); font-weight: 700; }
-
-/* "All areas" marker on services with one GTA-wide page instead of per-city
-   pages. A pill rather than plain text so it reads as a property of the link,
-   not as a place name like the "in Toronto" beside the local services. */
-.lo-all {
-  display: inline-block; margin-left: 6px; padding: 1px 7px;
-  border-radius: 999px; vertical-align: 1px;
-  background: rgba(var(--brand-rgb), 0.09);
-  color: var(--text-secondary);
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.3px;
-  text-transform: uppercase;
-}

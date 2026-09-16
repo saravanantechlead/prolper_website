@@ -29,31 +29,27 @@ const SITE = "https://www.prolper.com";
 /* All eight services, in the site's usual order, each marked with whether it
    has per-area pages.
 
-   Every card lists all eight. It used to list only the five with city pages,
-   with the other three in a section at the bottom — and a visitor reading the
-   Toronto card saw no Tutor and reasonably concluded Prolper doesn't tutor in
-   Toronto. The card has to answer "what can I book here?" on its own.
+   Every card lists all eight and every row reads the same: "Tutor in
+   Mississauga". A visitor on a city card wants to know what they can book
+   there, and all eight are bookable in every city we serve.
 
-   The three without per-area pages (CPA, Tutor, Fitness Coach — delivered
-   online or wherever suits) link to their one GTA-wide page and say so. They
-   deliberately do NOT get "in Toronto" in their link text: there is no
-   Toronto page behind the link, and the text should not claim one. */
+   The difference is only where the link goes. The five LOCAL_SERVICE_IDS link
+   to their city page; CPA, Tutor and Fitness Coach have no per-area pages
+   (delivered online or wherever suits), so they link to their one page, which
+   covers every city. An earlier version tagged those three "All areas" to
+   make that distinction visible — on a Mississauga card it read as an error,
+   and the distinction is one the visitor never needed. */
 const SERVICES = ALL_SERVICE_IDS.map((id) => ({
   ...SERVICE_CONTENT[id],
   local: LOCAL_SERVICE_IDS.includes(id),
 }));
 
 /* One service row. `place` is the city or neighbourhood the card is for. */
-const ServiceLink = ({ s, slug, place }) =>
-  s.local ? (
-    <Link to={`/service/${s.id}/${slug}`}>
-      {s.title} <span className="lo-in">in {place}</span>
-    </Link>
-  ) : (
-    <Link to={`/service/${s.id}`}>
-      {s.title} <span className="lo-all">All areas</span>
-    </Link>
-  );
+const ServiceLink = ({ s, slug, place }) => (
+  <Link to={s.local ? `/service/${s.id}/${slug}` : `/service/${s.id}`}>
+    {s.title} <span className="lo-in">in {place}</span>
+  </Link>
+);
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -149,9 +145,6 @@ const Locations = () => (
       </div>
 
       <p className="lo-foot">
-        <span className="lo-all">All areas</span> means one page covers every city — those
-        services run online or wherever suits, so they&apos;re booked the same way everywhere.
-        <br />
         Don&apos;t see your city? Book anyway — enter your address and we&apos;ll confirm
         coverage instantly. <Link to="/book">Start a booking</Link>.
       </p>
