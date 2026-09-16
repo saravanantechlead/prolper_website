@@ -149,7 +149,7 @@ const AppDownload = ({ appType = "customer" }) => {
               <div className="ad-qr-wrap"><div className="ad-qr-spinner ad-qr-spinner-teal" /></div>
             ) : qrUrls.customer ? (
               <div className="ad-qr-wrap">
-                <img src={qrUrls.customer} alt="Customer App QR" className="ad-qr-img" loading="lazy" decoding="async" />
+                <img src={qrUrls.customer} alt="Customer App QR" className="ad-qr-img" width="240" height="240" loading="lazy" decoding="async" />
                 <p className="ad-qr-caption">Scan to download</p>
               </div>
             ) : null}
@@ -184,7 +184,7 @@ const AppDownload = ({ appType = "customer" }) => {
               <div className="ad-qr-wrap"><div className="ad-qr-spinner ad-qr-spinner-indigo" /></div>
             ) : qrUrls.business ? (
               <div className="ad-qr-wrap">
-                <img src={qrUrls.business} alt="Business App QR" className="ad-qr-img" loading="lazy" decoding="async" />
+                <img src={qrUrls.business} alt="Business App QR" className="ad-qr-img" width="240" height="240" loading="lazy" decoding="async" />
                 <p className="ad-qr-caption">Scan to download</p>
               </div>
             ) : null}
