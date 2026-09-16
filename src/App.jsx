@@ -404,6 +404,8 @@ import ExploreServices from "./pages/ExploreServices/ExploreServices";
 import Locations from "./pages/Locations/Locations";
 import Contact from "./pages/Contact/Contact";
 import Blog from "./pages/Blog/Blog";
+// Eager: pre-rendered to dist/404.html, which Firebase serves for unknown paths.
+import NotFound from "./pages/NotFound/NotFound";
 
 const Legal = lazy(() => import("./pages/HowItWorks/Legal"));
 const LegalPage = lazy(() => import("./pages/Legal/LegalPage"));
@@ -445,6 +447,7 @@ function App() {
         <Route path="/service/:id/:area" element={<ServiceLanding />} />
         <Route path="/book" element={<Book />} />
         <Route path="/book/:serviceId" element={<Book />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
       <ChatHelper />

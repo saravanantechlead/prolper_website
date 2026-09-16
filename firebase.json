@@ -12,9 +12,38 @@
         "**/node_modules/**"
       ],
       "cleanUrls": true,
+      "trailingSlash": false,
       "rewrites": [
         {
-          "source": "!**/*.@(css|gif|ico|jpg|js|png|svg|webp|woff|woff2)",
+          "source": "/legal",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/legal/**",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/privacy-policy",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/social",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/app",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/get-app",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/book",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/book/**",
           "destination": "/index.html"
         }
       ],
@@ -48,6 +77,11 @@
         }
       ],
       "redirects": [
+        {
+          "source": "/privacy",
+          "destination": "/privacy-policy",
+          "type": 301
+        },
         {
           "source": "/service/:svc/richmond-hill",
           "destination": "/service/:svc",

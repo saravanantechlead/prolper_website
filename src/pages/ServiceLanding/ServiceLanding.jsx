@@ -48,8 +48,14 @@ const ServiceLanding = () => {
   // Optional place dimension on /service/:id/:area. One route, two tiers:
   // a served city (cities.js) or a Mississauga neighbourhood (neighborhoods.js).
   // Slugs are guaranteed not to collide — neighborhoods.js throws if they do.
-  const city = area ? CITIES[area] : null;
-  const hood = area && !city ? NEIGHBORHOODS[area] : null;
+  /* Only LOCAL_SERVICE_IDS have per-area pages. Without this check,
+     /service/tutor/toronto rendered a complete "Tutor in Toronto" page in the
+     browser while firebase.json served it with a 404 — nothing links there,
+     but the client and the server should not disagree about whether a page
+     exists. */
+  const areaAllowed = LOCAL_SERVICE_IDS.includes(svc.id);
+  const city = area && areaAllowed ? CITIES[area] : null;
+  const hood = area && areaAllowed && !city ? NEIGHBORHOODS[area] : null;
   if (area && !city && !hood) {
     return (
       <div className="nh-page sl-page">

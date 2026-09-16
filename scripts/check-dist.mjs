@@ -127,6 +127,30 @@ for (const r of NON_SITEMAP_ROUTES) {
   }
 }
 
+/* ── firebase.json must rewrite exactly the app-shell routes ─────────────
+   Anything not a file and not rewritten gets 404.html with a 404 status. So
+   a route the React app handles but the rewrites omit works in local dev and
+   404s in production — silently, for real users. Checked against the
+   manifest in both directions. */
+{
+  const { APP_SHELL_ROUTES } = await import("../src/data/routes.js");
+  const fb = JSON.parse(readFileSync(new URL("../firebase.json", import.meta.url), "utf8"));
+  const host = Array.isArray(fb.hosting) ? fb.hosting[0] : fb.hosting;
+  const rewrites = (host.rewrites || []).filter((r) => r.destination === "/index.html").map((r) => r.source);
+  const missing = APP_SHELL_ROUTES.filter((r) => !rewrites.includes(r));
+  const extra = rewrites.filter((r) => !APP_SHELL_ROUTES.includes(r));
+  if (missing.length) fail(`firebase.json does not rewrite app route(s) ${missing.join(", ")} — they would 404.`);
+  if (extra.length) fail(`firebase.json rewrites ${extra.join(", ")}, which src/data/routes.js does not list.`);
+  if (rewrites.some((r) => r.includes("!") || r === "**")) {
+    fail("firebase.json has a catch-all rewrite again — every unknown URL would return 200 with the home page.");
+  }
+  const nf = join(DIST, "404.html");
+  if (!existsSync(nf)) fail("dist/404.html is missing — unknown URLs would get Firebase's generic page.");
+  if (!/name="robots"[^>]+noindex/.test(readFileSync(nf, "utf8").replace(/<!--[\s\S]*?-->/g, ""))) {
+    fail("dist/404.html is not noindex.");
+  }
+}
+
 /* One robots directive per page. Two is not a crash, it is an ambiguity that
    resolves differently across crawlers — and it is how a noindex page can end
    up also claiming index, follow. */

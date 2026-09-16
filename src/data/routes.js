@@ -38,7 +38,26 @@ export const CORE_ROUTES = [
    page should exist and load fast, but an empty page has no business in
    Google's index or in a sitemap that claims these URLs are worth crawling.
    Publishing the first post in src/data/blog.js empties this list. */
-export const NON_SITEMAP_ROUTES = HAS_POSTS ? [] : ["/blog"];
+export const NON_SITEMAP_ROUTES = [
+  ...(HAS_POSTS ? [] : ["/blog"]),
+  /* Pre-rendered to dist/404.html. Firebase serves that file, with a 404
+     status, for any path that is neither a file nor an app-shell route. */
+  "/404",
+];
+
+/* Routes the React app handles but which are NOT pre-rendered, because their
+   content only exists at runtime (Firestore) or they are app flows rather
+   than landing pages. firebase.json must rewrite exactly these to index.html;
+   anything else that is not a real file gets the 404 page. The deploy guard
+   checks the two agree — a route missing from the rewrites would 404 in
+   production while working perfectly in local dev. */
+export const APP_SHELL_ROUTES = [
+  "/legal", "/legal/**",
+  "/privacy-policy",
+  "/social",
+  "/app", "/get-app",
+  "/book", "/book/**",
+];
 
 const indexable = (routes) => routes.filter((r) => !NON_SITEMAP_ROUTES.includes(r));
 
@@ -76,6 +95,7 @@ export const ROUTE_SOURCES = {
   "/locations":          ["src/pages/Locations/Locations.jsx", "src/data/cities.js", "src/data/neighborhoods.js"],
   "/contact":            ["src/pages/Contact/Contact.jsx", "src/sections/ContactSection"],
   "/blog":               ["src/pages/Blog/Blog.jsx", "src/data/blog.js"],
+  "/404":                ["src/pages/NotFound/NotFound.jsx"],
 };
 /* Everything under /service/ is rendered by one component from one data file. */
 export const SERVICE_PAGE_SOURCES = ["src/pages/ServiceLanding/ServiceLanding.jsx", "src/data/services.js"];
