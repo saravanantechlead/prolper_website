@@ -166,7 +166,7 @@ const GetAppSection = () => {
           <div className="nh-getapp-download">
             <div className="nh-getapp-qr">
               {qrUrl ? (
-                <img src={qrUrl} alt={`Scan to download the ${v.label} app`} loading="lazy" />
+                <img src={qrUrl} alt={`Scan to download the ${v.label} app`} width="240" height="240" loading="lazy" />
               ) : (
                 <div className="nh-getapp-qr-ph"><i className="bi bi-qr-code"></i></div>
               )}

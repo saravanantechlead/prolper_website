@@ -15,14 +15,14 @@
 
 /* The 8 launched services (matches services_manifest categories). */
 export const SERVICES = [
-  { id: "handyman",      name: "Handyman",      icon: "bi-tools",             desc: "Repairs, mounting, assembly & odd jobs.",       img: "/svc-handyman.webp",      accent: "var(--brand)" },
-  { id: "painting",      name: "Painting",      icon: "bi-brush-fill",        desc: "Interior & exterior painting, done clean.",      img: "/svc-painting.webp",      accent: "var(--legacy-0ea5e9)" },
-  { id: "cleaning",      name: "Cleaning",      icon: "bi-house-heart-fill",  desc: "Home & office cleaning you can rely on.",         img: "/svc-cleaning.webp",      accent: "var(--info)" },
-  { id: "car-detailing", name: "Car Detailing", icon: "bi-car-front-fill",    desc: "Wash, polish & interior detailing.",              img: "/svc-car-detailing.webp", accent: "var(--warning)" },
-  { id: "pet-care",      name: "Pet Care",      icon: "bi-heart-fill",        desc: "Grooming, sitting & walking for your pets.",      img: "/svc-pet-care.webp",      accent: "var(--legacy-ec4899)" },
-  { id: "cpa-services",  name: "CPA Services",  icon: "bi-calculator-fill",   desc: "Accounting, tax planning & filing.",              img: "/svc-cpa-services.webp",  accent: "var(--brand-light)" },
-  { id: "tutor",         name: "Tutor",         icon: "bi-book-half",         desc: "Academic & personal tutoring, any subject.",      img: "/svc-tutor.webp",         accent: "var(--accent-violet)" },
-  { id: "fitness-coach", name: "Fitness Coach", icon: "bi-heart-pulse-fill",  desc: "Personal training & coaching that fits you.",     img: "/svc-fitness-coach.webp", accent: "var(--error)" },
+  { id: "handyman",      name: "Handyman",      icon: "bi-tools",             desc: "Repairs, mounting, assembly & odd jobs.",       img: "/svc-handyman.webp", w: 800, h: 1200,      accent: "var(--brand)" },
+  { id: "painting",      name: "Painting",      icon: "bi-brush-fill",        desc: "Interior & exterior painting, done clean.",      img: "/svc-painting.webp", w: 800, h: 533,      accent: "var(--legacy-0ea5e9)" },
+  { id: "cleaning",      name: "Cleaning",      icon: "bi-house-heart-fill",  desc: "Home & office cleaning you can rely on.",         img: "/svc-cleaning.webp", w: 800, h: 533,      accent: "var(--info)" },
+  { id: "car-detailing", name: "Car Detailing", icon: "bi-car-front-fill",    desc: "Wash, polish & interior detailing.",              img: "/svc-car-detailing.webp", w: 800, h: 450, accent: "var(--warning)" },
+  { id: "pet-care",      name: "Pet Care",      icon: "bi-heart-fill",        desc: "Grooming, sitting & walking for your pets.",      img: "/svc-pet-care.webp", w: 800, h: 534,      accent: "var(--legacy-ec4899)" },
+  { id: "cpa-services",  name: "CPA Services",  icon: "bi-calculator-fill",   desc: "Accounting, tax planning & filing.",              img: "/svc-cpa-services.webp", w: 800, h: 532,  accent: "var(--brand-light)" },
+  { id: "tutor",         name: "Tutor",         icon: "bi-book-half",         desc: "Academic & personal tutoring, any subject.",      img: "/svc-tutor.webp", w: 800, h: 533,         accent: "var(--accent-violet)" },
+  { id: "fitness-coach", name: "Fitness Coach", icon: "bi-heart-pulse-fill",  desc: "Personal training & coaching that fits you.",     img: "/svc-fitness-coach.webp", w: 800, h: 533, accent: "var(--error)" },
 ];
 
 /* How it works — 3 steps, each with a real photo */
@@ -61,11 +61,11 @@ export const HOW_STEPS = [
 
 /* Reviews — real customer faces */
 export const REVIEWS = [
-  { name: "Sarah M.",  location: "Mississauga, ON", service: "House Cleaning",   rating: 5, img: "/review-01.webp", text: "Booked a deep clean and someone was at my door the next morning. Friendly, thorough, and the price matched the estimate exactly." },
-  { name: "David R.",  location: "Toronto, ON", service: "Handyman",         rating: 5, img: "/review-02.webp",  text: "Chatted with a pro in the app, got a quote in minutes, and it was fixed the same day. Prolper is my go-to now." },
-  { name: "Amina K.",  location: "Brampton, ON", service: "Painting",         rating: 5, img: "/review-03.webp", text: "Loved seeing ratings before choosing. The painter was exactly as advertised, clean, punctual and professional." },
-  { name: "Marcus T.", location: "Oakville, ON", service: "Handyman",         rating: 5, img: "/review-04.webp", text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple." },
-  { name: "Priya S.",  location: "Markham, ON", service: "Pet Care",         rating: 4, img: "/review-05.webp", text: "My dog was groomed at home while I worked. Great communication throughout. Would absolutely use again." },
-  { name: "Jason L.",  location: "Whitby, ON", service: "Car Detailing",    rating: 5, img: "/review-06.webp", text: "A local pro, fair fixed price, zero stress. Being able to rate afterward makes the whole thing feel trustworthy." },
+  { name: "Sarah M.",  location: "Mississauga, ON", service: "House Cleaning",   rating: 5, img: "/review-01.webp", w: 200, h: 300, text: "Booked a deep clean and someone was at my door the next morning. Friendly, thorough, and the price matched the estimate exactly." },
+  { name: "David R.",  location: "Toronto, ON", service: "Handyman",         rating: 5, img: "/review-02.webp", w: 200, h: 300,  text: "Chatted with a pro in the app, got a quote in minutes, and it was fixed the same day. Prolper is my go-to now." },
+  { name: "Amina K.",  location: "Brampton, ON", service: "Painting",         rating: 5, img: "/review-03.webp", w: 200, h: 300, text: "Loved seeing ratings before choosing. The painter was exactly as advertised, clean, punctual and professional." },
+  { name: "Marcus T.", location: "Oakville, ON", service: "Handyman",         rating: 5, img: "/review-04.webp", w: 200, h: 300, text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple." },
+  { name: "Priya S.",  location: "Markham, ON", service: "Pet Care",         rating: 4, img: "/review-05.webp", w: 200, h: 288, text: "My dog was groomed at home while I worked. Great communication throughout. Would absolutely use again." },
+  { name: "Jason L.",  location: "Whitby, ON", service: "Car Detailing",    rating: 5, img: "/review-06.webp", w: 200, h: 300, text: "A local pro, fair fixed price, zero stress. Being able to rate afterward makes the whole thing feel trustworthy." },
 ];
 

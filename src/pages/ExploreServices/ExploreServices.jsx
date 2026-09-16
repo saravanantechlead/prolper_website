@@ -44,7 +44,7 @@ const ExploreServices = () => {
               aria-label={`Book ${s.name}`}
             >
               <span className="ex-card-img">
-                <img src={s.img} alt={s.name} loading="lazy" />
+                <img src={s.img} alt={s.name} width={s.w} height={s.h} loading="lazy" />
               </span>
               <span className="ex-card-body">
                 <span className="ex-card-name">{s.name}</span>

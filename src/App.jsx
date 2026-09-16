@@ -471,7 +471,7 @@ const SocialIcon = React.memo(({ url, icon, alt, isX }) => (
     className={`ios-social-icon ${isX ? "is-x" : ""}`}
     aria-label={alt}
   >
-    <img src={icon} alt={alt} loading="lazy" />
+    <img src={icon} alt={alt} width="33" height="34" loading="lazy" />
   </a>
 ));
 

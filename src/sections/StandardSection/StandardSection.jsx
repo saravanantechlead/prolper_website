@@ -210,7 +210,7 @@ const StandardSection = () => {
           <div className="nh-std-reviews-track" ref={rvTrackRef}>
             {[...REVIEWS, ...REVIEWS].map((r, i) => (
               <div className="nh-std-review" key={i} tabIndex={0}>
-                <img className="nh-std-review-av" src={r.img} alt={r.name} loading="lazy" />
+                <img className="nh-std-review-av" src={r.img} alt={r.name} width={r.w} height={r.h} loading="lazy" />
                 <span className="nh-std-review-stars" aria-label={`${r.rating} out of 5`}>
                   {"★".repeat(r.rating)}
                 </span>
@@ -220,7 +220,7 @@ const StandardSection = () => {
                 {/* Full review on hover / focus */}
                 <div className="nh-std-review-pop" role="tooltip">
                   <div className="nh-std-review-pop-head">
-                    <img src={r.img} alt="" loading="lazy" />
+                    <img src={r.img} alt="" width={r.w} height={r.h} loading="lazy" />
                     <div>
                       <strong>{r.name}</strong>
                       <span>{r.service} · {r.location}</span>

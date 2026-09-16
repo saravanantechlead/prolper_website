@@ -26,10 +26,10 @@ const BENEFITS = [
 ];
 
 const VOICES = [
-  { name: "Marcus T.", trade: "Handyman",     img: "/voice-01.webp", quote: "I get steady local jobs without spending a cent on ads. The app handles quotes and payment, so I just show up and do great work." },
-  { name: "Amara O.",  trade: "Cleaner",      img: "/voice-02.webp", quote: "Payments hit my account fast, no chasing invoices. Best decision I made for my business this year." },
-  { name: "Jason L.",  trade: "Auto Detailer",img: "/voice-03.webp", quote: "I pick the jobs that fit my schedule. Booked solid most weekends now thanks to Prolper." },
-  { name: "Priya S.",  trade: "Pet Groomer",  img: "/voice-04.webp", quote: "Started with zero reviews, now I'm one of the top-rated pros in my area. The ratings really bring in work." },
+  { name: "Marcus T.", trade: "Handyman",     img: "/voice-01.webp", w: 120, h: 180, quote: "I get steady local jobs without spending a cent on ads. The app handles quotes and payment, so I just show up and do great work." },
+  { name: "Amara O.",  trade: "Cleaner",      img: "/voice-02.webp", w: 120, h: 151, quote: "Payments hit my account fast, no chasing invoices. Best decision I made for my business this year." },
+  { name: "Jason L.",  trade: "Auto Detailer",img: "/voice-03.webp", w: 120, h: 180, quote: "I pick the jobs that fit my schedule. Booked solid most weekends now thanks to Prolper." },
+  { name: "Priya S.",  trade: "Pet Groomer",  img: "/voice-04.webp", w: 120, h: 180, quote: "Started with zero reviews, now I'm one of the top-rated pros in my area. The ratings really bring in work." },
 ];
 
 const FAQS = [
@@ -229,7 +229,7 @@ const BecomeProvider = () => {
                 <div className="bp-voice-stars"><i className="bi bi-star-fill"></i><i className="bi bi-star-fill"></i><i className="bi bi-star-fill"></i><i className="bi bi-star-fill"></i><i className="bi bi-star-fill"></i></div>
                 <blockquote>"{v.quote}"</blockquote>
                 <figcaption>
-                  <img src={v.img} alt={v.name} loading="lazy" />
+                  <img src={v.img} alt={v.name} width={v.w} height={v.h} loading="lazy" />
                   <div><strong>{v.name}</strong><span>{v.trade}</span></div>
                 </figcaption>
               </figure>
@@ -284,7 +284,7 @@ const BecomeProvider = () => {
             </div>
             <div className="bp-final-qr">
               {qr.business ? (
-                <img src={qr.business} alt="Scan to download the Prolper Pro app" loading="lazy" />
+                <img src={qr.business} alt="Scan to download the Prolper Pro app" width="240" height="240" loading="lazy" />
               ) : (
                 <div className="bp-final-qr-ph"><i className="bi bi-qr-code"></i></div>
               )}

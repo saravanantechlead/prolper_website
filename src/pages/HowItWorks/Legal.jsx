@@ -365,10 +365,10 @@ const Legal = () => {
               <p className="footer-mini-text">Streamlining services with intelligent matching.</p>
             </div>
             <div className="footer-social-group">
-              <Link to="https://www.facebook.com/Prolperapp" target="_blank" className="social-btn"><img src={facebook} alt="FB" /></Link>
-              <Link to="https://www.linkedin.com/company/prolper" target="_blank" className="social-btn"><img src={linkedin} alt="IN" /></Link>
-              <Link to="https://www.instagram.com/prolperapp" target="_blank" className="social-btn"><img src={instagram} alt="IG" /></Link>
-              <Link to="https://x.com/ProlperApp" target="_blank" className="social-btn"><img src={twitter} alt="X" /></Link>
+              <Link to="https://www.facebook.com/Prolperapp" target="_blank" className="social-btn"><img src={facebook} alt="FB" width="33" height="34" /></Link>
+              <Link to="https://www.linkedin.com/company/prolper" target="_blank" className="social-btn"><img src={linkedin} alt="IN" width="33" height="34" /></Link>
+              <Link to="https://www.instagram.com/prolperapp" target="_blank" className="social-btn"><img src={instagram} alt="IG" width="33" height="34" /></Link>
+              <Link to="https://x.com/ProlperApp" target="_blank" className="social-btn"><img src={twitter} alt="X" width="33" height="34" /></Link>
             </div>
           </div>
           <div className="footer-bottom-bar">

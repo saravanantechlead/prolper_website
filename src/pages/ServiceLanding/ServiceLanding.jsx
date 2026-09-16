@@ -193,7 +193,7 @@ const ServiceLanding = () => {
 
             {qr?.customer && (
               <div className="sl-qr">
-                <img src={qr.customer} alt="Scan to download the Prolper app" loading="lazy" />
+                <img src={qr.customer} alt="Scan to download the Prolper app" width="240" height="240" loading="lazy" />
                 <div className="sl-qr-text">
                   <strong>Scan to get the Prolper app</strong>
                   <span>Book in seconds and finish your request right in the app: chat, quote and pay.</span>

@@ -1029,7 +1029,7 @@ function PhotoGrid({ photos, onAdd, onRemove, lead }) {
     <div className={`bk-photos ${lead ? "bk-photos-lead" : ""}`}>
       {photos.map((p, i) => (
         <div className="bk-photo" key={i}>
-          <img src={p.url} alt="" />
+          <img src={p.url} alt="" width="78" height="78" />
           <button type="button" onClick={() => onRemove(i)}><i className="bi bi-x" /></button>
         </div>
       ))}
@@ -1092,7 +1092,7 @@ function SuccessView({ form, svc, appLinks, onHome, variant, accent }) {
         <p className="bk-next-tip"><i className="bi bi-exclamation-circle" /> Use this exact number to link your booking.</p>
         {qr?.customer && (
           <div className="bk-qr-strip bk-qr-strip-success">
-            <img src={qr.customer} alt="Scan to download the Prolper app" loading="lazy" />
+            <img src={qr.customer} alt="Scan to download the Prolper app" width="240" height="240" loading="lazy" />
             <div>
               <strong>Scan to get the app</strong>
               <span>Point your phone camera here to download Prolper.</span>

@@ -97,7 +97,7 @@ const PlatformSection = () => {
                       <img
                         src={qrUrls[app.key]}
                         alt={`${app.title} QR`}
-                        className="ps-qr-img"
+                        className="ps-qr-img" width="240" height="240"
                         loading="lazy"
                         decoding="async"
                       />
