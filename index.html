@@ -133,17 +133,45 @@
           imagesizes="100vw">
 
     <!-- Structured data -->
+    <!-- Site-wide structured data, on every pre-rendered page.
+
+         The company node is typed as both Organization and LocalBusiness.
+         Strictly the business doing a job is the pro, not us, but the Google
+         Business Profile lists Prolper itself under a local service category,
+         and the profile and the site have to agree or neither is trusted.
+         There is no street address because we are a service-area business:
+         locality, region and country plus the areaServed list below is how
+         that is modelled, and it matches the profile.
+
+         Three things are deliberately absent. aggregateRating, because the
+         4.8 on the home page is not yet confirmed as real collected reviews
+         and rating markup that is not is a manual-action risk. openingHours,
+         because none are set on the profile yet and inventing them here
+         would put the two out of step. priceRange, because it genuinely
+         varies by job.
+
+         Keep the name, phone and locality identical to the footer, the
+         contact page and the Business Profile. Drift weakens all three. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Organization",
+          "@type": ["Organization", "LocalBusiness"],
           "@id": "https://www.prolper.com/#organization",
           "name": "Prolper",
           "url": "https://www.prolper.com/",
           "logo": "https://www.prolper.com/prolper.png",
+          "image": "https://www.prolper.com/og-image.jpg",
           "description": "Prolper connects you with local professionals for home, business and personal services across the GTA and Southwestern Ontario.",
+          "telephone": "+1-226-971-2195",
+          "email": "contact@prolper.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Guelph",
+            "addressRegion": "ON",
+            "addressCountry": "CA"
+          },
           "areaServed": [
             { "@type": "City", "name": "Toronto" },
             { "@type": "City", "name": "Etobicoke" },
