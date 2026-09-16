@@ -218,10 +218,10 @@ const AppDownload = ({ appType = "customer" }) => {
             <Link to="/legal/business">Pro Helper Terms of Use</Link>
           </div>
           <div className="ad-social-row">
-            <a href="https://www.facebook.com/Prolperapp"       target="_blank" rel="noreferrer" className="ad-social-btn"><i className="bi bi-facebook"></i></a>
-            <a href="https://www.instagram.com/prolperapp"      target="_blank" rel="noreferrer" className="ad-social-btn"><i className="bi bi-instagram"></i></a>
-            <a href="https://x.com/ProlperApp"                  target="_blank" rel="noreferrer" className="ad-social-btn"><i className="bi bi-twitter-x"></i></a>
-            <a href="https://www.linkedin.com/company/prolper"  target="_blank" rel="noreferrer" className="ad-social-btn"><i className="bi bi-linkedin"></i></a>
+            <a href="https://www.facebook.com/Prolperapp"       target="_blank" rel="noreferrer" className="ad-social-btn" aria-label="Facebook"><i className="bi bi-facebook"></i></a>
+            <a href="https://www.instagram.com/prolperapp"      target="_blank" rel="noreferrer" className="ad-social-btn" aria-label="Instagram"><i className="bi bi-instagram"></i></a>
+            <a href="https://x.com/ProlperApp"                  target="_blank" rel="noreferrer" className="ad-social-btn" aria-label="X"><i className="bi bi-twitter-x"></i></a>
+            <a href="https://www.linkedin.com/company/prolper"  target="_blank" rel="noreferrer" className="ad-social-btn" aria-label="LinkedIn"><i className="bi bi-linkedin"></i></a>
           </div>
         </div>
       </footer>
