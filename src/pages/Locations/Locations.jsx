@@ -9,7 +9,6 @@ import {
 } from "../../data/cities";
 import { NEIGHBORHOODS, NEIGHBORHOOD_SLUGS, LOCAL_SERVICE_IDS } from "../../data/neighborhoods";
 import { SERVICE_CONTENT, ALL_SERVICE_IDS } from "../../data/services";
-import { SERVICES as SERVICE_CARDS } from "../../data/siteContent";
 import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./Locations.css";
@@ -27,22 +26,34 @@ const SITE = "https://www.prolper.com";
  * Grouped by region rather than listed A-Z: 19 flat city names is a wall, and
  * the regions are how people here actually describe where they are.
  */
-const SERVICES = LOCAL_SERVICE_IDS.map((id) => SERVICE_CONTENT[id]);
+/* All eight services, in the site's usual order, each marked with whether it
+   has per-area pages.
 
-/* The other three. Only LOCAL_SERVICE_IDS get per-city pages — the rest are
-   delivered online or anywhere in the service area, so a page per city would
-   be 57 near-identical ones saying the same thing.
-   Derived rather than listed, so moving a service into LOCAL_SERVICE_IDS
-   removes it from this section automatically instead of showing it twice. */
-const ANYWHERE_SERVICES = ALL_SERVICE_IDS
-  .filter((id) => !LOCAL_SERVICE_IDS.includes(id))
-  .map((id) => ({
-    ...SERVICE_CONTENT[id],
-    /* siteContent's one-line `desc`, not metaDescription: these sit next to
-       the city blurbs, which are short phrases. A 140-char meta description
-       here had to be line-clamped, which cut it mid-clause. */
-    blurb: SERVICE_CARDS.find((c) => c.id === id)?.desc ?? "",
-  }));
+   Every card lists all eight. It used to list only the five with city pages,
+   with the other three in a section at the bottom — and a visitor reading the
+   Toronto card saw no Tutor and reasonably concluded Prolper doesn't tutor in
+   Toronto. The card has to answer "what can I book here?" on its own.
+
+   The three without per-area pages (CPA, Tutor, Fitness Coach — delivered
+   online or wherever suits) link to their one GTA-wide page and say so. They
+   deliberately do NOT get "in Toronto" in their link text: there is no
+   Toronto page behind the link, and the text should not claim one. */
+const SERVICES = ALL_SERVICE_IDS.map((id) => ({
+  ...SERVICE_CONTENT[id],
+  local: LOCAL_SERVICE_IDS.includes(id),
+}));
+
+/* One service row. `place` is the city or neighbourhood the card is for. */
+const ServiceLink = ({ s, slug, place }) =>
+  s.local ? (
+    <Link to={`/service/${s.id}/${slug}`}>
+      {s.title} <span className="lo-in">in {place}</span>
+    </Link>
+  ) : (
+    <Link to={`/service/${s.id}`}>
+      {s.title} <span className="lo-all">All areas</span>
+    </Link>
+  );
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -69,7 +80,7 @@ const Locations = () => (
   <div className="lo-page">
     <Seo
       title={`Service Areas — ${CITY_COUNT} Cities Across ${SERVICE_AREA_SHORT} | Prolper`}
-      description={`Every city Prolper covers across ${SERVICE_AREA_LABEL} — handyman, cleaning, painting, car detailing and pet care, booked in minutes.`}
+      description={`Every city Prolper covers across ${SERVICE_AREA_LABEL} — all 8 services, from handyman and cleaning to tutoring, booked in minutes.`}
       path="/locations"
       jsonLd={JSON_LD}
     />
@@ -78,8 +89,8 @@ const Locations = () => (
       <div className="lo-hero-inner">
         <h1 className="lo-title">Find a local pro where you live</h1>
         <p className="lo-sub">
-          Prolper covers {CITY_COUNT} cities across {SERVICE_AREA_LABEL}. Pick your city for the
-          services booked locally, and see below for the ones we cover everywhere we operate.
+          Prolper covers {CITY_COUNT} cities across {SERVICE_AREA_LABEL}. Every service is
+          available in every city below — pick yours to see the pros working it.
         </p>
       </div>
     </section>
@@ -101,13 +112,11 @@ const Locations = () => (
                 <ul className="lo-links">
                   {SERVICES.map((s) => (
                     <li key={s.id}>
-                      {/* The link text carries the city name as well as the
+                      {/* Local links carry the city name as well as the
                           service: "Handyman" repeated 19 times tells a crawler
                           (and a screen reader running through the list) nothing
                           about where any of them go. */}
-                      <Link to={`/service/${s.id}/${slug}`}>
-                        {s.title} <span className="lo-in">in {CITIES[slug].name}</span>
-                      </Link>
+                      <ServiceLink s={s} slug={slug} place={CITIES[slug].name} />
                     </li>
                   ))}
                 </ul>
@@ -130,9 +139,7 @@ const Locations = () => (
               <ul className="lo-links">
                 {SERVICES.map((s) => (
                   <li key={s.id}>
-                    <Link to={`/service/${s.id}/${slug}`}>
-                      {s.title} <span className="lo-in">in {NEIGHBORHOODS[slug].name}</span>
-                    </Link>
+                    <ServiceLink s={s} slug={slug} place={NEIGHBORHOODS[slug].name} />
                   </li>
                 ))}
               </ul>
@@ -141,34 +148,10 @@ const Locations = () => (
         </div>
       </div>
 
-      <div className="lo-region lo-anywhere">
-        <h2 className="lo-region-name">
-          Available everywhere we operate
-          <span className="lo-region-count">all {CITY_COUNT} cities</span>
-        </h2>
-        <p className="lo-anywhere-lede">
-          These three aren&apos;t tied to a neighbourhood — they run online, at your place,
-          or wherever suits — so they have one page each rather than one per city. All of
-          them are available in every city listed above.
-        </p>
-        <div className="lo-grid">
-          {ANYWHERE_SERVICES.map((s) => (
-            <div className="lo-card" key={s.id}>
-              <h3 className="lo-city">{s.title}</h3>
-              <p className="lo-blurb">{s.blurb}</p>
-              <ul className="lo-links">
-                <li>
-                  <Link to={`/service/${s.id}`}>
-                    {s.title} <span className="lo-in">across {SERVICE_AREA_LABEL}</span>
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-
       <p className="lo-foot">
+        <span className="lo-all">All areas</span> means one page covers every city — those
+        services run online or wherever suits, so they&apos;re booked the same way everywhere.
+        <br />
         Don&apos;t see your city? Book anyway — enter your address and we&apos;ll confirm
         coverage instantly. <Link to="/book">Start a booking</Link>.
       </p>

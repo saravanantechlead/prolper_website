@@ -83,11 +83,14 @@
 }
 .lo-foot a { color: var(--brand); font-weight: 700; }
 
-/* "Available everywhere" — the services with no per-city page. The cards reuse
-   .lo-card so the section reads as part of the same list rather than a
-   footnote, but each holds one link instead of five. */
-.lo-anywhere { margin-top: clamp(28px, 4vw, 44px); }
-.lo-anywhere-lede {
-  font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary);
-  margin: -4px 0 16px; max-width: 70ch;
+/* "All areas" marker on services with one GTA-wide page instead of per-city
+   pages. A pill rather than plain text so it reads as a property of the link,
+   not as a place name like the "in Toronto" beside the local services. */
+.lo-all {
+  display: inline-block; margin-left: 6px; padding: 1px 7px;
+  border-radius: 999px; vertical-align: 1px;
+  background: rgba(var(--brand-rgb), 0.09);
+  color: var(--text-secondary);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.3px;
+  text-transform: uppercase;
 }
