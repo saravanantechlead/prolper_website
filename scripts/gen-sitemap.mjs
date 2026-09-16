@@ -28,7 +28,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import {
-  ROUTE_GROUPS, ALL_ROUTES, ROUTE_SOURCES,
+  ROUTE_GROUPS, SITEMAP_ROUTES, ROUTE_SOURCES,
   SERVICE_PAGE_SOURCES, CITY_PAGE_SOURCES, AREA_PAGE_SOURCES,
 } from "../src/data/routes.js";
 
@@ -103,10 +103,10 @@ const index =
   `\n</sitemapindex>\n`;
 writeFileSync(new URL("../public/sitemap.xml", import.meta.url), index);
 
-const dupes = ALL_ROUTES.length - new Set(ALL_ROUTES).size;
+const dupes = SITEMAP_ROUTES.length - new Set(SITEMAP_ROUTES).size;
 if (dupes) throw new Error(`${dupes} duplicate route(s) in the manifest`);
 
 console.log(
-  `✓ sitemap.xml — index of ${written.length} sitemaps, ${ALL_ROUTES.length} URLs\n` +
+  `✓ sitemap.xml — index of ${written.length} sitemaps, ${SITEMAP_ROUTES.length} URLs\n` +
   written.map((w) => `    ${w.file.padEnd(22)} ${String(w.count).padStart(3)} URLs`).join("\n"),
 );

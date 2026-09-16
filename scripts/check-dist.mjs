@@ -102,10 +102,38 @@ if (listedNotShipped.length) {
   fail(`${listedNotShipped.length} sitemap URL(s) have no page in dist/ ` +
        `(e.g. ${listedNotShipped[0]}).`);
 }
-const shippedNotListed = [...shipped].filter((u) => !sitemapUrls.has(u));
+/* A shipped page absent from the sitemap is normally the /about bug again —
+   except for routes deliberately excluded, which the manifest names. Today
+   that is /blog while it has no posts: pre-rendered so it loads fast, kept
+   out of the index because an empty page should not be in one. */
+const { NON_SITEMAP_ROUTES } = await import("../src/data/routes.js");
+const allowedUnlisted = new Set(NON_SITEMAP_ROUTES.map((r) => SITE + r));
+const shippedNotListed = [...shipped]
+  .filter((u) => !sitemapUrls.has(u) && !allowedUnlisted.has(u));
 if (shippedNotListed.length) {
   fail(`${shippedNotListed.length} pre-rendered page(s) are missing from the sitemap ` +
-       `(e.g. ${shippedNotListed[0]}). Add the route to src/data/routes.js.`);
+       `(e.g. ${shippedNotListed[0]}). Add the route to src/data/routes.js, or list it ` +
+       `in NON_SITEMAP_ROUTES if that is intended.`);
+}
+
+/* And a route excluded from the sitemap must actually say noindex, or it is
+   excluded from the sitemap while still being indexable — the worst of both. */
+for (const r of NON_SITEMAP_ROUTES) {
+  const f = join(DIST, (r === "/" ? "index" : r.replace(/^\//, "")) + ".html");
+  if (!existsSync(f)) continue;
+  const html = readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  if (!/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html)) {
+    fail(`${r} is kept out of the sitemap but does not carry a noindex robots tag.`);
+  }
+}
+
+/* One robots directive per page. Two is not a crash, it is an ambiguity that
+   resolves differently across crawlers — and it is how a noindex page can end
+   up also claiming index, follow. */
+for (const f of pages) {
+  const html = readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  const n = (html.match(/<meta[^>]+name="robots"/gi) || []).length;
+  if (n > 1) fail(`${f.replace(DIST, "dist")} has ${n} robots meta tags; expected 1.`);
 }
 
 /* lastmod must be a valid W3C datetime — Google drops the whole field on a

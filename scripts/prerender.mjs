@@ -145,7 +145,12 @@ try {
       }
 
       dedupe("title", () => "title");
-      dedupe("meta[property^='og:'], meta[name^='twitter:'], meta[name='description']",
+      /* robots is in here because Seo.jsx emits `noindex, follow` ONLY for
+         pages that opt out, while index.html carries an `index, follow`
+         fallback for every other page. Without dedupe a noindex page ships
+         both and relies on crawlers picking the more restrictive one. */
+      dedupe("meta[property^='og:'], meta[name^='twitter:'], meta[name='description'], " +
+             "meta[name='robots']",
         (el) => el.getAttribute("property") || el.getAttribute("name"));
       return "<!doctype html>\n" + document.documentElement.outerHTML;
     });

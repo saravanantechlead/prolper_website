@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { HAS_POSTS } from "../../data/blog";
 import { CITY_COUNT } from "../../data/cities";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -164,6 +165,10 @@ const FooterSection = () => {
                 <li><Link to="/become-a-provider" onClick={() => trackProLandingOpened("footer")}>Become a Pro</Link></li>
                 <li><Link to="/about">About us</Link></li>
                 <li><Link to="/locations">Service areas</Link></li>
+              {/* Hidden until something is published — linking an empty blog
+                  from every page reads as an unfinished site. Flips on with
+                  the first entry in src/data/blog.js. */}
+              {HAS_POSTS && <li><Link to="/blog">Blog</Link></li>}
                 <li><Link to="/contact">Contact us</Link></li>
               </ul>
             </div>

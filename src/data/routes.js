@@ -20,6 +20,7 @@
    ────────────────────────────────────────────────────────── */
 import { SERVICE_CONTENT } from "./services.js";
 import { CITY_ROUTES, AREA_ROUTES } from "./neighborhoods.js";
+import { HAS_POSTS } from "./blog.js";
 
 /* Core marketing pages. */
 export const CORE_ROUTES = [
@@ -29,7 +30,17 @@ export const CORE_ROUTES = [
   "/about",
   "/locations",
   "/contact",
+  "/blog",
 ];
+
+/* Routes that are pre-rendered but deliberately kept OUT of the sitemap and
+   marked noindex. The only member today is /blog while it has no posts: the
+   page should exist and load fast, but an empty page has no business in
+   Google's index or in a sitemap that claims these URLs are worth crawling.
+   Publishing the first post in src/data/blog.js empties this list. */
+export const NON_SITEMAP_ROUTES = HAS_POSTS ? [] : ["/blog"];
+
+const indexable = (routes) => routes.filter((r) => !NON_SITEMAP_ROUTES.includes(r));
 
 /* One hub per service, GTA-wide. Derived, so adding a service to the data
    files adds its page everywhere without touching this file. */
@@ -41,13 +52,17 @@ export { CITY_ROUTES, AREA_ROUTES };
    submitted sitemap, so keeping the tiers separate means "how many city pages
    got indexed?" is a question the console can actually answer. */
 export const ROUTE_GROUPS = [
-  { name: "pages",    routes: CORE_ROUTES },
+  { name: "pages",    routes: indexable(CORE_ROUTES) },
   { name: "services", routes: SERVICE_ROUTES },
   { name: "cities",   routes: CITY_ROUTES },
   { name: "areas",    routes: AREA_ROUTES },
 ];
 
-export const ALL_ROUTES = ROUTE_GROUPS.flatMap((g) => g.routes);
+/* Sitemap contents: indexable routes only. */
+export const SITEMAP_ROUTES = ROUTE_GROUPS.flatMap((g) => g.routes);
+
+/* What the prerenderer captures: everything, including the noindex ones. */
+export const ALL_ROUTES = [...SITEMAP_ROUTES, ...NON_SITEMAP_ROUTES];
 
 /* Which source files decide a route's content. Used to give each URL an
    HONEST <lastmod> from git history rather than the build timestamp — a
@@ -60,6 +75,7 @@ export const ROUTE_SOURCES = {
   "/about":              ["src/pages/About/About.jsx"],
   "/locations":          ["src/pages/Locations/Locations.jsx", "src/data/cities.js", "src/data/neighborhoods.js"],
   "/contact":            ["src/pages/Contact/Contact.jsx", "src/sections/ContactSection"],
+  "/blog":               ["src/pages/Blog/Blog.jsx", "src/data/blog.js"],
 };
 /* Everything under /service/ is rendered by one component from one data file. */
 export const SERVICE_PAGE_SOURCES = ["src/pages/ServiceLanding/ServiceLanding.jsx", "src/data/services.js"];
