@@ -46,9 +46,25 @@ const [result] = await new PurgeCSS().purge({
       "disabled", "was-validated", "is-invalid", "is-valid",
       /^swal2-/, // SweetAlert2 renders outside our tree
     ],
-    // Bootstrap's own rules reference these from within, and .container /
-    // .row / .col-* carry responsive variants the scan sees only unprefixed.
-    greedy: [/^col-/, /^row/, /^container/, /^navbar/, /^btn/, /^form-/, /^input-/],
+    /* greedy keeps a whole rule when ANY part of its selector matches, so
+       /^btn/ kept every .btn-outline-*, .btn-group and .btn-lg for the sake of
+       .btn and .btn-success. Measured on the home page, the greedy list was
+       holding 57.7 KB of CSS that no page uses — the single largest block of
+       unused CSS on the site.
+
+       The site references 59 Bootstrap classes in total, every one written as
+       a literal that PurgeCSS's content scan already finds, including the ones
+       built in template literals (navbar-expand-xl, collapsed, show — see
+       src/App.jsx). So the families do not need blanket protection.
+
+       What stays greedy: .row and .navbar. Bootstrap styles their children
+       through descendant and child selectors (`.row > *`, `.navbar-expand-lg
+       .navbar-collapse`, `.navbar-nav .nav-link`) whose own class names never
+       appear in our markup, so a token scan cannot see they are needed.
+
+       If a Bootstrap component ever looks unstyled after a change here, check
+       this list before assuming the markup is wrong. */
+    greedy: [/^row/, /^navbar/],
     variables: [/^--bs-/],
   },
 });
