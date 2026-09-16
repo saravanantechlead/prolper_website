@@ -57,9 +57,14 @@ html, body {
    2. NAVBAR STYLES — floating pill
    ========================================================================== */
 .ios-nav {
-  background: rgba(var(--black-rgb), 0.82) !important;
-  backdrop-filter: blur(48px) saturate(160%) brightness(0.75);
-  -webkit-backdrop-filter: blur(48px) saturate(160%) brightness(0.75);
+  /* Lightened from 0.82/0.75. The pill has to hold white text over two very
+     different backdrops: the dark hero on the home page, and the light heroes
+     on /services and the service pages. Over white this lands around #595959,
+     which keeps white text near 6.4:1 — comfortably past AA. Going lighter
+     starts failing on the light pages first, so check those before raising it. */
+  background: rgba(var(--black-rgb), 0.65) !important;
+  backdrop-filter: blur(48px) saturate(160%) brightness(0.90);
+  -webkit-backdrop-filter: blur(48px) saturate(160%) brightness(0.90);
   border-radius: 20px !important;
   border: 1px solid rgba(var(--surface-rgb), 0.10) !important;
   padding: 15px 28px !important;
@@ -80,9 +85,12 @@ html, body {
 }
 
 .nav-scrolled {
-  background: rgba(var(--black-rgb), 0.92) !important;
-  backdrop-filter: blur(56px) saturate(140%) brightness(0.65) !important;
-  -webkit-backdrop-filter: blur(56px) saturate(140%) brightness(0.65) !important;
+  /* Lightened from 0.92/0.65, but deliberately still darker than the resting
+     pill above: once the page scrolls, arbitrary page content runs underneath,
+     so this state carries the contrast burden. */
+  background: rgba(var(--black-rgb), 0.80) !important;
+  backdrop-filter: blur(56px) saturate(140%) brightness(0.80) !important;
+  -webkit-backdrop-filter: blur(56px) saturate(140%) brightness(0.80) !important;
   border-color: rgba(var(--surface-rgb), 0.08) !important;
   box-shadow:
     0 4px 16px rgba(var(--black-rgb),0.45),
