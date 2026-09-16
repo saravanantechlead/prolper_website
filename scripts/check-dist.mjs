@@ -63,4 +63,61 @@ if (raw.length) {
        `so they were never pre-rendered (e.g. ${raw[0].replace(DIST, "dist")}).`);
 }
 
-console.log(`✓ deploy check — ${pages.length} pre-rendered pages in dist/`);
+/* ── The sitemap must describe exactly what was shipped ──────────────
+   A <loc> with no page behind it spends crawl budget on a 404 and is the
+   kind of error Search Console reports days later. A shipped page missing
+   from the sitemap is how /about stayed invisible. Both are silent, so
+   both are checked here against the files actually in dist/. */
+const SITE = "https://www.prolper.com";
+const indexFile = join(DIST, "sitemap.xml");
+if (!existsSync(indexFile)) fail("dist/sitemap.xml is missing.");
+
+const locsIn = (xml, tag = "loc") =>
+  [...xml.matchAll(new RegExp(`<${tag}>([^<]+)</${tag}>`, "g"))].map((m) => m[1].trim());
+
+const indexXml = readFileSync(indexFile, "utf8");
+const children = locsIn(indexXml);
+if (!children.length) fail("sitemap.xml lists no child sitemaps.");
+
+const sitemapUrls = new Set();
+for (const child of children) {
+  const rel = child.replace(SITE + "/", "");
+  const f = join(DIST, rel);
+  if (!existsSync(f)) fail(`sitemap.xml references ${rel}, which is not in dist/.`);
+  for (const loc of locsIn(readFileSync(f, "utf8"))) {
+    if (!loc.startsWith(SITE + "/")) fail(`${rel} contains a non-canonical URL: ${loc}`);
+    if (sitemapUrls.has(loc)) fail(`${loc} is listed in more than one sitemap.`);
+    sitemapUrls.add(loc);
+  }
+}
+
+/* dist/foo.html is served at /foo (cleanUrls); dist/index.html at /. */
+const shipped = new Set(pages.map((f) => {
+  const rel = f.replace(DIST, "").replace(/\\/g, "/").replace(/^\//, "");
+  return SITE + "/" + (rel === "index.html" ? "" : rel.replace(/\.html$/, ""));
+}));
+
+const listedNotShipped = [...sitemapUrls].filter((u) => !shipped.has(u));
+if (listedNotShipped.length) {
+  fail(`${listedNotShipped.length} sitemap URL(s) have no page in dist/ ` +
+       `(e.g. ${listedNotShipped[0]}).`);
+}
+const shippedNotListed = [...shipped].filter((u) => !sitemapUrls.has(u));
+if (shippedNotListed.length) {
+  fail(`${shippedNotListed.length} pre-rendered page(s) are missing from the sitemap ` +
+       `(e.g. ${shippedNotListed[0]}). Add the route to src/data/routes.js.`);
+}
+
+/* lastmod must be a valid W3C datetime — Google drops the whole field on a
+   malformed one, silently. */
+for (const child of children) {
+  const rel = child.replace(SITE + "/", "");
+  for (const d of locsIn(readFileSync(join(DIST, rel), "utf8"), "lastmod")) {
+    if (Number.isNaN(Date.parse(d))) fail(`${rel} has an unparseable <lastmod>: ${d}`);
+  }
+}
+
+console.log(
+  `✓ deploy check — ${pages.length} pre-rendered pages, ` +
+  `${sitemapUrls.size} sitemap URLs across ${children.length} sitemaps, all matched`,
+);

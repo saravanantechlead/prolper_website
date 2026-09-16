@@ -16,32 +16,22 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { LOCAL_ROUTES } from "../src/data/neighborhoods.js";
+import { ALL_ROUTES } from "../src/data/routes.js";
 
 const DIST = join(process.cwd(), "dist");
 const PORT = 4321;
 const BASE = `http://localhost:${PORT}`;
 
-// Routes to pre-render. (Legal/privacy pull markdown from Firestore at
-// runtime, so they stay SPA-rendered and are intentionally excluded.)
-const ROUTES = [
-  "/",
-  "/services",
-  "/become-a-provider",
-  "/about",
-  "/locations",
-  "/contact",
-  "/service/handyman",
-  "/service/painting",
-  "/service/cleaning",
-  "/service/car-detailing",
-  "/service/pet-care",
-  "/service/cpa-services",
-  "/service/tutor",
-  "/service/fitness-coach",
-  // Service × GTA-city pages, then service × Mississauga-neighbourhood pages.
-  ...LOCAL_ROUTES,
-];
+/* Every indexable route, from the shared manifest in src/data/routes.js —
+   the same list the sitemap is built from, so a page cannot be pre-rendered
+   without being listed, or listed without being pre-rendered. Add pages
+   there, not here.
+
+   Legal and privacy are deliberately absent: they load their markdown from
+   Firestore at runtime, so a snapshot taken here would capture an empty
+   page and ship it as the crawlable version. Pre-rendering those means
+   moving the content into the build first. */
+const ROUTES = ALL_ROUTES;
 
 if (!existsSync(join(DIST, "index.html"))) {
   console.error("✗ dist/index.html not found — run `vite build` first.");

@@ -1,50 +1,112 @@
 /* ──────────────────────────────────────────────────────────
-   Generate public/sitemap.xml from the route data.
+   Generate the sitemap set into public/ from src/data/routes.js.
 
-   The sitemap used to be hand-maintained, which drifts the moment a city or
-   service is added. This derives it from the same modules the router and the
-   prerenderer use, so the three can't disagree.
+     sitemap.xml            index — the only URL submitted to Search Console
+     sitemap-pages.xml      core marketing pages
+     sitemap-services.xml   service hubs
+     sitemap-cities.xml     service × city
+     sitemap-areas.xml      service × Mississauga neighbourhood
+
+   WHY SEGMENTED, at 139 URLs when the limit is 50,000: Search Console reports
+   coverage per submitted sitemap. One file answers "are my pages indexed?"
+   with a single number dominated by the 125 local pages. Four files answer it
+   per tier, so "Google indexed the core pages but not the city tier" is
+   visible instead of inferred. The index keeps one URL to submit.
+
+   WHY <lastmod> AND NOT changefreq/priority: Google's documentation says it
+   ignores both changefreq and priority, and has for years — they were bytes
+   claiming a signal nobody reads. lastmod IS used, but only while it stays
+   honest, so each URL's value comes from the git history of the files that
+   render it. Rebuilding without changing a page leaves its lastmod alone; a
+   sitemap where every date is "now" on every build teaches Google to ignore
+   the field.
 
    Run: npm run gen:sitemap   (build:prod runs it automatically)
    ────────────────────────────────────────────────────────── */
-import { writeFileSync } from "node:fs";
-import { SERVICE_CONTENT } from "../src/data/services.js";
-import { CITY_ROUTES, AREA_ROUTES } from "../src/data/neighborhoods.js";
+import { writeFileSync, existsSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import {
+  ROUTE_GROUPS, ALL_ROUTES, ROUTE_SOURCES,
+  SERVICE_PAGE_SOURCES, CITY_PAGE_SOURCES, AREA_PAGE_SOURCES,
+} from "../src/data/routes.js";
 
 const SITE = "https://www.prolper.com";
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
-const entries = [
-  { loc: "/",                  changefreq: "weekly",  priority: "1.0" },
-  { loc: "/services",          changefreq: "weekly",  priority: "0.9" },
-  { loc: "/become-a-provider", changefreq: "weekly",  priority: "0.9" },
-  { loc: "/about",             changefreq: "yearly",  priority: "0.5" },
-  { loc: "/locations",         changefreq: "monthly", priority: "0.8" },
-  { loc: "/contact",           changefreq: "yearly",  priority: "0.6" },
-  // Service hubs (GTA-wide).
-  ...Object.keys(SERVICE_CONTENT).map((id) => ({
-    loc: `/service/${id}`, changefreq: "monthly", priority: "0.8",
-  })),
-  // City tier — the main local-search surface.
-  ...CITY_ROUTES.map((loc) => ({ loc, changefreq: "monthly", priority: "0.7" })),
-  // Mississauga sub-city tier: deeper long-tail, so ranked below cities.
-  ...AREA_ROUTES.map((loc) => ({ loc, changefreq: "monthly", priority: "0.6" })),
-];
-
-const seen = new Set();
-for (const e of entries) {
-  if (seen.has(e.loc)) throw new Error(`Duplicate sitemap entry: ${e.loc}`);
-  seen.add(e.loc);
+/* Last commit touching any of `paths`, as a W3C datetime.
+   Falls back to file mtime, then to null — a missing lastmod is valid and far
+   better than a wrong one, so nothing here is allowed to fail the build. */
+const gitCache = new Map();
+function lastModified(paths) {
+  const key = paths.join("|");
+  if (gitCache.has(key)) return gitCache.get(key);
+  let out = null;
+  const existing = paths.filter((p) => existsSync(join(ROOT, p)));
+  if (existing.length) {
+    try {
+      const iso = execFileSync("git", ["log", "-1", "--format=%cI", "--", ...existing],
+        { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      if (iso) out = iso;
+    } catch { /* not a git checkout, or git unavailable */ }
+    if (!out) {
+      const newest = Math.max(...existing.map((p) => statSync(join(ROOT, p)).mtimeMs));
+      if (Number.isFinite(newest)) out = new Date(newest).toISOString();
+    }
+  }
+  gitCache.set(key, out);
+  return out;
 }
 
-const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${entries.map((e) => `  <url>
-    <loc>${SITE}${e.loc}</loc>
-    <changefreq>${e.changefreq}</changefreq>
-    <priority>${e.priority}</priority>
-  </url>`).join("\n")}
-</urlset>
-`;
+/* & < > must be escaped in a <loc>; none of our slugs contain them today, but
+   a city called "Kitchener & Waterloo" should not silently emit broken XML. */
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-writeFileSync(new URL("../public/sitemap.xml", import.meta.url), xml);
-console.log(`✓ sitemap.xml — ${entries.length} URLs`);
+const urlEntry = (route, sources) => {
+  const mod = lastModified(sources);
+  return `  <url>\n    <loc>${esc(SITE + route)}</loc>` +
+         (mod ? `\n    <lastmod>${mod}</lastmod>` : "") + `\n  </url>`;
+};
+
+const urlset = (body) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n` +
+  `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+
+const written = [];
+for (const { name, routes } of ROUTE_GROUPS) {
+  /* Every route in a /service/ tier shares one component and one data file,
+     so the whole group shares a lastmod. The core pages each have their own. */
+  const groupSources = {
+    services: SERVICE_PAGE_SOURCES,
+    cities: CITY_PAGE_SOURCES,
+    areas: AREA_PAGE_SOURCES,
+  }[name] ?? null;
+  const sourcesFor = (r) => groupSources ?? ROUTE_SOURCES[r] ?? [];
+  const body = routes.map((r) => urlEntry(r, sourcesFor(r))).join("\n");
+  const file = `sitemap-${name}.xml`;
+  writeFileSync(new URL(`../public/${file}`, import.meta.url), urlset(body));
+  /* The index's lastmod for a child is the newest lastmod inside it. */
+  const newest = routes
+    .map((r) => lastModified(sourcesFor(r)))
+    .filter(Boolean).sort().pop() ?? null;
+  written.push({ file, count: routes.length, lastmod: newest });
+}
+
+const index =
+  `<?xml version="1.0" encoding="UTF-8"?>\n` +
+  `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  written.map(({ file, lastmod }) =>
+    `  <sitemap>\n    <loc>${SITE}/${file}</loc>` +
+    (lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "") + `\n  </sitemap>`).join("\n") +
+  `\n</sitemapindex>\n`;
+writeFileSync(new URL("../public/sitemap.xml", import.meta.url), index);
+
+const dupes = ALL_ROUTES.length - new Set(ALL_ROUTES).size;
+if (dupes) throw new Error(`${dupes} duplicate route(s) in the manifest`);
+
+console.log(
+  `✓ sitemap.xml — index of ${written.length} sitemaps, ${ALL_ROUTES.length} URLs\n` +
+  written.map((w) => `    ${w.file.padEnd(22)} ${String(w.count).padStart(3)} URLs`).join("\n"),
+);
