@@ -70,10 +70,14 @@ export const AREA_ROUTES = LOCAL_SERVICE_IDS.flatMap((sid) =>
   NEIGHBORHOOD_SLUGS.map((slug) => `/service/${sid}/${slug}`)
 );
 
-// Every service × city path (city tier).
-export const CITY_ROUTES = LOCAL_SERVICE_IDS.flatMap((sid) =>
-  CITY_SLUGS.map((slug) => `/service/${sid}/${slug}`)
-);
+/* The city tier is deliberately EMPTY since the service area narrowed to
+   Mississauga alone (October 2026). With one city, /service/cleaning and
+   /service/cleaning/mississauga would be the same page competing for the same
+   search, so each service has ONE page, written around Mississauga, and
+   firebase.json 301s the /mississauga variant onto it.
+   If a second city is ever served, restore this to CITY_SLUGS.map(...) and the
+   tier comes back everywhere — sitemap, prerender and internal links. */
+export const CITY_ROUTES = [];
 
 // Both tiers — consumed by the sitemap generator + prerenderer.
 export const LOCAL_ROUTES = [...CITY_ROUTES, ...AREA_ROUTES];

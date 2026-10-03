@@ -46,10 +46,10 @@ const lines = [
   "",
   "## Service area",
   "",
-  `Prolper serves ${CITY_SLUGS.length} cities: ${cityNames.join(", ")}.`,
+  `Prolper serves ${cityNames.join(", ")}, including the neighbourhoods below.`,
   "",
   `Each of these services has a per-city page at \`/service/{service}/{city}\`,`,
-  `for example ${SITE}/service/cleaning/guelph. City pages exist for:`,
+  `for example ${SITE}/service/cleaning/port-credit. Area pages exist for:`,
   `${LOCAL_SERVICE_IDS.join(", ")}.`,
   "",
   "## Key pages",
@@ -74,5 +74,5 @@ const lines = [
 
 writeFileSync(new URL("../public/llms.txt", import.meta.url), lines.join("\n"));
 console.log(
-  `✓ llms.txt — ${services.length} services, ${CITY_SLUGS.length} cities → public/llms.txt`,
+  `✓ llms.txt — ${services.length} services, ${CITY_SLUGS.length} city → public/llms.txt`,
 );

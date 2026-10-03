@@ -141,6 +141,101 @@
           "source": "/service/:svc/brock",
           "destination": "/service/:svc",
           "type": 301
+        },
+        {
+          "source": "/service/:svc/toronto",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/etobicoke",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/brampton",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/caledon",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/markham",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/vaughan",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/oakville",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/burlington",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/milton",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/halton-hills",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/whitby",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/ajax",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/pickering",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/hamilton",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/guelph",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/kitchener",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/cambridge",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/waterloo",
+          "destination": "/service/:svc",
+          "type": 301
+        },
+        {
+          "source": "/service/:svc/mississauga",
+          "destination": "/service/:svc",
+          "type": 301
         }
       ]
     }

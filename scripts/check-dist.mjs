@@ -21,8 +21,12 @@ import { fileURLToPath } from "node:url";
 // Resolved from this file, not from cwd: firebase's predeploy hook does not
 // promise which directory it runs the command in.
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
-const MIN_PAGES = 100; // 139 today; a floor, not an exact count, so adding
-                       // or removing a city does not fail the deploy.
+/* Compared against the route manifest, not a fixed floor. A hardcoded minimum
+   was fine at 139 pages and wrong the moment the service area narrowed to
+   Mississauga and the site became 46 — it blocked a correct deploy. The
+   manifest is the thing that actually knows how many pages there should be. */
+const { ALL_ROUTES } = await import("../src/data/routes.js");
+const EXPECTED_PAGES = ALL_ROUTES.length;
 
 if (!existsSync(DIST)) {
   console.error("\n✗ deploy — dist/ does not exist. Run: npm run build:prod\n");
@@ -44,9 +48,12 @@ const fail = (msg) => {
   process.exit(1);
 };
 
-if (pages.length < MIN_PAGES) {
-  fail(`dist/ has ${pages.length} HTML file(s), expected at least ${MIN_PAGES}. ` +
-       `This looks like a bare \`vite build\` — the pre-render did not run.`);
+if (pages.length !== EXPECTED_PAGES) {
+  fail(`dist/ has ${pages.length} HTML file(s); the route manifest declares ` +
+       `${EXPECTED_PAGES}. ` +
+       (pages.length <= 1
+         ? "This looks like a bare `vite build` — the pre-render did not run."
+         : "A route was added or removed without a rebuild, or a page failed to capture."));
 }
 
 /* Belt and braces: the marker only exists in the un-pre-rendered index.html,
@@ -148,6 +155,24 @@ for (const r of NON_SITEMAP_ROUTES) {
   if (!existsSync(nf)) fail("dist/404.html is missing — unknown URLs would get Firebase's generic page.");
   if (!/name="robots"[^>]+noindex/.test(readFileSync(nf, "utf8").replace(/<!--[\s\S]*?-->/g, ""))) {
     fail("dist/404.html is not noindex.");
+  }
+}
+
+/* ── Every retired city must still 301 ──────────────────────────────────
+   The 90 /service/<svc>/<city> pages were indexed before the service area
+   narrowed to Mississauga. Dropping them to a 404 throws away the links and
+   ranking they built, so each retired slug needs a redirect. Checked here
+   because the failure is invisible: the pages simply stop existing. */
+{
+  const { RETIRED_CITY_SLUGS } = await import("../src/data/cities.js");
+  const fb = JSON.parse(readFileSync(new URL("../firebase.json", import.meta.url), "utf8"));
+  const hostCfg = Array.isArray(fb.hosting) ? fb.hosting[0] : fb.hosting;
+  const sources = new Set((hostCfg.redirects || []).map((r) => r.source));
+  const missing = [...RETIRED_CITY_SLUGS, "mississauga"]
+    .filter((s) => !sources.has(`/service/:svc/${s}`));
+  if (missing.length) {
+    fail(`firebase.json has no redirect for retired city page(s): ${missing.join(", ")}. ` +
+         `Those URLs are indexed; they must 301, not 404.`);
   }
 }
 

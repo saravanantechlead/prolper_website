@@ -9,7 +9,7 @@ import "./TestimonialsSection.css";
 const REVIEWS = [
   {
     name: "Sarah M.",
-    location: "Toronto, ON",
+    location: "Port Credit, Mississauga",
     service: "House Cleaning",
     rating: 5,
     text: "Booked a deep clean on a Sunday and someone was at my door the next morning. The pro was friendly, thorough and the price matched the estimate exactly. No surprises.",
@@ -18,7 +18,7 @@ const REVIEWS = [
   },
   {
     name: "David R.",
-    location: "Toronto, ON",
+    location: "Port Credit, Mississauga",
     service: "Handyman",
     rating: 5,
     text: "Two flat-pack wardrobes I'd been avoiding for months. I chatted with a pro in the app, got a quote in minutes, and both were built the same day. Prolper is now my go-to.",
@@ -27,7 +27,7 @@ const REVIEWS = [
   },
   {
     name: "Amina K.",
-    location: "Brampton, ON",
+    location: "Streetsville, Mississauga",
     service: "Painting",
     rating: 5,
     text: "Loved being able to see reviews and ratings before choosing. The painter I picked was exactly as advertised — clean, punctual and professional.",
@@ -36,7 +36,7 @@ const REVIEWS = [
   },
   {
     name: "Marcus T.",
-    location: "Oakville, ON",
+    location: "Erin Mills, Mississauga",
     service: "Handyman",
     rating: 5,
     text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple. I've already recommended it to my whole street.",
@@ -45,7 +45,7 @@ const REVIEWS = [
   },
   {
     name: "Priya S.",
-    location: "Vaughan, ON",
+    location: "Clarkson, Mississauga",
     service: "Pet Care",
     rating: 4,
     text: "My dog was groomed at home while I worked, and I had photos before I'd even finished lunch. Great communication throughout via chat and call. Would use again.",
@@ -54,7 +54,7 @@ const REVIEWS = [
   },
   {
     name: "Jason L.",
-    location: "Whitby, ON",
+    location: "Lorne Park, Mississauga",
     service: "Car Detailing",
     rating: 5,
     text: "A vetted local detailer, fair fixed price, zero stress. Being able to rate them afterward makes the whole marketplace feel trustworthy.",

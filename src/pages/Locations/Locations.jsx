@@ -2,8 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import {
   CITIES,
-  CITIES_BY_REGION,
-  CITY_COUNT,
+  CITY_SLUGS,
   SERVICE_AREA_LABEL,
   SERVICE_AREA_SHORT,
 } from "../../data/cities";
@@ -60,7 +59,7 @@ const JSON_LD = {
       name: "Prolper Service Areas",
       url: `${SITE}/locations`,
       about: { "@id": `${SITE}/#organization` },
-      description: `The ${CITY_COUNT} cities Prolper serves across ${SERVICE_AREA_LABEL}.`,
+      description: `The parts of ${SERVICE_AREA_LABEL} Prolper serves.`,
     },
     {
       "@type": "BreadcrumbList",
@@ -75,8 +74,8 @@ const JSON_LD = {
 const Locations = () => (
   <div className="lo-page">
     <Seo
-      title={`Service Areas — ${CITY_COUNT} Cities Across ${SERVICE_AREA_SHORT} | Prolper`}
-      description={`Every city Prolper covers across ${SERVICE_AREA_LABEL} — all 8 services, from handyman and cleaning to tutoring, booked in minutes.`}
+      title={`Service Areas in ${SERVICE_AREA_SHORT} | Prolper`}
+      description={`Every part of ${SERVICE_AREA_LABEL} Prolper covers — all 8 services, from handyman and cleaning to tutoring, booked in minutes.`}
       path="/locations"
       jsonLd={JSON_LD}
     />
@@ -85,39 +84,36 @@ const Locations = () => (
       <div className="lo-hero-inner">
         <h1 className="lo-title">Find a local pro where you live</h1>
         <p className="lo-sub">
-          Prolper covers {CITY_COUNT} cities across {SERVICE_AREA_LABEL}. Every service is
-          available in every city below — pick yours to see the pros working it.
+          Prolper covers {SERVICE_AREA_LABEL} and the neighbourhoods below. Every service is
+          available across the city — pick your area to see the pros working it.
         </p>
       </div>
     </section>
 
     <section className="lo-body">
-      {CITIES_BY_REGION.map(({ region, slugs }) => (
-        <div className="lo-region" key={region}>
+      {CITY_SLUGS.map((slug) => (
+        <div className="lo-region" key={slug}>
           <h2 className="lo-region-name">
-            {region}
-            <span className="lo-region-count">
-              {slugs.length} {slugs.length === 1 ? "city" : "cities"}
-            </span>
+            {CITIES[slug].name}
+            <span className="lo-region-count">all {SERVICES.length} services</span>
           </h2>
           <div className="lo-grid">
-            {slugs.map((slug) => (
-              <div className="lo-card" key={slug}>
-                <h3 className="lo-city">{CITIES[slug].name}</h3>
-                <p className="lo-blurb">{CITIES[slug].blurb}</p>
-                <ul className="lo-links">
-                  {SERVICES.map((s) => (
-                    <li key={s.id}>
-                      {/* Local links carry the city name as well as the
-                          service: "Handyman" repeated 19 times tells a crawler
-                          (and a screen reader running through the list) nothing
-                          about where any of them go. */}
-                      <ServiceLink s={s} slug={slug} place={CITIES[slug].name} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <div className="lo-card lo-card-city">
+              <h3 className="lo-city">{CITIES[slug].name}</h3>
+              <p className="lo-blurb">{CITIES[slug].blurb}</p>
+              <ul className="lo-links">
+                {SERVICES.map((s) => (
+                  <li key={s.id}>
+                    {/* Always the service page, never /service/x/mississauga:
+                        with one city served those are the same page, and that
+                        path now 301s here. Linking a redirect wastes a hop. */}
+                    <Link to={`/service/${s.id}`}>
+                      {s.title} <span className="lo-in">in {CITIES[slug].name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       ))}

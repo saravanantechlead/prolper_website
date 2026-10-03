@@ -76,6 +76,10 @@ const urlset = (body) =>
 
 const written = [];
 for (const { name, routes } of ROUTE_GROUPS) {
+  /* A tier can be empty — the city tier is, since the service area narrowed to
+     Mississauga. Emitting an empty <urlset> and pointing the index at it tells
+     Google to fetch a file that says nothing. */
+  if (!routes.length) continue;
   /* Every route in a /service/ tier shares one component and one data file,
      so the whole group shares a lastmod. The core pages each have their own. */
   const groupSources = {

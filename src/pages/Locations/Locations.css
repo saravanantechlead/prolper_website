@@ -82,3 +82,7 @@
   font-size: 0.94rem; color: var(--text-secondary); text-align: center;
 }
 .lo-foot a { color: var(--brand); font-weight: 700; }
+
+/* The city card sits alone in its row; cap it so it doesn't stretch across
+   the full grid width and dwarf the neighbourhood cards below. */
+.lo-card-city { max-width: 420px; }

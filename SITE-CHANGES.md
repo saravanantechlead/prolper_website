@@ -4,10 +4,12 @@ A running record of what changed on www.prolper.com, when, and why — plus what
 
 - **Branch:** `v3` (pushed to `origin/v3`). `main` has **not** been updated with any of this yet.
 - **Hosting:** Firebase Hosting, project `prolper-apps`
-- **Period covered:** 11 – 17 September 2026
+- **Period covered:** 11 September – 3 October 2026
 - **Times** are IST (UTC+05:30), taken from the git history.
 - **Starting point:** commit `9e21f94` ("Add the GTM container to the site")
 - **Trigger:** the MindHawks *SEO and Google Business Profile Audit Report*, dated 8 September 2026
+- **3 October 2026:** the service area narrowed from 19 cities to **Mississauga only** — see section 2.
+- **Keeping it current:** every commit that changes the site adds its row to the timeline, in the same commit. Section 7 records what was learned along the way.
 
 ---
 
@@ -15,14 +17,14 @@ A running record of what changed on www.prolper.com, when, and why — plus what
 
 | Area | Before (audit, 8 Sept) | Now |
 |---|---|---|
-| Lighthouse Performance | 55 | 99 on 11 Sept; 90 on 16 Sept (see note) |
+| Lighthouse Performance | 55 | 99 on 11 Sept; on 16 Sept, 90 in one run, then 94 mobile and 100 desktop (see note) |
 | First Contentful Paint | 10.9 s | 0.4 s |
 | Largest Contentful Paint | 17.5 s | 0.8 s |
 | Total Blocking Time | 310 ms | 0 ms |
 | Page weight | 7,192 KiB | ~680 KiB |
 | Accessibility | 91 | 100 |
-| Pre-rendered pages | none linked for About; 136 total | 141 |
-| Sitemap | one file, 136 URLs, no `lastmod` | index + 4 files, 139 URLs, real `lastmod` |
+| Pre-rendered pages | none linked for About; 136 total | 46 (was 141 before the Mississauga change) |
+| Sitemap | one file, 136 URLs, no `lastmod` | index + 3 files, 44 URLs, real `lastmod` |
 | Unknown URLs | 200 + a copy of the homepage | real **404** page |
 | Social share cards | every page showed the homepage's | each page has its own |
 
@@ -87,6 +89,24 @@ A running record of what changed on www.prolper.com, when, and why — plus what
 | 02:26 | `02feec1` | `/locations` lists all 8 services on every city card. |
 | 02:26 | `da04366` | Sitemap `lastmod` dates refreshed. |
 | 02:39 | `80b964e` | Every service on a city card now reads *"… in Mississauga"*. The "All areas" tag was removed. |
+
+
+### Friday 3 October 2026 — service area narrowed to Mississauga
+
+Firestore (`provinces/ON.cities`) had every city except Mississauga set to `disabled`, so `npm run check:cities` was already failing: the site was advertising 18 cities that could not be booked.
+
+| Change | Detail |
+|---|---|
+| **Cities** | `cities.js` keeps Mississauga only. `SERVICE_AREA_LABEL` is now "Mississauga". The 18 retired slugs are kept in `RETIRED_CITY_SLUGS` purely so their pages can still be redirected. |
+| **City pages folded in** | With one city, `/service/cleaning` and `/service/cleaning/mississauga` would be the same page competing for the same search. Each service now has ONE page, written around Mississauga. `CITY_ROUTES` is deliberately empty. |
+| **90 retired URLs + the 5 `/mississauga` ones → 301** | All 95 redirect to their service page. Verified in the Firebase emulator before deploying. A 404 would have thrown away the links and ranking those indexed pages built. |
+| **Pages: 141 → 46** | 6 core + 8 service + 30 neighbourhood + `/blog` + `/404`. The 6 Mississauga neighbourhoods are now the main local search surface. |
+| **Copy** | Rewritten across 9 files — service intros and FAQs, the chat assistant's context, titles and descriptions. "N cities" phrasing removed, which would have rendered as "1 cities". |
+| **Geo + structured data** | `geo.placename` and coordinates moved from Toronto to Mississauga; keywords retargeted; `areaServed` changed from 19 cities to Mississauga plus its 6 neighbourhoods on both the Organization and Service nodes. |
+| **Reviews** | The six testimonials named Toronto, Brampton, Oakville, Markham and Whitby — cities no longer served. Now one per Mississauga neighbourhood. |
+| **Deploy check** | The page-count check compared against a hardcoded floor of 100, which blocked this correct 46-page deploy. It now compares against the route manifest, so it is exact in both directions. It also fails if any retired city loses its redirect. |
+
+**Deliberately left alone:** the registered address stays Guelph (confirmed by the owner), and "University of Toronto Mississauga" stays in the Erin Mills copy — it is a real local landmark, not a stale reference.
 
 ---
 
@@ -175,12 +195,66 @@ This is expected. `lastmod` comes from the latest commit, so commit the regenera
 | 5 | **Per-city keyword and search-volume data** | MindHawks | Needed before tailoring each city page to real search demand. |
 | 6 | **Backlink list and disavow file** | MindHawks | They have the tool data; the report did not include the domains. |
 | 7 | **Blog content** and posting schedule | MindHawks | The page is ready. Individual post pages need an authoring decision first. |
-| 8 | **Team page** | Prolper | Needs real names, roles and photos. Recommendation: skip it, because trust on a marketplace comes from pro ratings. |
+| 8 | ~~**Team page**~~ | Prolper | **Decided 16 Sept: not building it.** Trust on a marketplace comes from pro ratings, not a staff page. |
 | 9 | **Phone number in the header** (tap to call) | Dev | Ready to build; the number is (226) 971-2195. |
 | 10 | **Pre-render `/legal/*` and `/privacy-policy`** | Dev | Their content comes from Firestore at runtime, so crawlers see nothing. It needs to be moved into the build. |
 | 11 | **Per-page CSS on the homepage** (~58 KB unused) | Dev | Optional. Could cause a brief flash of unstyled content when navigating within the site. |
 | 12 | **City pages for CPA, Tutor, Fitness Coach** (75 pages) | Decision | Risks thin content. Build them only with MindHawks' keyword data. |
 | 13 | **Merge `v3` into `main`** | Prolper | All of this work is on `v3` only. |
 | 14 | **App Check reCAPTCHA v3 secret** in the Firebase Console | Prolper | Live test showed a 403 on the token exchange and a 401 from Gemini, so the chat currently gives only its built-in FAQ answers. |
+| 15 | **`/faq` page** | Dev | The answers already exist in `src/data/faqAnswers.js`. Only the route and `FAQPage` structured data are missing. |
+| 16 | **Service thumbnails are about 10× too big** | Dev | The 8 `public/svc-*.webp` files total 544 KB but render in a 74 px box on `/services`. Re-exported at 160 px wide (2× for retina) they would be roughly 40 KB, with no visible change. Use new filenames when replacing them (lesson in section 7). |
+| 17 | **Are the homepage testimonials real customers?** | Prolper | The six reviews use stock photos, and one photo appears as "Sarah M., Mississauga" on the homepage and as "Priya S., Pet Groomer" on `/become-a-provider`. Until this is confirmed, `aggregateRating` stays out of the structured data on purpose. |
+| 18 | **"Background checked" wording** in MindHawks' draft Business Profile copy | Prolper | Appears five times, including the public description. Confirm what provider screening covers; if it is ID and credential checks, the word is "verified". |
+| 19 | **Check for an existing Prolper Business Profile** before one is created | MindHawks | A duplicate listing splits reviews and is hard to undo. |
+| 20 | **Mobile Lighthouse run in an incognito window** | Prolper | The 16 Sept runs warned about stored IndexedDB data and possibly incomplete results. A cold run is what an auditor will see. |
 
-**Closed audit items:** page speed · meta title and description · About page · Contact page · Locations page · Services page (already existed) · llms.txt · accessibility · image dimensions · Search Console verification · sitemap submitted
+**Decisions recorded 16 Sept** (sent to MindHawks in the audit response, `~/Desktop/Prolper/Prolper-Audit-Response.pdf`)
+- **Team page:** not building it.
+- **Design proposals that lengthen the homepage** (extra services and locations sections, wider section spacing): not proceeding. `/services` is one tap from the hero ("View all services") and `/locations` is in the footer ("Service areas"), so the sections would add scrolling without adding reach.
+- **Disavow file:** on hold until MindHawks send the per-domain backlink data.
+
+**Closed audit items:** page speed · meta title and description · About page · Contact page · Locations page · Services page (already existed) · llms.txt · accessibility · image dimensions · heading order and one `<h1>` per page · unused CSS · blog page (awaiting posts) · local-business structured data · Search Console verification · sitemap submitted
+
+---
+
+## 7. Lessons from this work
+
+Things that went wrong, or nearly did, and what to do instead. Each one happened during this work.
+
+**Check what already exists before adding structured data.**
+The first attempt at the local-business markup created a new company entity (`#business`) in a separate file. `index.html` already had a complete one (`#organization`) on every page, so the site would have described Prolper as two different companies. The actual fix was four added properties on the existing node, typed as both `Organization` and `LocalBusiness`. Before adding schema, look at what the *built* page already contains:
+```
+grep -o '"@type": *"[A-Za-z]*"' dist/index.html
+```
+
+**Measure what the audit measures, not something that sounds like it.**
+"36 of 40 buttons have no `aria-label`" looked like a large accessibility gap. It wasn't: a button with visible text is already named by that text. The real gap was 8 icon-only social links. Count elements with *no accessible name at all* (no text, no label, no `alt`), not elements missing one particular attribute.
+
+**Only compare Lighthouse runs taken the same way.**
+The audit's 55 was mobile with slow-4G throttling. Desktop scores run higher and use stricter thresholds: a 1.0 s First Contentful Paint shows amber on desktop and green on mobile. Stored site data (Firebase uses IndexedDB) also flatters repeat visits, which is why Lighthouse suggests incognito. Record the device, window type and date next to every score.
+
+**Confirm "is it live" by fetching the live site.**
+Commit and deploy times don't tell you what production serves. Fetch it with a cache-buster and look for something only the new code contains:
+```
+curl -s "https://www.prolper.com/?v=$(date +%s)" | grep -c LocalBusiness
+```
+Two traps seen here: checking before a deploy had gone out, and searching the homepage for something that only exists on `/services`.
+
+**Reusable components shouldn't hardcode `<h1>`.**
+The booking flow is the whole page on `/book` and a card inside service pages. A hardcoded `<h1>` was right in one place and wrong on 133 pages. It now takes the heading level from its `variant` prop. Any component used both as a page and inside a page needs the same treatment.
+
+**This repo's ESLint doesn't count JSX as using a variable.**
+`eslint-plugin-react` isn't installed. The config exempts capitalised *variables* (`varsIgnorePattern: '^[A-Z_]'`) but not destructured *parameters*, so `function X({ as: Heading })` fails lint while `const Heading = as;` passes.
+
+**Width and height on an image give its shape, not its size.**
+CSS still decides how big an image renders. The attributes let the browser reserve the right shape before the stylesheet arrives. Use the file's real dimensions, read from the file itself, which is why the service photos differ from each other. While you're there, compare file size with rendered size: that is how item 16 was found.
+
+**Files in `public/` are cached for a year and never re-checked.**
+`firebase.json` serves images with `max-age=31536000, immutable`, and files in `public/` keep their names, unlike `src/assets/`, which Vite renames whenever the content changes. Replace `svc-handyman.webp` in place and returning visitors keep the old image for a year. Give the new file a new name.
+
+**Line endings are mixed in this repo.**
+Rewriting a CRLF file with a tool that writes LF turns a three-line change into a whole-file diff. Check first:
+```
+grep -c $'\r' <file>
+```

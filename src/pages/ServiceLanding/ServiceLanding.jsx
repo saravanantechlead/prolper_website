@@ -4,7 +4,7 @@ import BookingFlow from "../../components/BookingFlow/BookingFlow";
 import useQrLinks from "../../hooks/useQrLinks";
 import { SERVICE_CONTENT, relatedServices } from "../../data/services";
 import { NEIGHBORHOODS, NEIGHBORHOOD_SLUGS, LOCAL_SERVICE_IDS } from "../../data/neighborhoods";
-import { CITIES, CITY_SLUGS, CITIES_BY_REGION, SERVICE_AREA_LABEL, SERVICE_AREA_SHORT } from "../../data/cities";
+import { CITIES, CITY_SLUGS, SERVICE_AREA_LABEL, SERVICE_AREA_SHORT } from "../../data/cities";
 import useAppLinks from "../../hooks/useAppLinks";
 import { trackStoreOpened } from "../../analytics";
 import { trackServiceViewed, trackHelpOpened } from "../../analytics";
@@ -302,51 +302,25 @@ const ServiceLanding = () => {
               <h2 className="sl-head-title">{svc.title} across {SERVICE_AREA_LABEL}</h2>
             </div>
 
-            {/* City tier, grouped by region so the links stay scannable. */}
-            {CITIES_BY_REGION.map(({ region, slugs }) => (
-              <div key={region} className="sl-areas-region">
-                <h3 className="sl-areas-region-name">
-                  {/* Hamilton and Guelph are single-tier cities, not regions:
-                      "Hamilton Region" does not exist. A group of one whose
-                      city name is the group name reads as "City of X". */}
-                  {region === "Toronto"
-                    ? "City of Toronto"
-                    : slugs.length === 1 && CITIES[slugs[0]].name === region
-                      ? `City of ${region}`
-                      : `${region} Region`}
-                </h3>
-                <div className="sl-areas-grid">
-                  {slugs.map((s) => (
-                    s === area
-                      ? <span key={s} className="sl-area-current"><i className="bi bi-geo-alt-fill"></i> {CITIES[s].name}</span>
-                      : <Link key={s} to={`/service/${svc.id}/${s}`} className="sl-area-link">
-                          <i className="bi bi-geo-alt"></i> {svc.title} in {CITIES[s].name}
-                        </Link>
-                  ))}
-                </div>
+            {/* Neighbourhood tier only. The city tier is gone: with
+                Mississauga the sole city served, /service/<svc>/mississauga is
+                the same page as this one and now 301s onto it, so linking it
+                would point at a redirect. See src/data/neighborhoods.js. */}
+            <div className="sl-areas-region">
+              <h3 className="sl-areas-region-name">{SERVICE_AREA_LABEL} neighbourhoods</h3>
+              <div className="sl-areas-grid">
+                {hood && (
+                  <Link to={`/service/${svc.id}`} className="sl-area-link">
+                    <i className="bi bi-geo-alt"></i> {svc.title} in all of {SERVICE_AREA_LABEL}
+                  </Link>
+                )}
+                {NEIGHBORHOOD_SLUGS.filter((s) => s !== area).map((s) => (
+                  <Link key={s} to={`/service/${svc.id}/${s}`} className="sl-area-link">
+                    <i className="bi bi-geo-alt"></i> {svc.title} in {NEIGHBORHOODS[s].name}
+                  </Link>
+                ))}
               </div>
-            ))}
-
-            {/* Sub-city tier: only surfaced on Mississauga pages, where it is
-                actually relevant. Showing 6 Mississauga neighbourhoods on an
-                Oshawa page would be noise, and dilutes the internal linking. */}
-            {(city?.name === "Mississauga" || hood) && (
-              <div className="sl-areas-region">
-                <h3 className="sl-areas-region-name">Mississauga neighbourhoods</h3>
-                <div className="sl-areas-grid">
-                  {hood && (
-                    <Link to={`/service/${svc.id}/mississauga`} className="sl-area-link">
-                      <i className="bi bi-geo-alt"></i> {svc.title} in all of Mississauga
-                    </Link>
-                  )}
-                  {NEIGHBORHOOD_SLUGS.filter((s) => s !== area).map((s) => (
-                    <Link key={s} to={`/service/${svc.id}/${s}`} className="sl-area-link">
-                      <i className="bi bi-geo-alt"></i> {svc.title} in {NEIGHBORHOODS[s].name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+            </div>
 
             {area && (
               <p className="sl-areas-all">

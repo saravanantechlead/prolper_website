@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Seo from "../../components/Seo/Seo";
 import ContactSection from "../../sections/ContactSection/ContactSection";
 import FooterSection from "../../sections/FooterSection/FooterSection";
-import { SERVICE_AREA_LABEL, CITY_COUNT } from "../../data/cities";
+import { SERVICE_AREA_LABEL } from "../../data/cities";
 import "./Contact.css";
 
 const SITE = "https://www.prolper.com";
@@ -47,7 +47,7 @@ const Contact = () => (
   <div className="ct-page">
     <Seo
       title="Contact Prolper — Support for Customers & Pros"
-      description={`Get in touch with Prolper. Email, phone or send a message — we usually reply within 24 hours. Serving ${CITY_COUNT} cities across ${SERVICE_AREA_LABEL}.`}
+      description={`Get in touch with Prolper. Email, phone or send a message — we usually reply within 24 hours. Serving ${SERVICE_AREA_LABEL} and its neighbourhoods.`}
       path="/contact"
       jsonLd={JSON_LD}
     />

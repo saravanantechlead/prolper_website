@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { HAS_POSTS } from "../../data/blog";
-import { CITY_COUNT } from "../../data/cities";
+import { SERVICE_AREA_LABEL } from "../../data/cities";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
 import useAppLinks from "../../hooks/useAppLinks";
@@ -115,7 +115,7 @@ const FooterSection = () => {
               <React.Fragment key={r}>
                 <span><i className="bi bi-telephone-fill"></i> In-app calling</span>
                 <span className="nh-dot">•</span>
-                <span><i className="bi bi-geo-alt-fill"></i> Live in {CITY_COUNT} cities</span>
+                <span><i className="bi bi-geo-alt-fill"></i> Live in {SERVICE_AREA_LABEL}</span>
                 <span className="nh-dot">•</span>
                 <span><i className="bi bi-shield-fill-check"></i> Secure in-app payments</span>
                 <span className="nh-dot">•</span>

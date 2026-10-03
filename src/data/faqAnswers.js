@@ -40,7 +40,7 @@ export const GENERAL_FAQS = [
   {
     id: "coverage",
     keywords: ["city", "cities", "area", "areas", "cover", "covered", "serve", "serves", "servicing", "location", "locations", "near me", "gta", "ontario", "where", "available", "operate", "operating"],
-    a: `We currently cover ${SERVICE_AREA_LABEL} — all ${CITY_SLUGS.length} municipalities, from Toronto and Mississauga out to Hamilton, Guelph, Kitchener and Waterloo. Tell me your city and I'll confirm.`,
+    a: `We currently cover ${SERVICE_AREA_LABEL}, including Port Credit, Streetsville, Erin Mills, City Centre, Meadowvale and Lorne Park. Tell me your address and I'll confirm.`,
     link: { label: "Browse all services", to: "/services" },
   },
   {

@@ -61,11 +61,11 @@ export const HOW_STEPS = [
 
 /* Reviews — real customer faces */
 export const REVIEWS = [
-  { name: "Sarah M.",  location: "Mississauga, ON", service: "House Cleaning",   rating: 5, img: "/review-01.webp", w: 200, h: 300, text: "Booked a deep clean and someone was at my door the next morning. Friendly, thorough, and the price matched the estimate exactly." },
-  { name: "David R.",  location: "Toronto, ON", service: "Handyman",         rating: 5, img: "/review-02.webp", w: 200, h: 300,  text: "Chatted with a pro in the app, got a quote in minutes, and it was fixed the same day. Prolper is my go-to now." },
-  { name: "Amina K.",  location: "Brampton, ON", service: "Painting",         rating: 5, img: "/review-03.webp", w: 200, h: 300, text: "Loved seeing ratings before choosing. The painter was exactly as advertised, clean, punctual and professional." },
-  { name: "Marcus T.", location: "Oakville, ON", service: "Handyman",         rating: 5, img: "/review-04.webp", w: 200, h: 300, text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple." },
-  { name: "Priya S.",  location: "Markham, ON", service: "Pet Care",         rating: 4, img: "/review-05.webp", w: 200, h: 288, text: "My dog was groomed at home while I worked. Great communication throughout. Would absolutely use again." },
-  { name: "Jason L.",  location: "Whitby, ON", service: "Car Detailing",    rating: 5, img: "/review-06.webp", w: 200, h: 300, text: "A local pro, fair fixed price, zero stress. Being able to rate afterward makes the whole thing feel trustworthy." },
+  { name: "Sarah M.",  location: "City Centre, Mississauga", service: "House Cleaning",   rating: 5, img: "/review-01.webp", w: 200, h: 300, text: "Booked a deep clean and someone was at my door the next morning. Friendly, thorough, and the price matched the estimate exactly." },
+  { name: "David R.",  location: "Port Credit, Mississauga", service: "Handyman",         rating: 5, img: "/review-02.webp", w: 200, h: 300,  text: "Chatted with a pro in the app, got a quote in minutes, and it was fixed the same day. Prolper is my go-to now." },
+  { name: "Amina K.",  location: "Streetsville, Mississauga", service: "Painting",         rating: 5, img: "/review-03.webp", w: 200, h: 300, text: "Loved seeing ratings before choosing. The painter was exactly as advertised, clean, punctual and professional." },
+  { name: "Marcus T.", location: "Erin Mills, Mississauga", service: "Handyman",         rating: 5, img: "/review-04.webp", w: 200, h: 300, text: "Paying through the app made everything feel safe. Estimate up front, work done, balance settled. Simple." },
+  { name: "Priya S.",  location: "Meadowvale, Mississauga", service: "Pet Care",         rating: 4, img: "/review-05.webp", w: 200, h: 288, text: "My dog was groomed at home while I worked. Great communication throughout. Would absolutely use again." },
+  { name: "Jason L.",  location: "Lorne Park, Mississauga", service: "Car Detailing",    rating: 5, img: "/review-06.webp", w: 200, h: 300, text: "A local pro, fair fixed price, zero stress. Being able to rate afterward makes the whole thing feel trustworthy." },
 ];
 

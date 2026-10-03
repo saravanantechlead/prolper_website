@@ -18,8 +18,8 @@
    A post looks like this:
 
      {
-       slug: "how-much-does-house-cleaning-cost-in-toronto",
-       title: "How much does house cleaning cost in Toronto?",
+       slug: "how-much-does-house-cleaning-cost-in-mississauga",
+       title: "How much does house cleaning cost in Mississauga?",
        description: "A 150-char summary; this becomes the meta description.",
        date: "2026-10-02",          // ISO, used for <lastmod> and display
        author: "Prolper",

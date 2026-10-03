@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import { SERVICES } from "../../data/siteContent";
-import { SERVICE_AREA_LABEL, CITY_COUNT } from "../../data/cities";
+import { SERVICE_AREA_LABEL } from "../../data/cities";
+import { NEIGHBORHOOD_SLUGS } from "../../data/neighborhoods";
 import "./About.css";
 
 const SITE = "https://www.prolper.com";
@@ -21,7 +22,7 @@ const STEPS = [
 
 const STANDARD = [
   { icon: "bi-people-fill", title: "Unbiased matching", desc: "Providers don't pay us for placement, so a match reflects your job — not a referral fee." },
-  { icon: "bi-geo-alt-fill", title: "Local first", desc: `Every pro works the area they're matched to, across ${CITY_COUNT} cities in ${SERVICE_AREA_LABEL}.` },
+  { icon: "bi-geo-alt-fill", title: "Local first", desc: `Every pro works the area they're matched to, right across ${SERVICE_AREA_LABEL}.` },
   { icon: "bi-shield-lock-fill", title: "Privacy protected", desc: "Your contact details stay in the app. We don't hand them to providers." },
   { icon: "bi-star-fill", title: "Trusted reviews", desc: "Ratings come only from customers who actually booked and paid for the job." },
 ];
@@ -64,7 +65,7 @@ const About = () => (
   <div className="ab-page">
     <Seo
       title="About Prolper — Local Pros, Booked in Minutes"
-      description={`Rated local pros across ${SERVICE_AREA_LABEL} — ${SERVICES.length} service categories in ${CITY_COUNT} cities, upfront estimates, secure in-app payment.`}
+      description={`Rated local pros in ${SERVICE_AREA_LABEL} — ${SERVICES.length} service categories, upfront estimates and secure in-app payment.`}
       path="/about"
       jsonLd={ABOUT_JSON_LD}
     />
@@ -80,7 +81,7 @@ const About = () => (
         </p>
         <div className="ab-stats">
           <div className="ab-stat"><b>{SERVICES.length}</b><span>service categories</span></div>
-          <div className="ab-stat"><b>{CITY_COUNT}</b><span>cities served</span></div>
+          <div className="ab-stat"><b>{NEIGHBORHOOD_SLUGS.length}</b><span>neighbourhoods</span></div>
           <div className="ab-stat"><b>3</b><span>quotes per job</span></div>
         </div>
       </div>
@@ -176,7 +177,7 @@ const About = () => (
           <Link className="ab-btn" to="/become-a-provider">Join as a pro</Link>
         </div>
         <p className="ab-fine">
-          Not sure we cover you? See <Link to="/locations">the {CITY_COUNT} cities we serve</Link>.
+          Not sure we cover you? See <Link to="/locations">the areas we serve</Link>.
         </p>
       </div>
     </section>
