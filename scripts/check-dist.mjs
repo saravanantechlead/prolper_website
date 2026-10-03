@@ -185,6 +185,18 @@ for (const f of pages) {
   if (n > 1) fail(`${f.replace(DIST, "dist")} has ${n} robots meta tags; expected 1.`);
 }
 
+/* No orphan sitemaps. A child sitemap that is shipped but not referenced by
+   the index still gets fetched by crawlers that remember the URL, and may
+   list pages that no longer exist. */
+{
+  const shippedSitemaps = readdirSync(DIST).filter((f) => /^sitemap-.*\.xml$/.test(f));
+  const referenced = new Set(children.map((c) => c.replace(SITE + "/", "")));
+  const orphans = shippedSitemaps.filter((f) => !referenced.has(f));
+  if (orphans.length) {
+    fail(`dist/ ships sitemap file(s) the index does not reference: ${orphans.join(", ")}.`);
+  }
+}
+
 /* lastmod must be a valid W3C datetime — Google drops the whole field on a
    malformed one, silently. */
 for (const child of children) {

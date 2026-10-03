@@ -23,7 +23,7 @@
 
    Run: npm run gen:sitemap   (build:prod runs it automatically)
    ────────────────────────────────────────────────────────── */
-import { writeFileSync, existsSync, statSync } from "node:fs";
+import { writeFileSync, existsSync, statSync, readdirSync, unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -34,6 +34,7 @@ import {
 
 const SITE = "https://www.prolper.com";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const PUBLIC = join(ROOT, "public");
 
 /* Last commit touching any of `paths`, as a W3C datetime.
    Falls back to file mtime, then to null — a missing lastmod is valid and far
@@ -96,6 +97,19 @@ for (const { name, routes } of ROUTE_GROUPS) {
     .map((r) => lastModified(sourcesFor(r)))
     .filter(Boolean).sort().pop() ?? null;
   written.push({ file, count: routes.length, lastmod: newest });
+}
+
+/* Delete sitemap files we no longer write. public/ is copied verbatim into
+   dist/, so a child sitemap that stops being generated — as sitemap-cities.xml
+   did when the service area narrowed to one city — keeps shipping, still
+   listing URLs that now redirect. It is unreferenced by the index, which makes
+   it invisible until a crawler fetches the URL it already knows. */
+const keep = new Set(written.map((w) => w.file));
+for (const f of readdirSync(PUBLIC)) {
+  if (/^sitemap-.*\.xml$/.test(f) && !keep.has(f)) {
+    unlinkSync(join(PUBLIC, f));
+    console.log(`  removed stale ${f}`);
+  }
 }
 
 const index =
