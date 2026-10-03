@@ -5,7 +5,7 @@ import useAppLinks from "../../hooks/useAppLinks";
 import useGoogleMaps from "../../hooks/useGoogleMaps";
 import useQrLinks from "../../hooks/useQrLinks";
 import Seo from "../Seo/Seo";
-import { CITIES, CITY_SLUGS, CITY_BY_NAME, GTA_BOUNDS, GTA_CENTER, SERVICE_AREA_LABEL } from "../../data/cities";
+import { CITIES, CITY_SLUGS, CITY_BY_NAME, SERVICE_AREA_BOUNDS, SERVICE_AREA_CENTER, SERVICE_AREA_LABEL } from "../../data/cities";
 import "../../pages/Book/Book.css";
 import "./BookingFlow.css";
 
@@ -84,7 +84,7 @@ async function loadEnabledCities() {
  * centre, which is wrong-but-bounded rather than confidently wrong.
  */
 function cityCenter(name) {
-  return CITY_BY_NAME.get((name || "").trim().toLowerCase())?.center ?? GTA_CENTER;
+  return CITY_BY_NAME.get((name || "").trim().toLowerCase())?.center ?? SERVICE_AREA_CENTER;
 }
 
 /** Escape a city name for use inside a RegExp (e.g. "Guelph/Eramosa"). */
@@ -808,7 +808,7 @@ function AddressStep({ form, set, onConfirm, enabledCities }) {
    * Which served city (if any) a free-text address names — manual-entry only.
    *
    * A plain substring scan is wrong here: "45 King St, Oshawa" contains "king",
-   * and several of our cities double as very common GTA street names (King,
+   * and several Ontario city names double as very common street names (King,
    * Brock, Markham, Aurora). So:
    *   - require a word boundary, so "Kingston Rd" never matches King; and
    *   - take the LAST match in the string, because an address puts the street
@@ -904,14 +904,14 @@ function AddressStep({ form, set, onConfirm, enabledCities }) {
       setLoading(true);
       try {
         // New Places API — AutocompleteSuggestion (the AutocompleteService replacement).
-        // Soft-bias to the GTA bounding box, restrict country to Canada. Bias
+        // Soft-bias to the service-area box, restrict country to Canada. Bias
         // (not restriction) so an out-of-area address still resolves and gets a
         // proper "coming soon" message instead of vanishing from the results.
         const { suggestions } =
           await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
             input: v.trim(),
             includedRegionCodes: ["ca"],
-            locationBias: GTA_BOUNDS,
+            locationBias: SERVICE_AREA_BOUNDS,
             sessionToken: sessionRef.current,
           });
         const list = (suggestions || [])

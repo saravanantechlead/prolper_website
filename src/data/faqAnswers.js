@@ -13,7 +13,7 @@
      - does it match a published FAQ?
    ────────────────────────────────────────────────────────── */
 import { SERVICE_CONTENT, ALL_SERVICE_IDS } from "./services.js";
-import { CITIES, CITY_SLUGS, CITY_BY_NAME, SERVICE_AREA_LABEL } from "./cities.js";
+import { CITIES, CITY_SLUGS, CITY_BY_NAME, SERVICE_AREA_LABEL, RETIRED_CITY_SLUGS } from "./cities.js";
 import { matchServices, NOT_OFFERED } from "./serviceSearch.js";
 
 /* Hand-written answers for the things people ask that aren't service-specific.
@@ -108,6 +108,12 @@ const SERVED = new Set(CITY_SLUGS.map((s) => CITIES[s].name.toLowerCase()));
    Cambridge and Waterloo sat on these denylists AFTER they became served
    cities, so enabling a city must never be able to leave a stale "no" behind. */
 const UNSERVED = [
+  /* Cities we served until October 2026. They are the dangerous ones: the
+     Firestore FAQs still contain answers written when Toronto and the rest
+     were live, and without them here those answers would publish unchallenged
+     and promise coverage that the booking gate refuses. Derived from the
+     retired list so a city coming back cannot leave a stale "no" behind. */
+  ...RETIRED_CITY_SLUGS.map((s) => s.replace(/-/g, " ")),
   "hamilton", "guelph", "kitchener", "waterloo", "cambridge", "barrie",
   "st. catharines", "st catharines", "niagara", "ottawa", "windsor",
   "kingston", "peterborough", "brantford",
@@ -156,8 +162,11 @@ export function cityInQuery(text) {
 
 /* Cities we deliberately don't serve yet, so "do you cover Hamilton?" gets a
    straight no instead of falling through to the generic coverage answer. */
-const KNOWN_UNSERVED = ["hamilton","kitchener","cambridge","waterloo","guelph","brantford","barrie","ottawa","london","windsor","niagara","st catharines","kingston","peterborough"]
-  .filter((c) => !SERVED.has(c));
+const KNOWN_UNSERVED = [
+  ...RETIRED_CITY_SLUGS.map((s) => s.replace(/-/g, " ")),
+  "hamilton","kitchener","cambridge","waterloo","guelph","brantford","barrie",
+  "ottawa","london","windsor","niagara","st catharines","kingston","peterborough",
+].filter((c) => !SERVED.has(c));
 
 export function unservedCityInQuery(text) {
   const t = (text || "").toLowerCase();

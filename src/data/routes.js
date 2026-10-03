@@ -61,7 +61,7 @@ export const APP_SHELL_ROUTES = [
 
 const indexable = (routes) => routes.filter((r) => !NON_SITEMAP_ROUTES.includes(r));
 
-/* One hub per service, GTA-wide. Derived, so adding a service to the data
+/* One hub per service, covering the whole service area. Derived, so adding a service to the data
    files adds its page everywhere without touching this file. */
 export const SERVICE_ROUTES = Object.keys(SERVICE_CONTENT).map((id) => `/service/${id}`);
 

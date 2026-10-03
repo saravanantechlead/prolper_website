@@ -59,17 +59,20 @@ export const CITY_BY_NAME = new Map(
   CITY_SLUGS.map((slug) => [CITIES[slug].name.toLowerCase(), { slug, ...CITIES[slug] }])
 );
 
-/* Rough service-area bounding box — soft locationBias for address autocomplete.
-   It moved west with the service area: at west: -80.10 it cut off Kitchener
-   (-80.49), Waterloo (-80.52) and Cambridge (-80.31) entirely, and at
-   south: 43.25 it clipped Hamilton (43.26). */
-export const GTA_BOUNDS = { north: 44.05, south: 43.10, east: -78.80, west: -80.70 };
+/* Rough service-area bounding box — a soft locationBias for address
+   autocomplete, so suggestions favour the area we actually serve.
+   Narrowed to Mississauga (Oct 2026) along with the service area. It is a
+   BIAS, not a restriction: an address just outside still resolves, and the
+   booking gate gives it a proper "not yet covered" message rather than
+   silently dropping it from the results. */
+export const SERVICE_AREA_BOUNDS = { north: 43.72, south: 43.47, east: -79.52, west: -79.83 };
 
-/* Last-resort geoPoint when we can't resolve a city at all (downtown Toronto). */
-export const GTA_CENTER = { lat: 43.6532, lng: -79.3832 };
+/* Last-resort geoPoint when a city cannot be resolved at all. Pointed at
+   downtown Toronto until Oct 2026, which was wrong the moment Toronto stopped
+   being served — an unresolved address fanned out from a city we do not
+   cover. Mississauga city centre. */
+export const SERVICE_AREA_CENTER = { lat: 43.5890, lng: -79.6441 };
 
-/* The served area is no longer GTA-only: Hamilton, Guelph and Waterloo Region
-   sit outside it, so copy reading "the Greater Toronto Area" is now wrong. */
 export const SERVICE_AREA_LABEL = "Mississauga";
 export const SERVICE_AREA_SHORT = "Mississauga";
 export const CITY_COUNT = CITY_SLUGS.length;
