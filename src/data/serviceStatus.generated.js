@@ -16,4 +16,4 @@ export const ENABLED_IDS = [
   "pest-control"
 ];
 
-export const GENERATED_AT = "2026-12-01T21:47:54.695Z";
+export const GENERATED_AT = "2026-12-01T21:56:06.770Z";

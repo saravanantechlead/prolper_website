@@ -109,10 +109,11 @@
   box-shadow: inset 0 1px 0 rgba(var(--surface-rgb), 0.6);
 }
 
-.ex-soon-head { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
-
+/* The pill doubles as the panel's <h2>, so the type scale is reset here
+   rather than inherited from the heading defaults. */
 .ex-soon-tag {
   display: inline-flex; align-items: center; gap: 6px;
+  margin: 0;
   padding: 4px 11px;
   border-radius: 999px;
   font-size: 0.7rem; font-weight: 800;
@@ -122,22 +123,9 @@
 }
 .ex-soon-tag i { font-size: 0.82rem; }
 
-.ex-soon-h {
-  margin: 0;
-  font-size: clamp(1.02rem, 1.6vw, 1.18rem);
-  font-weight: 800; letter-spacing: -0.01em;
-  color: var(--text-primary);
-}
-.ex-soon-lead {
-  margin: 0;
-  font-size: 0.88rem; line-height: 1.5;
-  color: var(--text-secondary);
-  max-width: 62ch;
-}
-
 .ex-soon-list {
   list-style: none;
-  margin: 16px 0 0;
+  margin: 14px 0 0;
   padding: 0;
   display: flex; flex-wrap: wrap; gap: 9px;
 }

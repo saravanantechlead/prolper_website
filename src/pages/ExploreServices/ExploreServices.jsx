@@ -92,18 +92,13 @@ const ExploreServices = () => {
             service page. */}
         {soonServices.length > 0 && (
           <aside className="ex-soon" aria-labelledby="ex-soon-h">
-            <div className="ex-soon-head">
-              <span className="ex-soon-tag">
-                <i className="bi bi-hourglass-split"></i> Coming soon
-              </span>
-              <h2 className="ex-soon-h" id="ex-soon-h">
-                Not booking yet in {SERVICE_AREA_LABEL}
-              </h2>
-              <p className="ex-soon-lead">
-                We&rsquo;re onboarding pros for these. Read what each one will cover,
-                and we&rsquo;ll open bookings as they join.
-              </p>
-            </div>
+            {/* The pill is the heading. The panel needs one for document
+                structure and for the aria-labelledby below, but the chips say
+                enough on their own — a sentence of explanation here was just
+                noise above five service names. */}
+            <h2 className="ex-soon-tag" id="ex-soon-h">
+              <i className="bi bi-hourglass-split" aria-hidden="true"></i> Coming soon
+            </h2>
             <ul className="ex-soon-list">
               {soonServices.map((s) => (
                 <li key={s.id}>
