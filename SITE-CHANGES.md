@@ -141,6 +141,10 @@ The hero's typewriter phrases and its popular chips are now filtered through the
 
 **SEO is untouched.** `/service/pet-care` still returns `index, follow`, still carries its intro, "what's included" and FAQs, and is still in `sitemap-services.xml` and `sitemap-areas.xml`. `check-dist.mjs` passes: 46 pages, 44 sitemap URLs, all matched.
 
+**Coming soon moved out of the grid (2 December).** First pass put a "Coming soon" badge on the disabled services' cards, inline among the bookable ones. That still let five of eight cards advertise work nobody can book, so the grid now holds only bookable services and the rest sit in a small highlighted panel below it — one compact chip each, no thumbnail, under "Not booking yet in Mississauga". Their pages, copy, FAQs, indexing and sitemap entries are unchanged; only their prominence on `/services` is. `/services` ships 3 grid cards and 5 chips, with no inline badges left.
+
+Worth knowing: both the grid and the panel are buttons, so `/services` contributes no crawlable `href` to any service page — that is pre-existing, not new. The service pages' internal links come from `/locations`, the 30 area pages and the sibling cross-links on each service page, which is why the coming-soon pages still have healthy inbound linking.
+
 **`check-services.mjs` was re-tuned to match.** A disabled service is now a warning, not a build failure — it is a handled state. What still fails the build: a service on the site that is missing from the manifest entirely, a landing page with no `RICH` copy, an alias block for a service no longer in `SERVICES`, an autotype phrase matching nothing at all, and `NOT_OFFERED` naming a service that is both enabled *and* has a page. That last one is deliberately conditional — see item 23.
 
 ---
