@@ -298,6 +298,12 @@ CSS still decides how big an image renders. The attributes let the browser reser
 **Files in `public/` are cached for a year and never re-checked.**
 `firebase.json` serves images with `max-age=31536000, immutable`, and files in `public/` keep their names, unlike `src/assets/`, which Vite renames whenever the content changes. Replace `svc-handyman.webp` in place and returning visitors keep the old image for a year. Give the new file a new name.
 
+**The icon font is subsetted, and the checker reads comments too.**
+`gen-icon-css.mjs` scans `src/` for `bi-*` tokens and fails the build if one is missing from `public/fonts/bootstrap-icons.subset.json`, because a glyph outside the subset renders as a blank box. Two things followed from that during this work. A new "coming soon" icon failed the build, and the fix was to pick a glyph already in the subset rather than regenerate the font. Then the *comment* explaining that choice failed the build on its own, because it named the missing glyph and the scanner matches any `bi-` token, comments included. Check the subset before reaching for a new icon:
+```
+grep -o 'bi-[a-z0-9-]*' src/styles/icons.generated.css | sort -u
+```
+
 **Line endings are mixed in this repo.**
 Rewriting a CRLF file with a tool that writes LF turns a three-line change into a whole-file diff. Check first:
 ```

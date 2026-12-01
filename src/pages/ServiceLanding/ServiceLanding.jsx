@@ -205,7 +205,12 @@ const ServiceLanding = () => {
               </a>
             </div>
             <p className="sl-cta-note">
-              <i className={`bi ${bookable ? "bi-patch-check-fill" : "bi-clock-fill"}`}></i>
+              {/* Pick icons from the subset only. The icon font is subsetted to
+                  the glyphs the site actually uses, so anything outside it
+                  renders as a blank box — gen-icon-css.mjs fails the build on
+                  that, and it scans comments too, so don't name a missing glyph
+                  here either. */}
+              <i className={`bi ${bookable ? "bi-patch-check-fill" : "bi-hourglass-split"}`}></i>
               {bookable ? (
                 <>Book <strong>{svc.title}</strong> online in minutes, then finish in the app with secure payment.</>
               ) : (
