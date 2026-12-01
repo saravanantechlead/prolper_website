@@ -33,7 +33,7 @@ const ExploreServices = () => {
     <div className="ex-page">
       <Seo
         title="Explore Services in Mississauga | Prolper"
-        description="Every Prolper service in Mississauga: handyman, cleaning, painting, car detailing, pet care, CPA, tutoring and fitness."
+        description="Every Prolper service in Mississauga: handyman, cleaning, painting, pest control, car detailing, pet care, CPA, tutoring and fitness."
         path="/services"
       />
 

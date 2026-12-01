@@ -86,6 +86,31 @@ const RICH = {
       { q: "Can I book a move-out or move-in clean?", a: "Yes — end-of-tenancy, move-out and move-in cleans are among the most common bookings. Mention it when you describe the job so your cleaner can quote for the extra depth." },
     ],
   },
+  "pest-control": {
+    category: "Home services",
+    intro:
+      "Book pest control in Mississauga for ants, cockroaches, mice, wasps and more. Match with a licensed local technician, get an upfront estimate, and pay securely in the app.",
+    /* Snippet-length copy for <meta name="description">; `intro` above is
+       on-page body text and runs past what Google will show. */
+    metaDescription:
+      "Book pest control in Mississauga — ants, roaches, mice, wasps and bed bugs. Licensed locals, upfront pricing, pay in-app.",
+    included: [
+      "Ant, cockroach & spider treatment",
+      "Mice & rodent control",
+      "Wasp & hornet nest removal",
+      "Bed bug inspection & treatment",
+      "Exterior perimeter spraying",
+      "Follow-up visits where needed",
+    ],
+    faqs: [
+      { q: "How much does pest control cost in Mississauga?", a: "It depends on the pest, the size of the property and whether follow-up visits are needed. You'll see an upfront estimate before you book." },
+      { q: "Are the technicians licensed?", a: "Pest treatment in Ontario is licensed work, and we ask providers to hold the appropriate licence. You can see a technician's profile and rating before you accept." },
+      { q: "Is the treatment safe for children and pets?", a: "Your technician will tell you which products they plan to use and how long to stay out of the treated area. Mention children or pets in the chat when you book so they can plan around it." },
+      { q: "How soon can someone come out?", a: "It depends on technician availability. Wasp nests and rodents are usually treated as urgent — say so when you book and we'll match you with whoever can come soonest." },
+      { q: "Will one visit be enough?", a: "Often yes for wasps or a single ant trail. Infestations like bed bugs or mice usually need a follow-up, which your technician will agree with you upfront rather than after." },
+      { q: "Is payment secure?", a: "Yes, you pay securely in the Prolper app once the work is agreed. No cash needed." },
+    ],
+  },
   "car-detailing": {
     category: "Auto services",
     intro:

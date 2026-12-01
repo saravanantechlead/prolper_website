@@ -18,6 +18,7 @@ export const SERVICES = [
   { id: "handyman",      name: "Handyman",      icon: "bi-tools",             desc: "Repairs, mounting, assembly & odd jobs.",       img: "/svc-handyman.webp", w: 800, h: 1200,      accent: "var(--brand)" },
   { id: "painting",      name: "Painting",      icon: "bi-brush-fill",        desc: "Interior & exterior painting, done clean.",      img: "/svc-painting.webp", w: 800, h: 533,      accent: "var(--legacy-0ea5e9)" },
   { id: "cleaning",      name: "Cleaning",      icon: "bi-house-heart-fill",  desc: "Home & office cleaning you can rely on.",         img: "/svc-cleaning.webp", w: 800, h: 533,      accent: "var(--info)" },
+  { id: "pest-control",  name: "Pest Control",  icon: "bi-shield-fill-check", desc: "Ants, roaches, rodents & wasps, handled.",        img: "/svc-pest-control.webp", w: 800, h: 533,  accent: "var(--brand-strong)" },
   { id: "car-detailing", name: "Car Detailing", icon: "bi-car-front-fill",    desc: "Wash, polish & interior detailing.",              img: "/svc-car-detailing.webp", w: 800, h: 450, accent: "var(--warning)" },
   { id: "pet-care",      name: "Pet Care",      icon: "bi-heart-fill",        desc: "Grooming, sitting & walking for your pets.",      img: "/svc-pet-care.webp", w: 800, h: 534,      accent: "var(--legacy-ec4899)" },
   { id: "cpa-services",  name: "CPA Services",  icon: "bi-calculator-fill",   desc: "Accounting, tax planning & filing.",              img: "/svc-cpa-services.webp", w: 800, h: 532,  accent: "var(--brand-light)" },

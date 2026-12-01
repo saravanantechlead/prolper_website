@@ -61,8 +61,12 @@ export const NEIGHBORHOODS = {
 export const NEIGHBORHOOD_SLUGS = Object.keys(NEIGHBORHOODS);
 
 // Services location-specific enough to warrant per-area pages.
+// Pest control earns one on both counts: people search for a treatment near
+// them, and it is one of the four services currently bookable — it would be
+// odd for car-detailing and pet-care to hold area pages while a service we can
+// actually fulfil does not. Drop the id to remove its six pages again.
 export const LOCAL_SERVICE_IDS = [
-  "handyman", "painting", "cleaning", "car-detailing", "pet-care",
+  "handyman", "painting", "cleaning", "pest-control", "car-detailing", "pet-care",
 ];
 
 // Every service × neighbourhood path (Mississauga sub-city tier).

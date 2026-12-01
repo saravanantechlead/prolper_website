@@ -31,6 +31,16 @@ export const SERVICE_ALIASES = {
     "touch up", "touch-up", "feature wall", "baseboards", "stain", "varnish",
     "peeling", "scuff", "patch and paint",
   ],
+  "pest-control": [
+    "pest", "pests", "pest control", "exterminator", "extermination",
+    "ant", "ants", "cockroach", "cockroaches", "roach", "roaches",
+    "mouse", "mice", "rat", "rats", "rodent", "rodents", "vermin",
+    "wasp", "wasps", "hornet", "hornets", "nest", "bee removal",
+    "bed bug", "bed bugs", "bedbug", "bedbugs", "flea", "fleas",
+    "spider", "spiders", "silverfish", "earwig", "centipede",
+    "infestation", "fumigation", "exterminate", "bug", "bugs", "insect",
+    "insects", "termite", "termites",
+  ],
   cleaning: [
     "clean", "cleaning", "cleaner", "deep clean", "house clean", "maid",
     "move out", "move-out", "move in", "carpet", "window clean", "office clean",
@@ -86,8 +96,13 @@ export const NOT_OFFERED = [
   "water heater", "plumber", "plumbing", "faucet", "toilet", "drain",
   "electrician", "electrical", "wiring", "roof", "roofing", "gutter", "eaves",
   "snow removal", "lawn", "landscaping", "mover", "movers", "locksmith",
-  "pest control", "exterminator", "mold", "asbestos",
+  "mold", "asbestos",
 ];
+/* "pest control" and "exterminator" were here until the Pest Control page
+   shipped. NOT_OFFERED short-circuits the alias scan, so while they were
+   listed, searching for the one service we had newly enabled returned "we
+   don't offer that". They come out together with the page, never before it —
+   without somewhere to route, "no match" is the more honest answer. */
 
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const isNotOffered = (q) =>
@@ -99,6 +114,7 @@ export const AUTOTYPE_QUERIES = [
   "fix my furniture",
   "paint my bedroom",
   "deep clean my house",
+  "get rid of ants",
   "detail my car",
   "groom my dog",
   "tax filing help",

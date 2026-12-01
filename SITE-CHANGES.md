@@ -145,6 +145,12 @@ The hero's typewriter phrases and its popular chips are now filtered through the
 
 Worth knowing: both the grid and the panel are buttons, so `/services` contributes no crawlable `href` to any service page — that is pre-existing, not new. The service pages' internal links come from `/locations`, the 30 area pages and the sibling cross-links on each service page, which is why the coming-soon pages still have healthy inbound linking.
 
+**Pest Control shipped (2 December).** It had been enabled in the manifest and completely absent from the website — bookable in the apps, unmentioned here, and `NOT_OFFERED` actively blocked the term so searching "pest control" on our own site returned "we don't offer that". It now has a grid card, a landing page with six FAQs, a full alias set (ants, roaches, mice, wasps, bed bugs, termites, fleas), a hero phrase, and six neighbourhood pages. `"pest control"` and `"exterminator"` came out of `NOT_OFFERED` in the same commit as the page, never before it.
+
+Added to `LOCAL_SERVICE_IDS` so it gets area pages like the rest. Two services already on that list (car-detailing, pet-care) are not bookable, so it would have been strange for one we can fulfil to be left off. Site went 46 → 53 pre-rendered routes, 44 → 51 sitemap URLs.
+
+The photo came from Unsplash and was self-hosted the same way as the rest (see `aef9465`): downloaded, resized to 800×533 to match the set, `cwebp -q 80`, 64 KB. Remember `public/` is served `immutable` for a year — replacing it later needs a new filename, not an overwrite.
+
 **`check-services.mjs` was re-tuned to match.** A disabled service is now a warning, not a build failure — it is a handled state. What still fails the build: a service on the site that is missing from the manifest entirely, a landing page with no `RICH` copy, an alias block for a service no longer in `SERVICES`, an autotype phrase matching nothing at all, and `NOT_OFFERED` naming a service that is both enabled *and* has a page. That last one is deliberately conditional — see item 23.
 
 ---
