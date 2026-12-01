@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { matchServices, AUTOTYPE_QUERIES } from "../../data/serviceSearch";
+import { useServiceStatus } from "../../hooks/useServiceManifest";
 import "./ServiceSearch.css";
 import { trackServiceSearched, trackCategoryOpened } from "../../analytics";
 
@@ -15,6 +16,7 @@ const POPULAR = ["Handyman", "House cleaning", "TV mounting", "Dog grooming", "P
  */
 export default function ServiceSearch({ showChips = false }) {
   const navigate = useNavigate();
+  const { isEnabled } = useServiceStatus();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState(AUTOTYPE_QUERIES[0]);
@@ -23,7 +25,28 @@ export default function ServiceSearch({ showChips = false }) {
   const inputRef = useRef(null);
 
   const q = query.trim();
-  const results = q ? matchServices(q).slice(0, 6) : [];
+  /* Bookable services first, then the rest. A disabled service still appears —
+     its page is live and answers the question — but it is labelled and never
+     outranks something the customer can actually book today. */
+  const results = useMemo(() => {
+    if (!q) return [];
+    const m = matchServices(q);
+    return [...m.filter((s) => isEnabled(s.id)), ...m.filter((s) => !isEnabled(s.id))]
+      .slice(0, 6);
+  }, [q, isEnabled]);
+
+  /* The typewriter and the popular chips both promise bookable work, so they
+     follow the manifest. If a disable ever emptied the list we keep the
+     originals rather than animate a blank placeholder. */
+  const autotype = useMemo(() => {
+    const live = AUTOTYPE_QUERIES.filter((p) => matchServices(p).some((s) => isEnabled(s.id)));
+    return live.length ? live : AUTOTYPE_QUERIES;
+  }, [isEnabled]);
+
+  const popular = useMemo(() => {
+    const live = POPULAR.filter((c) => matchServices(c).some((s) => isEnabled(s.id)));
+    return live.length ? live : POPULAR;
+  }, [isEnabled]);
   const showList = focused && q.length > 0;
 
   // Typewriter placeholder — paused while the user is typing or focused.
@@ -31,20 +54,20 @@ export default function ServiceSearch({ showChips = false }) {
     if (focused || query) return;
     let phrase = 0, char = 0, deleting = false, timer;
     const tick = () => {
-      const full = AUTOTYPE_QUERIES[phrase];
+      const full = autotype[phrase];
       char += deleting ? -1 : 1;
       setTyped(full.slice(0, char));
       if (!deleting && char === full.length) {
         deleting = true; timer = setTimeout(tick, 1500); return;
       }
       if (deleting && char === 0) {
-        deleting = false; phrase = (phrase + 1) % AUTOTYPE_QUERIES.length;
+        deleting = false; phrase = (phrase + 1) % autotype.length;
       }
       timer = setTimeout(tick, deleting ? 40 : 80);
     };
     timer = setTimeout(tick, 600);
     return () => clearTimeout(timer);
-  }, [focused, query]);
+  }, [focused, query, autotype]);
 
   // Close the dropdown when clicking outside.
   useEffect(() => {
@@ -138,6 +161,7 @@ export default function ServiceSearch({ showChips = false }) {
                 >
                   <span className="ss-opt-ic"><i className={`bi ${s.icon}`} /></span>
                   <span className="ss-opt-name">{s.name}</span>
+                  {!isEnabled(s.id) && <span className="ss-opt-soon">Coming soon</span>}
                   <i className="bi bi-arrow-right ss-opt-arrow" />
                 </li>
               ))
@@ -153,7 +177,7 @@ export default function ServiceSearch({ showChips = false }) {
       {showChips && (
         <div className="ss-chips">
           <span className="ss-chips-label">Popular</span>
-          {POPULAR.map((c) => (
+          {popular.map((c) => (
             <button key={c} type="button" className="ss-chip" onClick={() => pickChip(c)}>
               {c}
             </button>

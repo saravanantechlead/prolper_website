@@ -108,6 +108,41 @@ Firestore (`provinces/ON.cities`) had every city except Mississauga set to `disa
 
 **Deliberately left alone:** the registered address stays Guelph (confirmed by the owner), and "University of Toronto Mississauga" stays in the Erin Mills copy — it is a real local landmark, not a stale reference.
 
+### Monday 1 December 2026 — the site follows the services manifest
+
+The 3 October cities problem again, one field over. `services/services_manifest` in Firestore is what the apps and the admin panel treat as the truth about which services can be booked. The website never read it: every service page, sitemap entry, hero-search route and booking funnel is generated from the static `SERVICES` list in `src/data/siteContent.js`, which is deliberate — those pages are pre-rendered and carry hand-written copy and FAQs the manifest does not hold. Nothing connected the two, so they drifted and nobody was told.
+
+| Change | Detail |
+|---|---|
+| **New check** | `scripts/check-services.mjs`, modelled on `check-cities.mjs`. Added to `build:prod` and available as `npm run check:services`. |
+| **Fails the build** | A service on the website that is missing from the manifest, or present but `enabled: false` — the case where a page ranks and then refuses the booking. Also a service whose landing page has no `RICH` entry, because `SERVICE_CONTENT` falls back silently and would ship a page with no "what's included" and no FAQs. |
+| **Warns only** | A service enabled in the manifest with no page on the website, and a title that differs between the two. Neither can be auto-fixed: a landing page needs copy written first. |
+| **Covers the hero search too** | `serviceSearch.js` is a third surface keyed to service ids and drifts on its own. The check fails on an alias block for a service no longer in `SERVICES`, on an `AUTOTYPE_QUERIES` phrase that resolves to nothing (the typewriter animating an offer the site cannot keep), and on a `NOT_OFFERED` term naming a service the manifest has since enabled. |
+
+**What it found on its first run — unresolved, see section 6.** Only four services are enabled in the manifest: **handyman, painting, cleaning, pest-control**. The website markets eight. Five of them — **car detailing, pet care, CPA services, tutor, fitness coach** — are disabled and cannot be booked, and **pest control** is bookable but absent from the site. `npm run build:prod` therefore fails until this is settled, which is the check doing its job, but it does block deploys.
+
+It also caught a contradiction nobody would have found by reading either file alone: `NOT_OFFERED` in `serviceSearch.js` lists `"pest control"`, added when we genuinely did not sell it. The manifest has since enabled it. Because `NOT_OFFERED` is checked before the alias scan and beats every alias, `matchServices("pest control")` returns **no match** — the single service we newly sell is the one the hero search refuses to find. Verified directly against the matcher, not inferred.
+
+Five of the eight `AUTOTYPE_QUERIES` phrases — "detail my car", "groom my dog", "tax filing help", "math tutor for my kid", "personal trainer" — resolve only to disabled services. They still pass the check today because those services remain in `SERVICES`; the moment they are removed, the check fails until the phrases are replaced. That is the intended order: the animation cannot be left advertising work that no longer has a page.
+
+**Disabled services now degrade instead of lying.** The decision was to keep every page — deleting them would throw away search positions that are slow and expensive to win back — and close only the booking funnel. A service the manifest has disabled now renders as "coming soon" across four surfaces:
+
+| Surface | Enabled | Disabled |
+|---|---|---|
+| `/services` card | "Book now" | "Read more", muted image, "Coming soon" pill |
+| `/service/:id` hero | Booking form | "Not yet taking bookings" + links to what *is* open |
+| `/service/:id` final CTA | "Ready to book X?" | "X is coming to Mississauga", book button removed |
+| Hero search | Normal result | Listed below bookable ones, tagged "Coming soon" |
+| Booking flow picker | Listed | Omitted — `/book/:id` for a disabled service falls back to the picker rather than dead-ending |
+
+The hero's typewriter phrases and its popular chips are now filtered through the manifest too, so the animation stops advertising work nobody can book. If a disable ever emptied either list, the originals are kept rather than animating a blank placeholder.
+
+**How the state reaches a pre-rendered page.** `scripts/gen-service-status.mjs` runs in `build:prod` and writes `src/data/serviceStatus.generated.js`, a baked list of enabled ids, so the static HTML is already correct — verified against the build output, not assumed: `/service/pet-care.html` ships "Not yet taking bookings" and `/service/handyman.html` ships "Ready to book Handyman?", with no client-side swap. `useServiceStatus()` then corrects it live in the browser if the manifest changed since the build. A failed Firestore read falls back to the baked list rather than to "nothing is bookable", so an outage cannot close the funnel. The generator refuses to write an empty list for the same reason.
+
+**SEO is untouched.** `/service/pet-care` still returns `index, follow`, still carries its intro, "what's included" and FAQs, and is still in `sitemap-services.xml` and `sitemap-areas.xml`. `check-dist.mjs` passes: 46 pages, 44 sitemap URLs, all matched.
+
+**`check-services.mjs` was re-tuned to match.** A disabled service is now a warning, not a build failure — it is a handled state. What still fails the build: a service on the site that is missing from the manifest entirely, a landing page with no `RICH` copy, an alias block for a service no longer in `SERVICES`, an autotype phrase matching nothing at all, and `NOT_OFFERED` naming a service that is both enabled *and* has a page. That last one is deliberately conditional — see item 23.
+
 ---
 
 ## 3. What is live now
@@ -151,6 +186,12 @@ Firestore (`provinces/ON.cities`) had every city except Mississauga set to `disa
 8. `dist/404.html` is missing, or is not marked `noindex`.
 
 The pre-render step itself fails the build if any page has the wrong canonical or `og:url`, more than one `<title>`, or a title that doesn't match its `og:title`.
+
+Two further checks run earlier, in `npm run build:prod`, and read Firestore rather than `dist/`:
+
+- `scripts/check-cities.mjs` — `cities.js` against `provinces/ON`.
+- `scripts/gen-service-status.mjs` — bakes the enabled-service list into `src/data/serviceStatus.generated.js` so pre-rendered pages carry the right state. Refuses to write an empty list.
+- `scripts/check-services.mjs` — the `SERVICES` list, the `RICH` copy and the hero-search data against `services/services_manifest`. Added 1 December 2026; passes, with warnings for the open items in section 6.
 
 ---
 
@@ -208,6 +249,10 @@ This is expected. `lastmod` comes from the latest commit, so commit the regenera
 | 18 | **"Background checked" wording** in MindHawks' draft Business Profile copy | Prolper | Appears five times, including the public description. Confirm what provider screening covers; if it is ID and credential checks, the word is "verified". |
 | 19 | **Check for an existing Prolper Business Profile** before one is created | MindHawks | A duplicate listing splits reviews and is hard to undo. |
 | 20 | **Mobile Lighthouse run in an incognito window** | Prolper | The 16 Sept runs warned about stored IndexedDB data and possibly incomplete results. A cold run is what an auditor will see. |
+| 21 | **5 of the 8 services on the site cannot be booked** | Decision | `services_manifest` enables only handyman, painting, cleaning and pest-control. Car detailing, pet care, CPA services, tutor and fitness coach are `enabled: false`, so their pages rank and then dead-end. **Handled, not resolved:** as of 1 December the site shows these as "coming soon" rather than offering a booking, and keeps their pages, rankings and sitemap entries. The business question stands — re-enable them in the admin panel, or accept them staying dark. No deploy is blocked either way. Item 12 (city pages for CPA, Tutor, Fitness Coach) should wait on the answer. |
+| 22 | **Pest Control is bookable but has no page** | Dev + Decision | Enabled in the manifest and absent from the site. Needs an entry in `SERVICES`, a `RICH` block (intro, what's included, FAQs), a `svc-pest-control.webp` image and search aliases before it can ship — the check warns rather than fails for this reason. |
+| 23 | **`NOT_OFFERED` blocks the one service we do sell** | Dev | `"pest control"` is in the `NOT_OFFERED` list in `serviceSearch.js`, which is checked before the alias scan, so the hero search answers "no match" for it. Remove the term as part of item 22; removing it before the page exists would route the customer nowhere, so the check warns rather than fails while Pest Control has no page, and fails once it does. |
+| 24 | **Only 3 hero phrases are live** | Copy | `AUTOTYPE_QUERIES` has eight phrases; five point at disabled services and are now filtered out at runtime, so the typewriter cycles just "fix my furniture", "paint my bedroom" and "deep clean my house". It works, but it repeats quickly. Worth adding two or three more for handyman, painting and cleaning. The check warns below three. |
 
 **Decisions recorded 16 Sept** (sent to MindHawks in the audit response, `~/Desktop/Prolper/Prolper-Audit-Response.pdf`)
 - **Team page:** not building it.

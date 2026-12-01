@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import BookingFlow from "../../components/BookingFlow/BookingFlow";
 import useQrLinks from "../../hooks/useQrLinks";
-import { SERVICE_CONTENT, relatedServices } from "../../data/services";
+import { SERVICE_CONTENT, relatedServices, ALL_SERVICE_IDS } from "../../data/services";
+import { useServiceStatus } from "../../hooks/useServiceManifest";
 import { NEIGHBORHOODS, NEIGHBORHOOD_SLUGS, LOCAL_SERVICE_IDS } from "../../data/neighborhoods";
 import { CITIES, CITY_SLUGS, SERVICE_AREA_LABEL, SERVICE_AREA_SHORT } from "../../data/cities";
 import useAppLinks from "../../hooks/useAppLinks";
@@ -18,6 +19,7 @@ const ServiceLanding = () => {
   const { id, area } = useParams();
   const appLinks = useAppLinks();
   const qr = useQrLinks();
+  const { isEnabled } = useServiceStatus();
   const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => { window.scrollTo(0, 0); setOpenFaq(0); }, [id, area]);
@@ -30,6 +32,16 @@ const ServiceLanding = () => {
   }, [id, area]);
 
   const svc = SERVICE_CONTENT[id];
+
+  /* A service can be listed and not currently bookable. The page stays whole —
+     copy, FAQs, sitemap entry, ranking — and only the booking funnel closes.
+     Deleting these pages would throw away the search positions they hold, and
+     they are expensive to win back when the service reopens. */
+  const bookable = isEnabled(id);
+  const openServices = ALL_SERVICE_IDS
+    .filter((sid) => sid !== id && isEnabled(sid))
+    .map((sid) => SERVICE_CONTENT[sid])
+    .filter(Boolean);
 
   if (!svc) {
     return (
@@ -193,8 +205,12 @@ const ServiceLanding = () => {
               </a>
             </div>
             <p className="sl-cta-note">
-              <i className="bi bi-patch-check-fill"></i>
-              Book <strong>{svc.title}</strong> online in minutes, then finish in the app with secure payment.
+              <i className={`bi ${bookable ? "bi-patch-check-fill" : "bi-clock-fill"}`}></i>
+              {bookable ? (
+                <>Book <strong>{svc.title}</strong> online in minutes, then finish in the app with secure payment.</>
+              ) : (
+                <><strong>{svc.title}</strong> is not open for booking yet. Everything below is what it will cover when it is.</>
+              )}
             </p>
 
             {qr?.customer && (
@@ -214,17 +230,43 @@ const ServiceLanding = () => {
                 <div className="sl-bookcard-title">
                   <span className="sl-bookcard-ic"><i className={`bi ${svc.icon}`}></i></span>
                   <div>
-                    <span className="sl-bookcard-kicker">Book {svc.title}</span>
-                    <strong>Request a local pro</strong>
+                    <span className="sl-bookcard-kicker">
+                      {bookable ? `Book ${svc.title}` : `${svc.title} — coming soon`}
+                    </span>
+                    <strong>{bookable ? "Request a local pro" : "Not yet taking bookings"}</strong>
                   </div>
                 </div>
-                <ul className="sl-bookcard-trust">
-                  <li><i className="bi bi-lightning-charge-fill"></i> Free to request</li>
-                  <li><i className="bi bi-people-fill"></i> Matched in minutes</li>
-                  <li><i className="bi bi-shield-lock-fill"></i> Pay securely in-app</li>
-                </ul>
+                {bookable && (
+                  <ul className="sl-bookcard-trust">
+                    <li><i className="bi bi-lightning-charge-fill"></i> Free to request</li>
+                    <li><i className="bi bi-people-fill"></i> Matched in minutes</li>
+                    <li><i className="bi bi-shield-lock-fill"></i> Pay securely in-app</li>
+                  </ul>
+                )}
               </div>
-              <BookingFlow variant="card" initialServiceId={svc.id} accent={svc.accent} />
+              {bookable ? (
+                <BookingFlow variant="card" initialServiceId={svc.id} accent={svc.accent} />
+              ) : (
+                /* No booking form, and no email capture we have nowhere to send.
+                   The app is the honest next step: it is where the service will
+                   appear first when it opens. */
+                <div className="sl-soon">
+                  <p className="sl-soon-lead">
+                    We are not matching {svc.title.toLowerCase()} pros in {SERVICE_AREA_SHORT} just yet.
+                    Get the app and you will see it the day it opens.
+                  </p>
+                  <div className="sl-soon-alt">
+                    <span>Available now:</span>
+                    <ul>
+                      {openServices.map((o) => (
+                        <li key={o.id}>
+                          <Link to={`/service/${o.id}`}>{o.title}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -356,13 +398,21 @@ const ServiceLanding = () => {
       <section className="sl-final" id="download-section">
         <div className="nh-section-inner">
           <div className="sl-final-card">
-            <h2 className="sl-final-title">Ready to book {svc.title}?</h2>
-            <p className="sl-final-sub">Request a local pro online in minutes. No app needed to start.</p>
-            <div className="sl-book-cta">
-              <Link to={`/book/${svc.id}`} className="sl-book-btn sl-book-btn-light">
-                <i className="bi bi-calendar-check"></i> Book {svc.title} now
-              </Link>
-            </div>
+            <h2 className="sl-final-title">
+              {bookable ? `Ready to book ${svc.title}?` : `${svc.title} is coming to ${SERVICE_AREA_SHORT}`}
+            </h2>
+            <p className="sl-final-sub">
+              {bookable
+                ? "Request a local pro online in minutes. No app needed to start."
+                : "We are not matching pros for this service yet. The app is where it will open first."}
+            </p>
+            {bookable && (
+              <div className="sl-book-cta">
+                <Link to={`/book/${svc.id}`} className="sl-book-btn sl-book-btn-light">
+                  <i className="bi bi-calendar-check"></i> Book {svc.title} now
+                </Link>
+              </div>
+            )}
             <div className="sl-cta">
               <a href={appLinks.customer_ios} className="sl-store-btn sl-store-light" target="_blank" rel="noopener noreferrer" onClick={() => trackStoreOpened("ios", "service_landing_final", "customer")}>
                 <i className="bi bi-apple"></i>

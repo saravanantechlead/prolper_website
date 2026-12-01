@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { SERVICE_CONTENT, ALL_SERVICE_IDS } from "../../data/services";
+import { useServiceStatus } from "../../hooks/useServiceManifest";
 import useAppLinks from "../../hooks/useAppLinks";
 import useGoogleMaps from "../../hooks/useGoogleMaps";
 import useQrLinks from "../../hooks/useQrLinks";
@@ -165,8 +166,16 @@ const STEP_META = [
 export default function BookingFlow({ initialServiceId, variant = "page", accent: accentProp }) {
   const navigate = useNavigate();
   const appLinks = useAppLinks();
+  const { isEnabled } = useServiceStatus();
 
-  const validInitial = initialServiceId && SERVICE_CONTENT[initialServiceId] ? initialServiceId : "";
+  /* A disabled service must not pre-fill the flow. ServiceLanding already
+     swaps the card out for "coming soon", but /book/:id is reachable directly
+     — from an old link or a search result — so the guard belongs here too.
+     Falling back to "" drops the customer on the picker instead of a dead end. */
+  const validInitial =
+    initialServiceId && SERVICE_CONTENT[initialServiceId] && isEnabled(initialServiceId)
+      ? initialServiceId
+      : "";
   const isCard = variant === "card";
   const StepHeading = isCard ? "h2" : "h1";
   // In the embedded card the service is fixed by the host page — drop the picker.
@@ -233,12 +242,17 @@ export default function BookingFlow({ initialServiceId, variant = "page", accent
   const accent = accentProp || svc?.accent || "var(--brand)";
   const slot = TIME_SLOTS.find((t) => t.id === form.timeSlot);
 
+  /* Only bookable services are offered here. A disabled one still has a page
+     and a card on /services, where it reads "coming soon" — but this picker
+     starts a real request, so listing it would produce a booking no pro can
+     accept. The manifest is the authority; see useServiceStatus. */
   const filteredServices = useMemo(() => {
     const q = form.serviceQuery.trim().toLowerCase();
     return ALL_SERVICE_IDS
+      .filter((id) => isEnabled(id))
       .map((id) => SERVICE_CONTENT[id])
       .filter((s) => s && (!q || s.title.toLowerCase().includes(q)));
-  }, [form.serviceQuery]);
+  }, [form.serviceQuery, isEnabled]);
 
   const detailPlaceholder = svc && DETAIL_HINTS[svc.id]
     ? `e.g. ${DETAIL_HINTS[svc.id]}…`

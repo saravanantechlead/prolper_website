@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ENABLED_IDS } from "../data/serviceStatus.generated";
 
 /* Maps the app's Material icon names (stored in Firestore) to the
    Bootstrap Icons the website uses. Unknown icons fall back to a briefcase. */
@@ -88,4 +89,45 @@ export default function useServiceManifest() {
 
   const resolved = data || EMPTY;
   return { ...resolved, loading, error };
+}
+
+/* Build-time snapshot, written by scripts/gen-service-status.mjs. Used as the
+   starting point so pre-rendered HTML already says the right thing. */
+const BAKED = new Set(ENABLED_IDS);
+
+/**
+ * Whether a given service can currently be booked.
+ *
+ * Resolution order, and the reasoning for it:
+ *  1. The live manifest, once it has loaded — the admin panel may have changed
+ *     a service since the last build.
+ *  2. Otherwise the build-time snapshot. That covers the first paint (no flash
+ *     of the wrong CTA) and also a failed Firestore read, where falling back to
+ *     "nothing is bookable" would close the whole funnel over a transient
+ *     outage. A stale snapshot is the safer error.
+ *
+ * `resolved` says whether the live manifest has answered yet, for callers that
+ * want to hold off on an irreversible action rather than trust the snapshot.
+ */
+export function useServiceStatus() {
+  const { services, loading, error } = useServiceManifest();
+
+  /* Memoised so `isEnabled` keeps a stable identity across renders. Callers
+     put it in useMemo dependency lists, and a fresh closure every render would
+     quietly turn those into no-ops. */
+  return useMemo(() => {
+    const live = !loading && !error ? new Set(services.map((s) => s.id)) : null;
+    const ids = live ?? BAKED;
+
+    return {
+      isEnabled: (id) => ids.has(id),
+      enabledIds: ids,
+      resolved: live !== null,
+      /* True when the live manifest disagrees with what was baked in — the
+         build is out of date. Surfaced so it can be logged rather than pass
+         silently. */
+      stale: live !== null
+        && (live.size !== BAKED.size || [...live].some((id) => !BAKED.has(id))),
+    };
+  }, [services, loading, error]);
 }

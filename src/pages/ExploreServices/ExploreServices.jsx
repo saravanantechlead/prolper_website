@@ -7,9 +7,11 @@ import Seo from "../../components/Seo/Seo";
 import FooterSection from "../../sections/FooterSection/FooterSection";
 import "./ExploreServices.css";
 import { trackCategoryOpened } from "../../analytics";
+import { useServiceStatus } from "../../hooks/useServiceManifest";
 
 /* /services — browse-everything page: search on top, every service as a card. */
 const ExploreServices = () => {
+  const { isEnabled } = useServiceStatus();
   const navigate = useNavigate();
 
   return (
@@ -32,27 +34,40 @@ const ExploreServices = () => {
       {/* All services */}
       <section className="ex-grid-sec">
         <div className="ex-grid">
-          {SERVICES.map((s) => (
-            <button
-              key={s.id}
-              className="ex-card"
-              style={{ "--accent": s.accent }}
-              onClick={() => {
-                trackCategoryOpened(s.id, "explore_services");
-                navigate(`/service/${s.id}`);
-              }}
-              aria-label={`Book ${s.name}`}
-            >
-              <span className="ex-card-img">
-                <img src={s.img} alt={s.name} width={s.w} height={s.h} loading="lazy" />
-              </span>
-              <span className="ex-card-body">
-                <span className="ex-card-name">{s.name}</span>
-                <span className="ex-card-desc">{s.desc}</span>
-                <span className="ex-card-cta">Book now <i className="bi bi-arrow-right"></i></span>
-              </span>
-            </button>
-          ))}
+          {SERVICES.map((s) => {
+            /* A disabled service keeps its card and its page — only the
+               promise changes. Sending someone to "Book now" for work no pro
+               can accept is the thing worth avoiding, not the listing. */
+            const bookable = isEnabled(s.id);
+            return (
+              <button
+                key={s.id}
+                className={`ex-card${bookable ? "" : " ex-card-soon"}`}
+                style={{ "--accent": s.accent }}
+                onClick={() => {
+                  trackCategoryOpened(s.id, "explore_services");
+                  navigate(`/service/${s.id}`);
+                }}
+                aria-label={bookable ? `Book ${s.name}` : `${s.name} — coming soon`}
+              >
+                <span className="ex-card-img">
+                  <img src={s.img} alt={s.name} width={s.w} height={s.h} loading="lazy" />
+                </span>
+                <span className="ex-card-body">
+                  <span className="ex-card-name">
+                    {s.name}
+                    {!bookable && <span className="ex-card-badge">Coming soon</span>}
+                  </span>
+                  <span className="ex-card-desc">{s.desc}</span>
+                  <span className="ex-card-cta">
+                    {bookable
+                      ? <>Book now <i className="bi bi-arrow-right"></i></>
+                      : <>Read more <i className="bi bi-arrow-right"></i></>}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
 

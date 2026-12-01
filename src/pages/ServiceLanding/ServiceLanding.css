@@ -361,3 +361,58 @@
 .sl-areas-all { margin: 26px 0 0; font-weight: 600; }
 .sl-areas-all a { color: var(--sl-accent, var(--brand-strong)); text-decoration: none; }
 .sl-areas-all a:hover { text-decoration: underline; }
+
+/* ── Coming soon ──────────────────────────────────────────
+   Replaces the booking form on a service the manifest has disabled. The rest
+   of the page is untouched: copy, "what's included" and FAQs all stay, because
+   the page keeps its sitemap entry and its ranking (SITE-CHANGES.md item 21).
+   No email capture here — we have nowhere to send it. */
+.sl-soon { padding: 20px 22px 24px; }
+
+.sl-soon-lead {
+  margin: 0 0 18px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.sl-soon-alt {
+  padding-top: 16px;
+  border-top: 1px solid rgba(var(--black-rgb), 0.08);
+}
+
+.sl-soon-alt > span {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.sl-soon-alt ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-soon-alt a {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid rgba(var(--black-rgb), 0.12);
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.sl-soon-alt a:hover {
+  border-color: var(--brand);
+  background: rgba(var(--black-rgb), 0.03);
+}
