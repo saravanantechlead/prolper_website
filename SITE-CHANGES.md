@@ -2,7 +2,7 @@
 
 A running record of what changed on www.prolper.com, when, and why — plus what is still open and who owns it. Written to keep the SEO audit follow-up on track.
 
-- **Branch:** `v3` (pushed to `origin/v3`). `main` has **not** been updated with any of this yet.
+- **Branch:** `v3` (pushed to `origin/v3`). **18 December 2026: `main` was fast-forwarded to `v3`**, so both now point at the same commit and a fresh clone lands on the real site.
 - **Hosting:** Firebase Hosting, project `prolper-apps`
 - **Period covered:** 11 September – 3 October 2026
 - **Times** are IST (UTC+05:30), taken from the git history.
@@ -152,6 +152,17 @@ Added to `LOCAL_SERVICE_IDS` so it gets area pages like the rest. Two services a
 The photo came from Unsplash and was self-hosted the same way as the rest (see `aef9465`): downloaded, resized to 800×533 to match the set, `cwebp -q 80`, 64 KB. Remember `public/` is served `immutable` for a year — replacing it later needs a new filename, not an overwrite.
 
 **`check-services.mjs` was re-tuned to match.** A disabled service is now a warning, not a build failure — it is a handled state. What still fails the build: a service on the site that is missing from the manifest entirely, a landing page with no `RICH` copy, an alias block for a service no longer in `SERVICES`, an autotype phrase matching nothing at all, and `NOT_OFFERED` naming a service that is both enabled *and* has a page. That last one is deliberately conditional — see item 23.
+
+### Thursday 18 December 2026 — wind-down: branch and handover
+
+No change to the site itself. Prolper was wound down, and this commit is about leaving the repository in a state someone can pick up cold.
+
+| Change | Detail |
+|---|---|
+| **`main` moved** | `main` was 58 commits behind and last touched 24 July 2026, so anyone cloning this repo landed on the pre-SEO site. Fast-forwarded to `v3`; nothing was overwritten. `v3` still exists and points at the same commit. |
+| **`HANDOVER.md` added** | A system-wide handover note, identical in all four Prolper repos. Covers the Firebase projects, the two-repos-one-project deploy trap, the Cloud Run 20-container cap, which Firestore documents behave like code, and the open security debt. |
+
+The website-specific traps it repeats, because they cost time to rediscover: `serviceStatus.generated.js` is baked at build time so a manifest change does not reach pre-rendered HTML until `npm run gen:service-status` runs; the icon-font checker reads `bi-` tokens inside comments; `public/` is served `immutable` for a year; and the hardcoded `SERVICES` list in `siteContent.js` still overclaims the catalogue (item in section 6).
 
 ---
 
