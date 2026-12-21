@@ -118,13 +118,21 @@ the 3 `adminStats*` functions.
 A Firestore wildcard **can occupy a collection segment** (`{coll}/{docId}`),
 which is what made that possible.
 
-### `onTopLevelWritten` — built, committed, NEVER deployed
+### `onTopLevelWritten` — live and proven on DEV, deliberately not in prod
 
-A single wildcard trigger intended to replace six per-collection triggers. It
-exists in `functions/src/index.ts` and is **parked**. It was never deployed to
-any environment and the cutover was never performed. It is inert even if
-deployed by accident: it reads `config/dispatcher.topLevelEnabled`, that
-document does not exist in production, and the flag **fails closed**.
+A single wildcard trigger that replaces six per-collection triggers.
+
+**Dev (`prolper-apps-testing-b4add`) is cut over, as of 21 December 2026.**
+`onTopLevelWritten` is deployed there, the six originals are deleted,
+`config/dispatcher.topLevelEnabled` is `true`, and the probe confirmed all six
+routes fire with the right event narrowing — `businessNotifications` once on
+create despite two writes, `chats` once on update only.
+
+**Production still runs the six originals, on purpose.** `onTopLevelWritten` is
+not deployed to `prolper-apps`, `config/dispatcher` does not exist there, and
+the flag **fails closed**, so even an accidental deploy routes nothing. The
+prod cutover deletes six working triggers on a system that stays online for
+months unmaintained, to buy quota headroom a wound-down product will not use.
 
 Full runbook, including why the deploy order matters and how to roll back:
 `prolper_business_app/docs/TOP_LEVEL_DISPATCHER.md`.
