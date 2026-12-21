@@ -220,6 +220,16 @@ derive from it. Four services were bookable at the end; that copy says more.
 commit.** That file also carries hard-won lessons — read it before editing the
 site.
 
+**The `businessUsers` list rule is open in production ON PURPOSE. Do not
+close it.** The live ruleset serves
+`allow list: if isAuthed() || request.query.limit <= 1`, deployed 4 December
+2026 alongside a login fix. It looks like a loose end and it is not: **closing
+it breaks login for every user on a build already installed.** The fix ships in
+the app, and the customer app cannot be force-updated (see above), so there is
+no way to clear those builds. The rule can only be closed after an app release
+has gone out and old installs have drained — which, with the product wound
+down, means not at all. Leave it.
+
 **Both Flutter repos gitignore `*.md`.** `prolper_business_app/.gitignore`
 (line 57) and `prolper_customer_app/.gitignore` (line 55) both ignore every
 markdown file. The documentation under `docs/` is tracked only because it was
@@ -243,16 +253,10 @@ Nothing below was resolved. Listed worst first.
    changes hands.
 2. **The `playstoretesting@prolper.com` account has a weak, widely-known
    password** and was never changed. Rotate or delete the account.
-3. **The `businessUsers` Firestore list rule is open in production.** The live
-   ruleset serves `allow list: if isAuthed() || request.query.limit <= 1`,
-   deployed 4 December 2026 as a temporary measure for a login fix, intended to
-   close 8 December. It was still open on 18 December. Closing it breaks login
-   on builds already installed, and the customer app cannot be force-updated
-   (see §5) — so this needs a deliberate decision, not a quiet revert.
-4. **`nudgeCustomerToAcceptQuote` is live** despite its comment (see §3).
-5. **No quota alert was ever configured.** An alert at 80% of
+3. **`nudgeCustomerToAcceptQuote` is live** despite its comment (see §3).
+4. **No quota alert was ever configured.** An alert at 80% of
    `cpu_allocation` (16,000 mCPU) would have given warning before both outages.
-6. **`getProviderStats` has a known caching problem** that was never fixed.
+5. **`getProviderStats` has a known caching problem** that was never fixed.
 
 ---
 
