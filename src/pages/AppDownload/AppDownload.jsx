@@ -142,8 +142,8 @@ const AppDownload = ({ appType = "customer" }) => {
               </div>
             </div>
             <p className="ad-card-desc">
-              Book local professionals for handyman, cleaning, painting,
-              pet care and more, all in one tap.
+              Book local cleaners for your home, condo, rental or office,
+              all in one tap.
             </p>
             {qrLoading ? (
               <div className="ad-qr-wrap"><div className="ad-qr-spinner ad-qr-spinner-teal" /></div>

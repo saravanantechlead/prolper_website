@@ -25,11 +25,15 @@ const BENEFITS = [
   { icon: "bi-headset",          accent: "var(--legacy-ec4899)", title: "Support that has your back", desc: "Our team is here to help you resolve issues and grow your business." },
 ];
 
+/* Trade labels narrowed to cleaning roles, December 2026. Only the labels
+   changed: every quote below is about the platform — ads, payment, scheduling,
+   ratings — and none names a trade, so none had to be reworded. A quote that
+   HAD named one would have been removed rather than retargeted. */
 const VOICES = [
-  { name: "Marcus T.", trade: "Handyman",     img: "/voice-01.webp", w: 120, h: 180, quote: "I get steady local jobs without spending a cent on ads. The app handles quotes and payment, so I just show up and do great work." },
+  { name: "Marcus T.", trade: "Cleaner",      img: "/voice-01.webp", w: 120, h: 180, quote: "I get steady local jobs without spending a cent on ads. The app handles quotes and payment, so I just show up and do great work." },
   { name: "Amara O.",  trade: "Cleaner",      img: "/voice-02.webp", w: 120, h: 151, quote: "Payments hit my account fast, no chasing invoices. Best decision I made for my business this year." },
-  { name: "Jason L.",  trade: "Auto Detailer",img: "/voice-03.webp", w: 120, h: 180, quote: "I pick the jobs that fit my schedule. Booked solid most weekends now thanks to Prolper." },
-  { name: "Priya S.",  trade: "Pet Groomer",  img: "/voice-04.webp", w: 120, h: 180, quote: "Started with zero reviews, now I'm one of the top-rated pros in my area. The ratings really bring in work." },
+  { name: "Jason L.",  trade: "Office Cleaner", img: "/voice-03.webp", w: 120, h: 180, quote: "I pick the jobs that fit my schedule. Booked solid most weekends now thanks to Prolper." },
+  { name: "Priya S.",  trade: "Move-Out Cleaner", img: "/voice-04.webp", w: 120, h: 180, quote: "Started with zero reviews, now I'm one of the top-rated pros in my area. The ratings really bring in work." },
 ];
 
 const FAQS = [

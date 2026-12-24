@@ -144,15 +144,13 @@ function isMorningBlocked(dateStr) {
   return picked.getTime() === tomorrow.getTime() && now.getHours() >= 12;
 }
 
+/* Narrowed to Cleaning, December 2026. Keyed by service id, so entries for
+   withdrawn services were already unreachable — removed so the next person to
+   read this file sees what Prolper sells, not what it used to. */
 const DETAIL_HINTS = {
-  handyman: "wall mounting, door installation, furniture assembly",
-  painting: "a room repaint, wall touch-ups, exterior painting",
-  cleaning: "deep clean, move-out clean, carpet or window cleaning",
-  "car-detailing": "interior clean, exterior wash, wax & polish",
-  "pet-care": "grooming, dog walking, pet sitting",
-  "cpa-services": "tax filing, bookkeeping, financial planning",
-  tutor: "subject, grade level, and goals",
-  "fitness-coach": "weight loss, strength training, meal plan",
+  cleaning:
+    "deep clean, move-out clean, carpet or window cleaning, office or " +
+    "commercial space",
 };
 
 const STEP_META = [
@@ -1064,8 +1062,8 @@ function PhotoGrid({ photos, onAdd, onRemove, lead }) {
 /* `as` carries the heading level because this flow renders in two places. On
    /book it is the page, so its step title is the h1. Embedded in a service
    page it sits under that page's own h1, and a second h1 there left every
-   city page announcing both "Handyman in Guelph" and "Where and when?" as
-   top-level headings. */
+   city page announcing both the service heading ("Cleaning in Guelph") and
+   "Where and when?" as top-level headings. */
 function StepShell({ icon, title, sub, children, as = "h1" }) {
   /* Assigned rather than destructured under an alias: this config has no
      eslint-plugin-react, so JSX use does not count as a read and only

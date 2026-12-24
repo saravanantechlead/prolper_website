@@ -30,8 +30,8 @@ const Home = () => {
   return (
     <div className="nh-page">
       <Seo
-        title="Book Local Pros in Mississauga | Handyman, Cleaning, Painting | Prolper"
-        description="Book rated local pros in Mississauga: handyman, cleaning, painting, pet care, tutoring and more. Upfront estimates, pay in-app."
+        title="Book Local Cleaners in Mississauga | House & Office Cleaning | Prolper"
+        description="Book rated local cleaners in Mississauga: house, condo, office, rental and commercial cleaning. Upfront estimates, pay in-app."
         path="/"
       />
       <HeroSection />

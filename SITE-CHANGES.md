@@ -166,6 +166,49 @@ The website-specific traps it repeats, because they cost time to rediscover: `se
 
 ---
 
+### Friday 25 December 2026 — cleaning only, and a new contact number
+
+Two unrelated changes, shipped together.
+
+**Prolper now sells Cleaning and nothing else.** Requested by Shirish: *"remove
+anything else apart from cleaning from the website."* The eight other trades —
+handyman, painting, pest control, car detailing, pet care, CPA services, tutor,
+fitness coach — are gone from the site, not switched off.
+
+| Change | Detail |
+|---|---|
+| **`SERVICES` narrowed to one** | `siteContent.js` went from nine entries to Cleaning. `SERVICE_CONTENT`, `ALL_SERVICE_IDS` and `relatedServices()` all derive from it, so this one line is most of the switch. |
+| **`RICH` content deleted** | The eight per-service landing blocks in `services.js` (intro, what's included, FAQs) were removed. They were already unreachable — `SERVICE_CONTENT` iterates `SERVICES` — but a file that still holds a full Handyman page invites someone to re-add the service by accident. |
+| **Routes fell from ~100 to 15** | `ALL_ROUTES` is derived, so the sitemap, `llms.txt` and the pre-render list all shrank on their own. Verified: zero routes name a withdrawn service. |
+| **Per-area pages: 36 → 6** | `LOCAL_SERVICE_IDS` in `neighborhoods.js` is now `["cleaning"]`. Each id there is six neighbourhood URLs. |
+| **16 new 301s** | `/service/<withdrawn>` and `/service/<withdrawn>/**` → `/services`, in `firebase.json`. Without these, roughly 70 indexed URLs would have started returning the 404 page on the next deploy. |
+| **Search box retrained** | Aliases for the withdrawn trades deleted; the trades added to `NOT_OFFERED` so the answer is an explicit "we no longer offer painting" rather than a silent "no match". `AUTOTYPE_QUERIES` replaced with six cleaning phrases — every one verified to resolve. |
+| **Floor care added** | `polish`, `wax`, `buffing`, `strip and wax`, `tile and grout` are now Cleaning aliases, and deliberately kept OUT of `NOT_OFFERED`: they are commercial cleaning jobs. `coach` is out for the same reason — a coach house is a property type here. |
+| **Property types** | `rental property`, `turnover`, `commercial space` aliased, to match the five options now on the app's home screen (condo/apartment, house, rental property, office, commercial space). |
+| **Chat assistant** | Its service list is built from `ALL_SERVICE_IDS`, so it corrected itself. Its hardcoded prose did not: the "Prolper does NOT do…" rule now names the eight, and says *no longer* rather than *not yet* — they were bookable before, and a returning customer will know. |
+| **Copy** | Home, ExploreServices, Locations and AppDownload meta and body text; `PlatformSection`, `GetAppSection`, `ServiceSearch` popular chips, `BookingFlow` detail hints. |
+| **Testimonials** | Four of the six homepage reviews were **removed, not reworded**: their quoted text named a trade (flat-pack wardrobes, a painter, a dog groom, a vetted detailer). Retargeting a sentence attributed to a named customer invents a testimonial that person never gave. The two left describe the platform, so only a service label changed. On `/become-a-provider` the reverse applied — every quote there is about ads, payment and scheduling, so only the `trade` labels changed. **Two homepage reviews is thin; replace with real cleaning reviews.** See item 17. |
+
+**`serviceStatus.generated.js` was stale, and this is the proof the generator
+matters.** It still listed `cleaning, handyman, painting, pest-control` from 1
+December. `check-services.mjs` reports the live manifest has **139 services, 1
+enabled** — the backend had already been cleaning-only for some time, and only
+the build-time snapshot disagreed. Regenerated.
+
+**The contact number changed to (647) 460-0115**, from (226) 971-2195.
+
+It was in five places behind a code comment reading *"if one changes, change
+all three"* — and there were four, not three. The comment is now a module:
+`src/data/contact.js` is the single source, `Contact.jsx` and
+`ContactSection.jsx` import from it (ContactSection could not import from
+Contact.jsx — Contact.jsx renders it, so the import would be circular), and the
+two Organization schema blocks in `index.html`, which cannot import a JS
+constant, are checked by a new `npm run check:contact` wired into
+`build:prod`. It also fails on the retired number appearing anywhere in
+`index.html`, so an old branch cannot quietly reintroduce it.
+
+---
+
 ## 3. What is live now
 
 **Pages**
@@ -258,22 +301,22 @@ This is expected. `lastmod` comes from the latest commit, so commit the regenera
 | 6 | **Backlink list and disavow file** | MindHawks | They have the tool data; the report did not include the domains. |
 | 7 | **Blog content** and posting schedule | MindHawks | The page is ready. Individual post pages need an authoring decision first. |
 | 8 | ~~**Team page**~~ | Prolper | **Decided 16 Sept: not building it.** Trust on a marketplace comes from pro ratings, not a staff page. |
-| 9 | **Phone number in the header** (tap to call) | Dev | Ready to build; the number is (226) 971-2195. |
+| 9 | **Phone number in the header** (tap to call) | Dev | Ready to build. The number is **(647) 460-0115** as of 25 Dec 2026 — import it from `src/data/contact.js`, never retype it. |
 | 10 | **Pre-render `/legal/*` and `/privacy-policy`** | Dev | Their content comes from Firestore at runtime, so crawlers see nothing. It needs to be moved into the build. |
 | 11 | **Per-page CSS on the homepage** (~58 KB unused) | Dev | Optional. Could cause a brief flash of unstyled content when navigating within the site. |
-| 12 | **City pages for CPA, Tutor, Fitness Coach** (75 pages) | Decision | Risks thin content. Build them only with MindHawks' keyword data. |
+| 12 | ~~**City pages for CPA, Tutor, Fitness Coach**~~ | — | **Closed 25 Dec 2026.** Those three services no longer exist on the site. |
 | 13 | **Merge `v3` into `main`** | Prolper | All of this work is on `v3` only. |
 | 14 | **App Check reCAPTCHA v3 secret** in the Firebase Console | Prolper | Live test showed a 403 on the token exchange and a 401 from Gemini, so the chat currently gives only its built-in FAQ answers. |
 | 15 | **`/faq` page** | Dev | The answers already exist in `src/data/faqAnswers.js`. Only the route and `FAQPage` structured data are missing. |
 | 16 | **Service thumbnails are about 10× too big** | Dev | The 8 `public/svc-*.webp` files total 544 KB but render in a 74 px box on `/services`. Re-exported at 160 px wide (2× for retina) they would be roughly 40 KB, with no visible change. Use new filenames when replacing them (lesson in section 7). |
-| 17 | **Are the homepage testimonials real customers?** | Prolper | The six reviews use stock photos, and one photo appears as "Sarah M., Mississauga" on the homepage and as "Priya S., Pet Groomer" on `/become-a-provider`. Until this is confirmed, `aggregateRating` stays out of the structured data on purpose. |
+| 17 | **Are the homepage testimonials real customers?** | Prolper | **More urgent since 25 Dec 2026.** Four of the six were removed with the cleaning-only narrowing, leaving two. They use stock photos, and one photo appears as "Sarah M., Mississauga" on the homepage and again on `/become-a-provider`. Until this is confirmed, `aggregateRating` stays out of the structured data on purpose. Two generic reviews is thin — real cleaning reviews are needed before relaunch. |
 | 18 | **"Background checked" wording** in MindHawks' draft Business Profile copy | Prolper | Appears five times, including the public description. Confirm what provider screening covers; if it is ID and credential checks, the word is "verified". |
 | 19 | **Check for an existing Prolper Business Profile** before one is created | MindHawks | A duplicate listing splits reviews and is hard to undo. |
 | 20 | **Mobile Lighthouse run in an incognito window** | Prolper | The 16 Sept runs warned about stored IndexedDB data and possibly incomplete results. A cold run is what an auditor will see. |
-| 21 | **5 of the 8 services on the site cannot be booked** | Decision | `services_manifest` enables only handyman, painting, cleaning and pest-control. Car detailing, pet care, CPA services, tutor and fitness coach are `enabled: false`, so their pages rank and then dead-end. **Handled, not resolved:** as of 1 December the site shows these as "coming soon" rather than offering a booking, and keeps their pages, rankings and sitemap entries. The business question stands — re-enable them in the admin panel, or accept them staying dark. No deploy is blocked either way. Item 12 (city pages for CPA, Tutor, Fitness Coach) should wait on the answer. |
-| 22 | **Pest Control is bookable but has no page** | Dev + Decision | Enabled in the manifest and absent from the site. Needs an entry in `SERVICES`, a `RICH` block (intro, what's included, FAQs), a `svc-pest-control.webp` image and search aliases before it can ship — the check warns rather than fails for this reason. |
-| 23 | **`NOT_OFFERED` blocks the one service we do sell** | Dev | `"pest control"` is in the `NOT_OFFERED` list in `serviceSearch.js`, which is checked before the alias scan, so the hero search answers "no match" for it. Remove the term as part of item 22; removing it before the page exists would route the customer nowhere, so the check warns rather than fails while Pest Control has no page, and fails once it does. |
-| 24 | **Only 3 hero phrases are live** | Copy | `AUTOTYPE_QUERIES` has eight phrases; five point at disabled services and are now filtered out at runtime, so the typewriter cycles just "fix my furniture", "paint my bedroom" and "deep clean my house". It works, but it repeats quickly. Worth adding two or three more for handyman, painting and cleaning. The check warns below three. |
+| 21 | ~~**5 of the 8 services on the site cannot be booked**~~ | — | **Closed 25 Dec 2026** by the cleaning-only narrowing. The site now offers exactly what the manifest enables: one service. |
+| 22 | ~~**Pest Control is bookable but has no page**~~ | — | **Closed 25 Dec 2026.** Pest Control was withdrawn; it is in `NOT_OFFERED` again. |
+| 23 | ~~**`NOT_OFFERED` blocks the one service we do sell**~~ | — | **Closed 25 Dec 2026.** `"pest control"` belongs in `NOT_OFFERED` again now that nothing routes it. The rule that settles both directions is written at the list: add on withdrawal, remove on launch, never the other way round. |
+| 24 | ~~**Only 3 hero phrases are live**~~ | — | **Closed 25 Dec 2026.** `AUTOTYPE_QUERIES` is six cleaning phrases, each verified to resolve against `matchServices()`. |
 
 **Decisions recorded 16 Sept** (sent to MindHawks in the audit response, `~/Desktop/Prolper/Prolper-Audit-Response.pdf`)
 - **Team page:** not building it.
@@ -330,3 +373,43 @@ Rewriting a CRLF file with a tool that writes LF turns a three-line change into 
 ```
 grep -c $'\r' <file>
 ```
+
+**A comment is not a constraint.**
+The phone number lived in five places behind a comment saying *"if one changes,
+change all three"* — and there were four, not three. It was right when written
+and wrong by the time it mattered. Two of the copies became real imports; the
+one that genuinely cannot import (static HTML) got a build check instead.
+Where a duplicate is unavoidable, the guard is a script, not a sentence.
+
+**Derived lists do the work; hardcoded prose does not.**
+Narrowing `SERVICES` to one entry automatically fixed the category grid, the
+sitemap, the pre-render list, `llms.txt`, the related-services links and the
+chat assistant's service list — all of them derive from it. What it did not
+touch was every sentence a human had typed: meta descriptions, hero chips,
+section leads, the assistant's own rules. After a change like this, grep for
+the old names rather than trusting the data layer to have covered it.
+
+**Withdrawing a service is not the same as never having offered it.**
+"We don't offer painting yet" is wrong for something that was bookable last
+month, and a returning customer notices. Both the search box and the chat
+assistant now distinguish the two cases explicitly.
+
+**Don't reword a testimonial to fit a new business.**
+Four homepage reviews named a trade we no longer sell. Rewriting "the painter I
+picked" into "the cleaner I picked" would have invented a sentence a named
+person never said. They were removed. The provider quotes on
+`/become-a-provider` were kept because every one of them is about the platform —
+ads, payment, scheduling, ratings — and only the trade labels had to change.
+The test is whether the quoted words change, not whether the label does.
+
+**Deleting a service deletes its URLs, and Google already has them.**
+Eight services across service, city and neighbourhood tiers was roughly 70
+indexed URLs. The data change silently stops generating them; nothing warns
+that they are about to start 404ing. The 301s are part of the same change, not
+a follow-up.
+
+**`serviceStatus.generated.js` drifts silently.**
+It was three weeks stale and listed four enabled services when the manifest had
+one. Nothing breaks visibly — pre-rendered pages just describe a catalogue that
+no longer exists. `npm run gen:service-status` is in `build:prod`, so a real
+production build fixes it; a plain `vite build` does not.

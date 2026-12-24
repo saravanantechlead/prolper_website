@@ -34,7 +34,7 @@ const VARIANTS = {
     label: "For customers",
     badgeIcon: "bi-person-fill",
     title: "Looking for a service?",
-    lead: "Book local professionals in minutes. Handyman, cleaning, painting, pet care and more, all on Prolper.",
+    lead: "Book a local cleaner in minutes. Homes, condos, rentals, offices and commercial space, all on Prolper.",
     appImg: customerAppImg,
     icon: CUSTOMER_ICON,
     iconSrcSet: CUSTOMER_ICON_SRCSET,

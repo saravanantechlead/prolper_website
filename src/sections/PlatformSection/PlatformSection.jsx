@@ -7,7 +7,7 @@ const APPS = [
     badge:        "For Customers",
     icon:         "bi-person-fill",
     title:        "Looking for a Service?",
-    desc:         "Book local professionals in minutes. Handyman, cleaning, painting, pet care and more — all on Prolper.",
+    desc:         "Book a local cleaner in minutes. Homes, condos, rentals, offices and commercial space — all on Prolper.",
     accent:       "var(--brand)",
     accentBg:     "rgba(var(--brand-rgb),0.12)",
     accentBorder: "rgba(var(--brand-rgb),0.28)",

@@ -1,14 +1,19 @@
 /* ──────────────────────────────────────────────────────────
    Search intelligence for the hero search bar.
 
-   Maps free-text / problem-style queries ("mount my TV", "paint my
-   bedroom") to one of the 8 launched services, so the hero search can
-   suggest the right service and route to its page.
+   Maps free-text / problem-style queries ("deep clean my condo", "move-out
+   clean") to a launched service, so the hero search can suggest the right
+   service and route to its page.
 
-   Only add aliases for work we ACTUALLY sell. Suggesting Handyman for
+   Narrowed to Cleaning in December 2026. matchServices() iterates SERVICES,
+   so aliases for a delisted service were already inert — they are deleted
+   anyway, because a list that still knows forty words for "painting" reads
+   as a service merely switched off rather than one withdrawn.
+
+   Only add aliases for work we ACTUALLY sell. Suggesting a service for
    "fridge not cooling" or "leaky tap" sends the customer down a booking
-   funnel for appliance repair or plumbing, which no Prolper pro offers —
-   an honest "No exact match. Browse all services" is the better outcome.
+   funnel no Prolper pro can fulfil — an honest "No exact match" is the
+   better outcome.
    Reuses the shared SERVICES list (id, name, icon, accent).
    ────────────────────────────────────────────────────────── */
 import { SERVICES } from "./siteContent.js";
@@ -16,31 +21,6 @@ import { SERVICES } from "./siteContent.js";
 /* Keyword aliases per service — lowercase, matched as substrings against the
    query. Keep these to the everyday words customers actually type. */
 export const SERVICE_ALIASES = {
-  handyman: [
-    "handyman", "handy man", "tv mount", "mount tv", "mount", "shelf",
-    "shelves", "assemble", "assembly", "ikea", "furniture", "door", "lock",
-    "drywall", "hole", "hang", "picture", "fixture", "odd job", "odd jobs",
-    "home repair", "small repair", "flat pack", "flatpack", "wardrobe", "bed frame",
-    "curtain", "blind", "blinds", "towel rail", "handrail", "baseboard", "caulking",
-    "weather strip", "cabinet door", "hinge", "handle", "bracket", "anchor",
-  ],
-  painting: [
-    "paint", "painting", "painter", "repaint", "wall colour", "wall color",
-    "accent wall", "primer", "trim", "ceiling", "cabinet paint",
-    "interior painting", "exterior painting", "wall painting", "room painting",
-    "touch up", "touch-up", "feature wall", "baseboards", "stain", "varnish",
-    "peeling", "scuff", "patch and paint",
-  ],
-  "pest-control": [
-    "pest", "pests", "pest control", "exterminator", "extermination",
-    "ant", "ants", "cockroach", "cockroaches", "roach", "roaches",
-    "mouse", "mice", "rat", "rats", "rodent", "rodents", "vermin",
-    "wasp", "wasps", "hornet", "hornets", "nest", "bee removal",
-    "bed bug", "bed bugs", "bedbug", "bedbugs", "flea", "fleas",
-    "spider", "spiders", "silverfish", "earwig", "centipede",
-    "infestation", "fumigation", "exterminate", "bug", "bugs", "insect",
-    "insects", "termite", "termites",
-  ],
   cleaning: [
     "clean", "cleaning", "cleaner", "deep clean", "house clean", "maid",
     "move out", "move-out", "move in", "carpet", "window clean", "office clean",
@@ -48,49 +28,47 @@ export const SERVICE_ALIASES = {
     "recurring clean", "weekly clean", "biweekly", "airbnb", "end of tenancy",
     "post construction", "oven clean", "bathroom clean", "kitchen clean",
     "apartment clean", "condo clean", "declutter",
-  ],
-  "car-detailing": [
-    "car", "detail", "detailing", "auto", "vehicle", "wash", "polish", "wax",
-    "interior clean", "vacuum car", "shampoo seats", "mobile detailing",
-    "full detail", "paint correction", "ceramic coating", "engine bay",
-    "headlight restoration", "pet hair", "odour", "odor", "car wash",
-    "steam clean car", "leather seats",
-  ],
-  "pet-care": [
-    "pet", "dog", "cat", "grooming", "groom", "walk", "walking", "sitting",
-    "sitter", "boarding", "bath", "dog walking", "dog walker", "puppy",
-    "nail trim", "de-shedding", "deshedding", "mobile grooming", "cat sitting",
-    "drop in visit", "pet taxi", "feeding", "litter",
-  ],
-  "cpa-services": [
-    "cpa", "accountant", "accounting", "tax", "taxes", "tax filing",
-    "bookkeeping", "payroll", "financial", "gst", "hst", "invoice",
-    "t1", "t2", "t4", "cra tax", "self employed", "sole proprietor", "incorporation",
-    "corporate tax", "personal tax", "tax return", "year end", "audit",
-    "small business accounting", "rrsp",
-  ],
-  tutor: [
-    "tutor", "tutoring", "lesson", "teacher", "math", "science", "english",
-    "homework", "exam", "study", "student", "grade", "esl", "french",
-    "physics", "chemistry", "biology", "calculus", "algebra", "reading",
-    "writing", "ielts", "university", "college", "elementary",
-    "high school", "online tutor", "exam prep",
-  ],
-  "fitness-coach": [
-    "fitness", "trainer", "personal trainer", "coach", "gym", "workout",
-    "weight loss", "strength", "meal plan", "training", "bootcamp",
-    "at home workout", "mobility", "rehab", "postnatal", "senior fitness",
-    "muscle", "toning", "cardio", "nutrition", "online coaching",
+    /* Floor care — commercial cleaning work, and the words customers use for
+       it. These are the counterpart to "polish"/"wax" being kept OUT of
+       NOT_OFFERED: excluded there AND unaliased here, the query would have
+       fallen through to "no match" for a job we do sell. */
+    "floor", "floors", "floor clean", "polish", "floor polish", "wax",
+    "floor wax", "buffing", "strip and wax", "tile and grout", "grout",
+    /* Property types offered on the app home screen; the two must agree. */
+    "rental property", "turnover", "commercial clean", "commercial space",
   ],
 };
 
 /* Work we explicitly do NOT sell. Checked before the alias scan, so a query
    naming one of these returns no match no matter what aliases exist — the
    customer gets "Browse all services" instead of being funnelled into a
-   Handyman booking no pro can fulfil. Defence-in-depth: it also stops a future
+   booking no pro can fulfil. Defence-in-depth: it also stops a future
    broad alias from silently reopening this. Word-boundary matched, so "oven"
-   is absent on purpose ("clean my oven" is a legitimate Cleaning job). */
+   is absent on purpose ("clean my oven" is a legitimate Cleaning job).
+
+   The eight trades withdrawn in December 2026 are listed here deliberately.
+   Deleting their aliases alone would already yield "no match", but saying it
+   outright is the difference between a search that looks broken and one that
+   answers the question. Carpet, window and oven stay OFF this list: they are
+   cleaning jobs, not the withdrawn trades. */
 export const NOT_OFFERED = [
+  /* Withdrawn December 2026 — see SITE-CHANGES.md. */
+  "handyman", "handy man", "tv mount", "mount tv", "furniture assembly",
+  "ikea", "flat pack", "flatpack", "drywall", "odd job", "odd jobs",
+  "paint", "painting", "painter", "repaint", "primer", "varnish",
+  "pest", "pest control", "exterminator", "ant", "ants", "cockroach",
+  "roach", "roaches", "mice", "rodent", "wasp", "wasps", "bed bug",
+  "bed bugs", "infestation", "termite", "termites",
+  /* "polish" and "wax" are deliberately absent: floor polishing and waxing
+     are commercial CLEANING jobs, and listing them would reject a query we
+     can actually serve. Same reason "coach" is absent — a coach house is a
+     property type here, not a fitness query. */
+  "car detailing", "detailing", "detailer", "car wash",
+  "pet care", "grooming", "groomer", "dog walking", "dog walker", "pet sitting",
+  "cpa", "accountant", "accounting", "tax filing", "bookkeeping",
+  "tutor", "tutoring", "math tutor", "lessons",
+  "fitness", "personal trainer", "personal training",
+
   "appliance", "fridge", "refrigerator", "freezer", "washing machine",
   "dishwasher", "furnace", "hvac", "air conditioner", "air conditioning",
   "water heater", "plumber", "plumbing", "faucet", "toilet", "drain",
@@ -98,11 +76,12 @@ export const NOT_OFFERED = [
   "snow removal", "lawn", "landscaping", "mover", "movers", "locksmith",
   "mold", "asbestos",
 ];
-/* "pest control" and "exterminator" were here until the Pest Control page
-   shipped. NOT_OFFERED short-circuits the alias scan, so while they were
-   listed, searching for the one service we had newly enabled returned "we
-   don't offer that". They come out together with the page, never before it —
-   without somewhere to route, "no match" is the more honest answer. */
+/* "pest control" and "exterminator" came OUT of this list when the Pest
+   Control page shipped, and went back in when the service was withdrawn in
+   December 2026. The rule that drove both moves: NOT_OFFERED short-circuits
+   the alias scan, so a term belongs here exactly when nothing can route it.
+   Add on withdrawal, remove on launch — never the other way round, or the
+   one service you just enabled answers "we don't offer that". */
 
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const isNotOffered = (q) =>
@@ -111,15 +90,12 @@ const isNotOffered = (q) =>
 /* Cycling placeholder phrases for the typewriter animation — real,
    problem-style queries that each resolve to a service above. */
 export const AUTOTYPE_QUERIES = [
-  "fix my furniture",
-  "paint my bedroom",
   "deep clean my house",
-  "get rid of ants",
-  "detail my car",
-  "groom my dog",
-  "tax filing help",
-  "math tutor for my kid",
-  "personal trainer",
+  "clean my condo",
+  "move-out cleaning",
+  "office cleaning",
+  "airbnb turnover clean",
+  "weekly house cleaning",
 ];
 
 /* Return the services matching a query, best matches first.

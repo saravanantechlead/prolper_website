@@ -10,10 +10,7 @@
    ────────────────────────────────────────────────────────── */
 
 export const ENABLED_IDS = [
-  "cleaning",
-  "handyman",
-  "painting",
-  "pest-control"
+  "cleaning"
 ];
 
-export const GENERATED_AT = "2026-12-01T22:07:55.860Z";
+export const GENERATED_AT = "2026-12-24T22:29:21.923Z";

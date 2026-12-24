@@ -6,7 +6,7 @@ import "./ServiceSearch.css";
 import { trackServiceSearched, trackCategoryOpened } from "../../analytics";
 
 /* Quick, tappable examples that seed the search and show how it works. */
-const POPULAR = ["Handyman", "House cleaning", "TV mounting", "Dog grooming", "Painting"];
+const POPULAR = ["House cleaning", "Deep clean", "Move-out clean", "Office cleaning", "Condo cleaning"];
 
 /*
  * Hero search bar with a typewriter placeholder. Typing a service name or a

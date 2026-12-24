@@ -218,7 +218,7 @@ export function answerFromFaq(text, remote = []) {
   }
 
   // 2. Asked about work we don't sell? Say so outright. Falling through to a
-  //    generic answer here is how a customer ends up booking a Handyman for a
+  //    generic answer here is how a customer ends up booking a cleaner for a
   //    burst pipe, which is the exact failure we removed from the search box.
   // Term -> the category a customer would recognise, so we say "we don't offer
   // appliance repair" rather than the literal "we don't offer fridge".
@@ -235,13 +235,52 @@ export function answerFromFaq(text, remote = []) {
     locksmith: "locksmithing", "pest control": "pest control", exterminator: "pest control",
     mold: "mould remediation", asbestos: "asbestos removal",
     lawn: "lawn care", landscaping: "landscaping", "snow removal": "snow removal",
+
+    /* Withdrawn December 2026. Labelled so the reply reads as a category
+       ("we no longer offer painting") rather than echoing the customer's
+       word back at them ("we no longer offer varnish"). */
+    handyman: "handyman work", "handy man": "handyman work",
+    "tv mount": "handyman work", "mount tv": "handyman work",
+    "furniture assembly": "furniture assembly", ikea: "furniture assembly",
+    "flat pack": "furniture assembly", flatpack: "furniture assembly",
+    drywall: "handyman work", "odd job": "handyman work", "odd jobs": "handyman work",
+    paint: "painting", painting: "painting", painter: "painting",
+    repaint: "painting", primer: "painting", varnish: "painting",
+    pest: "pest control", ant: "pest control", ants: "pest control",
+    cockroach: "pest control", roach: "pest control", roaches: "pest control",
+    mice: "pest control", rodent: "pest control", wasp: "pest control",
+    wasps: "pest control", "bed bug": "pest control", "bed bugs": "pest control",
+    infestation: "pest control", termite: "pest control", termites: "pest control",
+    "car detailing": "car detailing", detailing: "car detailing",
+    detailer: "car detailing", "car wash": "car detailing",
+    "pet care": "pet care", grooming: "pet grooming", groomer: "pet grooming",
+    "dog walking": "pet care", "dog walker": "pet care", "pet sitting": "pet care",
+    cpa: "accounting", accountant: "accounting", accounting: "accounting",
+    "tax filing": "accounting", bookkeeping: "accounting",
+    tutor: "tutoring", tutoring: "tutoring", "math tutor": "tutoring",
+    lessons: "tutoring",
+    fitness: "fitness coaching", "personal trainer": "fitness coaching",
+    "personal training": "fitness coaching",
   };
+
+  /* Services Prolper USED to sell. "We don't offer it yet" is wrong for these
+     — it was bookable, and a customer who used it before will notice. They
+     get "no longer" instead. */
+  const WITHDRAWN = new Set([
+    "handyman work", "furniture assembly", "painting", "pest control",
+    "car detailing", "pet care", "pet grooming", "accounting", "tutoring",
+    "fitness coaching",
+  ]);
   const notSold = NOT_OFFERED.find((t) =>
     new RegExp(`(^|[^a-z])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z])`).test(q.toLowerCase())
   );
   if (notSold) {
+    const label = NOT_SOLD_LABEL[notSold] || notSold;
+    const a = WITHDRAWN.has(label)
+      ? `We no longer offer ${label} on Prolper — sorry. Prolper is now cleaning only, across ${SERVICE_AREA_LABEL}.`
+      : `We don't offer ${label} on Prolper yet — sorry. Here's everything we do cover across ${SERVICE_AREA_LABEL}.`;
     return {
-      a: `We don't offer ${NOT_SOLD_LABEL[notSold] || notSold} on Prolper yet — sorry. Here's everything we do cover across ${SERVICE_AREA_LABEL}.`,
+      a,
       link: { label: "Browse all services", to: "/services" },
     };
   }

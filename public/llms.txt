@@ -8,15 +8,7 @@
 
 ## Services
 
-- [Handyman](https://www.prolper.com/service/handyman): Book a local handyman in Mississauga for repairs, furniture assembly, TV mounting and all the odd jobs on your list.
-- [Painting](https://www.prolper.com/service/painting): Find a local painter in Mississauga for interior and exterior painting done clean.
 - [Cleaning](https://www.prolper.com/service/cleaning): Book house and office cleaning in Mississauga you can rely on.
-- [Pest Control](https://www.prolper.com/service/pest-control): Book pest control in Mississauga for ants, cockroaches, mice, wasps and more.
-- [Car Detailing](https://www.prolper.com/service/car-detailing): Book mobile car detailing in Mississauga — wash, polish and interior detailing that comes to you.
-- [Pet Care](https://www.prolper.com/service/pet-care): Find local pet care in Mississauga — grooming, sitting and dog walking from rated pet lovers.
-- [CPA Services](https://www.prolper.com/service/cpa-services): Connect with a local CPA in Mississauga for accounting, tax planning and filing.
-- [Tutor](https://www.prolper.com/service/tutor): Find a local tutor in Mississauga for academic and personal tutoring in any subject.
-- [Fitness Coach](https://www.prolper.com/service/fitness-coach): Book a personal trainer or fitness coach in Mississauga.
 
 ## Service area
 
@@ -24,7 +16,7 @@ Prolper serves Mississauga, including the neighbourhoods below.
 
 Each of these services has a per-city page at `/service/{service}/{city}`,
 for example https://www.prolper.com/service/cleaning/port-credit. Area pages exist for:
-handyman, painting, cleaning, pest-control, car-detailing, pet-care.
+cleaning.
 
 ## Key pages
 

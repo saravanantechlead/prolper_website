@@ -236,6 +236,86 @@
           "source": "/service/:svc/mississauga",
           "destination": "/service/:svc",
           "type": 301
+        },
+        {
+          "source": "/service/handyman",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/handyman/**",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/painting",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/painting/**",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/pest-control",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/pest-control/**",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/car-detailing",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/car-detailing/**",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/pet-care",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/pet-care/**",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/cpa-services",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/cpa-services/**",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/tutor",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/tutor/**",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/fitness-coach",
+          "destination": "/services",
+          "type": 301
+        },
+        {
+          "source": "/service/fitness-coach/**",
+          "destination": "/services",
+          "type": 301
         }
       ]
     }

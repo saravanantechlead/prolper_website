@@ -25,19 +25,19 @@ const SITE = "https://www.prolper.com";
  * Grouped by region rather than listed A-Z: 19 flat city names is a wall, and
  * the regions are how people here actually describe where they are.
  */
-/* All eight services, in the site's usual order, each marked with whether it
-   has per-area pages.
+/* Every service, each marked with whether it has per-area pages. Since the
+   December 2026 narrowing that is one service, Cleaning, and it does.
 
-   Every card lists all eight and every row reads the same: "Tutor in
-   Mississauga". A visitor on a city card wants to know what they can book
-   there, and all eight are bookable in every city we serve.
+   The list is still built rather than hardcoded, and the two branches below
+   are still here, because the shape is the point: a service either has
+   per-area pages (LOCAL_SERVICE_IDS → links to its city page) or does not
+   (→ links to its single page, which covers every city). Collapsing that to
+   the one case would have to be rebuilt the moment a second service returns.
 
-   The difference is only where the link goes. The five LOCAL_SERVICE_IDS link
-   to their city page; CPA, Tutor and Fitness Coach have no per-area pages
-   (delivered online or wherever suits), so they link to their one page, which
-   covers every city. An earlier version tagged those three "All areas" to
-   make that distinction visible — on a Mississauga card it read as an error,
-   and the distinction is one the visitor never needed. */
+   Historical note, since it is the kind of thing that gets re-litigated: an
+   earlier version tagged the no-per-area services "All areas" to make the
+   distinction visible. On a Mississauga card it read as an error, and it is a
+   distinction the visitor never needed. Don't re-add it. */
 const SERVICES = ALL_SERVICE_IDS.map((id) => ({
   ...SERVICE_CONTENT[id],
   local: LOCAL_SERVICE_IDS.includes(id),
@@ -75,7 +75,7 @@ const Locations = () => (
   <div className="lo-page">
     <Seo
       title={`Service Areas in ${SERVICE_AREA_SHORT} | Prolper`}
-      description={`Every part of ${SERVICE_AREA_LABEL} Prolper covers — all 8 services, from handyman and cleaning to tutoring, booked in minutes.`}
+      description={`Every part of ${SERVICE_AREA_LABEL} Prolper covers — house, condo, rental, office and commercial cleaning, booked in minutes.`}
       path="/locations"
       jsonLd={JSON_LD}
     />

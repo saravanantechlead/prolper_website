@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Swal from "sweetalert2";
 import "./ContactSection.css";
+import { EMAIL, PHONE_DISPLAY, LOCATION } from "../../data/contact.js";
 
 const ContactSection = () => {
   const [name, setName] = useState("");
@@ -65,15 +66,15 @@ const ContactSection = () => {
             <div className="nh-contact-info">
               <div className="nh-contact-row">
                 <div className="nh-contact-row-icon"><i className="bi bi-envelope-fill"></i></div>
-                <span>contact@prolper.com</span>
+                <span>{EMAIL}</span>
               </div>
               <div className="nh-contact-row">
                 <div className="nh-contact-row-icon"><i className="bi bi-telephone-fill"></i></div>
-                <span>(226) 971-2195</span>
+                <span>{PHONE_DISPLAY}</span>
               </div>
               <div className="nh-contact-row">
                 <div className="nh-contact-row-icon"><i className="bi bi-geo-alt-fill"></i></div>
-                <span>Guelph, Canada</span>
+                <span>{LOCATION}</span>
               </div>
             </div>
             <div className="nh-responds">

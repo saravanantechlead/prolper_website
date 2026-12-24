@@ -8,12 +8,12 @@ import "./Contact.css";
 
 const SITE = "https://www.prolper.com";
 
-/* The single source of truth for how to reach Prolper. These strings are
-   duplicated in the Organization schema in index.html and in the contact
-   section's own markup; if one changes, change all three. */
-export const EMAIL = "contact@prolper.com";
-export const PHONE_DISPLAY = "(226) 971-2195";
-export const PHONE_E164 = "+12269712195";
+/* Re-exported from data/contact.js, which is now the single source of truth.
+   They stay exported here so any existing import of
+   `{ EMAIL, PHONE_DISPLAY, PHONE_E164 } from "pages/Contact/Contact"` keeps
+   working; new code should import from data/contact.js directly. */
+import { EMAIL, PHONE_DISPLAY, PHONE_E164 } from "../../data/contact.js";
+export { EMAIL, PHONE_DISPLAY, PHONE_E164 } from "../../data/contact.js";
 
 /* /contact — the audit asked for a real page rather than only an anchor into
  * the home page's contact section. The form itself is <ContactSection />, not
