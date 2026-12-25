@@ -101,9 +101,57 @@ This is the single most important thing in this file. Most of the strange
 architecture exists because of it.
 
 `run.googleapis.com/cpu_allocation` on `prolper-apps` is **20,000 mCPU** in
-`us-central1` — the stock default, never raised. Its shape matters:
-`refreshInterval: "minute"`, `containerType: PROJECT`, `dimensions: ["region"]`.
-So it is a **per-minute budget, per region, across the whole project**.
+`us-central1`. Its shape matters: `refreshInterval: "minute"`,
+`containerType: PROJECT`, `dimensions: ["region"]`. So it is a **per-minute
+budget, per region, across the whole project**.
+
+#### READ THIS FIRST: the limit was cut 10x on 1 December 2026
+
+**This project held 200,000 mCPU — 200 vCPU — until 1 December 2026, and was
+reduced to 20,000 between 18:00 and 19:00 UTC that day.** Earlier revisions of
+this file called 20,000 "the stock default, never raised." That was wrong, and
+it sent at least one person down the wrong path.
+
+Verified 25 December 2026 from
+`serviceruntime.googleapis.com/quota/limit`, limit name
+`CpuAllocPerProjectRegion`, region `us-central1`: 200,000 every day from
+15 October (the edge of Monitoring retention) through 1 December 18:00 UTC,
+then 20,000 from 19:00 UTC onward. 49 daily points at the old value, 23 at the
+new one.
+
+The before/after is as clean as this kind of evidence gets:
+
+| Window | Limit | Container-start refusals |
+|---|---|---|
+| 24 Nov – 1 Dec 18:00 UTC | 200,000 mCPU | **0** |
+| 1 Dec 19:00 UTC – 9 Dec | 20,000 mCPU | **1,945** |
+
+Same code, same traffic, same architecture. Only the ceiling moved.
+
+**Nobody on this project did it.** There is no quota-change entry in the audit
+log, and zero admin-activity entries of any kind in that eight-hour window. It
+was applied from Google's side with no customer-visible record and no notice.
+
+It was not a change to Google's global default either. `gcloud alpha services
+quota list` now reports `defaultLimit` 20,000 for all 43 regions with
+`effectiveLimit` equal to it, so the 200,000 was a **project-specific override
+that was removed or expired**. Searching for a public announcement finds
+nothing, because the published default never changed — this project's override
+did.
+
+**What follows from this, and it matters more than anything else in §2:**
+
+1. **The architecture was never the problem.** The same ~82-service topology
+   ran for ten weeks under a 200 vCPU ceiling with zero refusals. The trigger
+   consolidation, the instance ceilings and the `cpu: 0.5` work are all
+   compensation for a 10x cut, not fixes for bad design. Keep them as hygiene;
+   do not read them as evidence the system was built wrong.
+2. **Restoring the limit is the highest-value action available**, and it needs
+   no code change. §6 carries the request to send, with the evidence.
+3. The `NOT_ENOUGH_USAGE_HISTORY` refusal on a self-service increase is
+   consistent with automated reclamation based on low usage: the same logic
+   that took the quota away blocks the self-service route to getting it back.
+   It needs a human.
 
 Three things about it are not obvious and were each measured on 24 December 2026:
 
@@ -184,14 +232,39 @@ Over a five-hour window on 24 December: median **2,000 mCPU (10%)**, mean 4,065,
 max 20,000. Fourteen minutes were at or above 90%; **one minute hit 100%**
 (09:27, during a voice call). Idle baseline is 1,000–2,000 mCPU.
 
-#### Raising the quota
+#### Getting the quota back
 
-A self-service increase was refused twice. As of 24 December the refusal reason
-is **`NOT_ENOUGH_USAGE_HISTORY`**, which is a different reason from the earlier
-"not eligible at this time" — it implies the request may succeed once usage
-accrues. **Re-request it.** It is by far the cheapest fix available and needs no
-code change. The Basic support plan cannot open a technical case; the remaining
+This is a **restoration**, not an increase, and asking for it the second way is
+much weaker. Self-service has refused twice; as of 24 December the reason is
+`NOT_ENOUGH_USAGE_HISTORY`. Basic support cannot open a technical case, so the
 routes are the Sales contact form, Billing support, or upgrading support tier.
+
+Send the facts, not a request for a favour:
+
+> This project held 200,000 mCPU for `run.googleapis.com/cpu_allocation` in
+> `us-central1` continuously through 1 December 2026, 18:00 UTC. It was reduced
+> to 20,000 between 18:00 and 19:00 UTC that day — a 10x reduction.
+>
+> No quota change was requested or made by any principal on this project. The
+> Cloud Audit Log contains no quota-change entry and no admin-activity entries
+> of any kind in that window.
+>
+> The reduction caused 1,945 Cloud Run container-start refusals in the seven
+> days following, against zero in the seven days preceding, with no change to
+> application code or traffic in that period. User-visible failures included a
+> customer's estimate acceptance failing with UNAVAILABLE after their deposit
+> had already been charged.
+>
+> Please restore the prior limit of 200,000 mCPU.
+
+Evidence to attach, all reproducible:
+
+- `serviceruntime.googleapis.com/quota/limit`, limit name
+  `CpuAllocPerProjectRegion`, `us-central1`, 15 October to date — shows the step
+  from 200,000 to 20,000.
+- The refusal counts above, from Cloud Logging, filtering
+  `textPayload=~"exceeded its quota limit" OR textPayload=~"aborted after waiting"`.
+- The empty audit log for 2026-12-01T15:00Z–23:00Z.
 
 ---
 
@@ -531,8 +604,11 @@ in this file; see `prolper_business_app/docs/API_KEYS_AND_CLIENT_SECRETS.md`.
    save it. An earlier revision of this file recommended exactly that, and
    was wrong.)*
 8. **Merge the duplicate `{coll}/{docId}` wildcard** (§3). Safe — triggers only.
-9. **Re-request the quota increase.** Now failing with
-   `NOT_ENOUGH_USAGE_HISTORY` rather than a flat refusal, so it may succeed.
+9. **Get the 200,000 mCPU quota restored. This is the single highest-value
+   item on this list and needs no code change.** The limit was cut 10x on
+   1 December 2026 from Google's side with no notice and no action on this
+   project; §2 has the evidence and the text to send. Everything else in this
+   section is compensation for that cut.
 10. **Grouping the 33 callables into ~6** is the big structural win and was
     **deliberately left unstarted**. It requires gated builds live on both
     stores, then a migration period that depends on users updating. Starting it
