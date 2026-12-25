@@ -204,6 +204,49 @@ six carry it as of 25 December.
 For a busy trigger, **lower `maxInstances` instead**. That bounds the worst case
 without destroying the concurrency that makes one container efficient.
 
+#### `maxInstances` cannot reserve capacity — only `minInstances` can
+
+This one is worth reading twice, because the code used to assert the opposite
+and it reads as obviously sensible.
+
+`runtime-options.ts` carried `PAYMENT_MAX_INSTANCES = 10` with the rationale
+that payment functions "must not be starved by background work competing for
+the same 20 vCPU, so they are allowed more than the global default."
+
+**That does not work.** `maxInstances` is a cap, not a floor. The quota is
+project-wide and first-come-first-served, so a higher ceiling on
+`acceptEstimate` reserves nothing for it — it only means that *if* it reaches
+the quota first, it may take more. Under contention it was exactly as exposed
+as everything else, while six functions could claim 60 vCPU of a 20 vCPU budget
+between them, starving the background work the comment blamed.
+
+Corrected 25 December 2026:
+
+| | Payment ceiling, worst case | Held permanently |
+|---|---|---|
+| Before | 6 × 10 = **60 vCPU** | 0 |
+| After | 6 × 4 = **24 vCPU** | **2 vCPU** |
+
+`PAYMENT_MAX_INSTANCES` is now **4** — still 320 concurrent requests per
+function at concurrency 80, far beyond any traffic seen here. And
+`PAYMENT_MIN_INSTANCES = 1` puts a **warm container** on `acceptEstimate` and
+`createPaymentIntent`, because a container that is already running cannot be
+refused a cold start. That refusal is the documented 4 December failure: an
+estimate acceptance returned `UNAVAILABLE` *after* the customer's deposit had
+been charged. No ceiling prevents that; only a warm instance does.
+
+**Two costs, stated so nobody is surprised:**
+
+- 2 vCPU of 20 held continuously. Baseline moves from roughly 2 to 4. Median
+  utilisation was 10%, so this spends headroom that was sitting idle — which is
+  the point of doing it.
+- **Min instances bill continuously**, roughly $10–30/month for the two. If
+  someone auditing spend finds unexplained always-on Cloud Run cost, this is it.
+
+Do not extend `minInstances` to more functions without re-checking the quota.
+Each one is another vCPU permanently gone from 20, and past some point the warm
+containers starve the cold ones they were meant to protect.
+
 #### What the quota actually cost, measured over 30 days
 
 **1,995 refusals, on only three days:**
