@@ -103,11 +103,29 @@ That message points nowhere near the cause and reads like a bad function name.
 It aborts before touching anything, so production is safe — but check your `pwd`
 before you go hunting for a typo in the filter.
 
-Also never delete these, they are not in either repo's source:
+**Exactly one deployed function is not in either repo's source:**
 
 - `ext-firestore-send-email-processqueue` — a Firebase Extension (its install
-  etag is pinned in `prolper_business_app/.firebaserc`)
-- `stripeConnectWebhook` and `stripeConnectWebhookV2`
+  etag is pinned in `prolper_business_app/.firebaserc`). **Never delete it**; no
+  deploy can recreate it.
+
+Earlier revisions of this file also listed `stripeConnectWebhook` and
+`stripeConnectWebhookV2` as absent from source. **That was wrong** — they are at
+`functions/src/index.ts:5226` and `functions/src/stripe-connect.ts:570`, and a
+deploy does recreate them. The error mattered because §8 tells you to reconcile
+deployed functions against source: expecting three unexplained extras and
+finding one reads as two functions having been pruned.
+
+They do still need care, for a different reason: their URLs are registered with
+Stripe, so while they are missing, live Connect webhooks fail silently and
+Stripe's retries may expire. Deleting one is recoverable by redeploying under
+the same name; the damage is the gap, not the loss.
+
+**Verified 25 December 2026:** 61 cloud functions in source, 62 deployed,
+nothing in source missing from production, and the single extra is the
+extension above. That reconciliation is the reliable health check — run it with
+the commands in §8 rather than comparing raw counts, which drift for reasons
+that are not pruning.
 
 ### The Cloud Run quota — the reason several odd decisions exist
 
