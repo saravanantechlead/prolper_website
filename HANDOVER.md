@@ -73,8 +73,15 @@ explicitly over relying on an alias.
 `prolper-apps`.**
 
 - `prolper_business_app/functions` — the main codebase, 56 functions
-- `admin-panel/functions` — codebase **`admin-stats`**, 3 functions
-  (`adminStatsTopLevel`, `adminStatsBusinessUserSub`, `adminStatsNightlyReconcile`)
+- `admin-panel/functions` — codebase **`admin-stats`**, **5** functions:
+  `adminStatsTopLevel`, `adminStatsBusinessUserSub`, `adminStatsCustomerUsage`,
+  `adminStatsCalls`, `adminStatsNightlyReconcile`
+
+  *(The 18 December version of this file said 3 and named only the first,
+  second and last. `adminStatsCustomerUsage` and `adminStatsCalls` were
+  missing — and `adminStatsCustomerUsage` was the single largest source of
+  quota refusals on 22 December, 43 of 50. Count them from `index.ts` rather
+  than trusting a list.)*
 
 They are kept apart by the `codebase` field in the admin panel's
 `firebase.json`. **Never run a blanket `firebase deploy --only functions`
@@ -498,9 +505,16 @@ in this file; see `prolper_business_app/docs/API_KEYS_AND_CLIENT_SECRETS.md`.
 
 ### Capacity work
 
-7. **`cpu: 0.5` on the ~10 background functions** and a region split for the 5
-   `onSchedule` functions. Low risk, reversible by redeploy, worth roughly
-   5–7 slots. **Read the concurrency trap in §2 before touching any callable.**
+7. **`cpu: 0.5` on the admin panel's 5 `adminStats*` functions.** The five
+   `onSchedule` functions in `prolper_business_app` were done on 25 December
+   (`BACKGROUND_CPU` in `functions/src/runtime-options.ts`); the admin panel
+   deploys from another repo and needs its own copy of the constant. **Read
+   the concurrency trap in §2 first — this is safe on scheduled jobs and
+   actively harmful on callables.**
+8. **A region split for the 5 `onSchedule` functions**, worth ~5 more slots.
+   Changing a function's region deletes and recreates it, and recreates its
+   Cloud Scheduler job, so do it deliberately rather than as a side effect of
+   another deploy.
 8. **Merge the duplicate `{coll}/{docId}` wildcard** (§3). Safe — triggers only.
 9. **Re-request the quota increase.** Now failing with
    `NOT_ENOUGH_USAGE_HISTORY` rather than a flat refusal, so it may succeed.
@@ -550,7 +564,7 @@ The quickest orientation, in order:
    most of the architecture, and the deploy trap will take production down.
 3. Read §5 on updates before touching any callable name.
 4. Run `firebase functions:list --project prolper-apps` and compare it against
-   the exported functions in `prolper_business_app/functions/src` plus the 3 in
+   the exported functions in `prolper_business_app/functions/src` plus the 5 in
    `admin-panel/functions/src`. Anything deployed that is not in source is
    either an extension, a Stripe webhook, or drift.
 5. Check the quota yourself before assuming any number in §2 still holds.
