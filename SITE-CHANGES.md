@@ -207,6 +207,18 @@ constant, are checked by a new `npm run check:contact` wired into
 `build:prod`. It also fails on the retired number appearing anywhere in
 `index.html`, so an old branch cannot quietly reintroduce it.
 
+**The sitemaps' `lastmod` dates were regenerated** to 25 December. The URL set
+itself did not change — it was already correct from the narrowing commit — but
+the content behind those URLs did, and `lastmod` is how a crawler is told so.
+
+**`HANDOVER.md` was substantially revised** the same day, in all four repos at
+once (it is one file, kept byte-identical). It had said the top-level dispatcher
+was parked and not in production, and that the customer app could not be
+force-updated; both had stopped being true. It now also carries the measured
+Cloud Run quota behaviour, the `cpu < 1` concurrency trap, the compile-time
+Places key hazard, and a "if it is broken right now" section. No credential
+values appear in it, deliberately.
+
 ---
 
 ## 3. What is live now

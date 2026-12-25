@@ -1,15 +1,26 @@
 # Prolper — handover
 
-Written 18 December 2026, as the product was wound down.
+Written 18 December 2026 as the product was wound down. **Substantially revised
+25 December 2026**, when the product was being relaunched as a cleaning-only
+marketplace and the engineer who wrote this was leaving.
 
 This file is identical in all four Prolper repositories. It records what the
 code cannot tell you: which repo is which, what is actually deployed, which
 Firestore documents behave like code, and which traps will bite someone who
-picks this up cold. Everything here was verified against the repos on
-18 December 2026 unless it says otherwise. **Live state was NOT re-verified on
-that date** — the Google Cloud credentials had expired and were not renewed, so
-anything described as "deployed" or "live" is last-known state from early
-December. Check before trusting it.
+picks this up cold.
+
+**What is verified, and when.** The 18 December version carried a warning that
+live state had not been checked, because the Google Cloud credentials had
+expired. That gap is now closed for the parts marked below: production was
+measured directly on **24 December 2026**, including a real end-to-end booking.
+Anything still carrying an early-December date is last-known state — check it
+before trusting it.
+
+**No credentials or secret values appear in this file, by design.** Where one
+needs rotating, §6 says which and where it lives. See
+`prolper_business_app/docs/API_KEYS_AND_CLIENT_SECRETS.md` for the inventory.
+
+**Read §9 first if something is broken right now.**
 
 ---
 
@@ -37,8 +48,8 @@ real code. The original 17 commits (Dec 2025 – Feb 2026) are preserved on the
 branch **`legacy-main-pre-march-2026`**, tip `7d77299`. Do not delete it; it is
 the only copy of the first version of the app.
 
-Working branches still exist and point at the same commits as `main`:
-`optimised-build` (both apps), `v3` (website).
+Working branches: `optimised-build` (both apps), `v3` (website). These carry the
+December 2026 relaunch work.
 
 ---
 
@@ -79,29 +90,85 @@ Also never delete these, they are not in either repo's source:
 
 ### The Cloud Run quota — the reason several odd decisions exist
 
-`run.googleapis.com/cpu_allocation` on `prolper-apps` is **20,000 mCPU** in
-`us-central1`, the stock default, never raised. Every Cloud Run container holds
-a **full vCPU** regardless of its memory setting, so the real limit is **20
-concurrent containers across the whole project**.
+This is the single most important thing in this file. Most of the strange
+architecture exists because of it.
 
-Measured 10 December 2026: **one complete booking touches exactly 20 distinct
-services.** There is no room for a second concurrent booking. Two outages
-resulted, 3 December 17:34–17:37 and 4 December 07:25–09:30, with 320
-rejections across 19 services. Neither window contained a deployment — both
-were organic traffic, not deploy storms.
+`run.googleapis.com/cpu_allocation` on `prolper-apps` is **20,000 mCPU** in
+`us-central1` — the stock default, never raised. Its shape matters:
+`refreshInterval: "minute"`, `containerType: PROJECT`, `dimensions: ["region"]`.
+So it is a **per-minute budget, per region, across the whole project**.
+
+Three things about it are not obvious and were each measured on 24 December 2026:
+
+1. **One container = exactly 1,000 mCPU**, whatever its memory setting. So the
+   budget is a cap of **20 concurrently-warm services**.
+2. **Idle containers consume the quota identically to busy ones.** At 09:39 all
+   18 live instances reported state `idle` and were still consuming 18,000 mCPU.
+   This is the counter-intuitive part: *the cap is on how many services are
+   warm, not on how much work they are doing.*
+3. **Deployed service count is not the same as quota cost.** 63 services are
+   deployed; only 1–2 are warm at idle baseline. A cold service costs nothing.
+
+**Breadth is what costs — how many *different* functions get touched in a short
+window. Depth is nearly free.** With concurrency 80 and `maxInstances: 3`, one
+function serves 240 concurrent requests on three containers. That is why
+Firestore triggers were consolidated into dispatchers, and why
+`setGlobalOptions({ maxInstances: 3 })` exists in
+`functions/src/runtime-options.ts:47`.
+
+#### The trap in "just lower the CPU"
+
+The obvious fix is `cpu: 0.5` to get two services per 1,000 mCPU. **Do not apply
+it globally.** From `firebase-functions/lib/v2/options.d.ts:93-95`, verbatim:
+
+> "A value of null restores the default concurrency (80 when CPU >= 1, 1
+> otherwise). Concurrency cannot be set to any value other than 1 if `cpu` is
+> less than 1."
+
+So `cpu: 0.5` silently forces **concurrency to 1**. Combined with
+`maxInstances: 3`, that function then serves **three concurrent requests total**,
+down from 240. On a user-facing callable that is far worse than the quota
+pressure it relieves.
+
+`cpu: 0.5` is correct **only** for low-traffic background work — the five
+`adminStats*` functions and the five `onSchedule` functions, roughly ten in all.
+Never on a callable on the booking, payment or call path.
+
+#### What the quota actually cost, measured over 30 days
+
+**1,995 refusals, on only three days:**
+
+| Date | Refusals | Note |
+|---|---|---|
+| 3 Dec | 1,911 | pre-consolidation; also the 82.5% cost day |
+| 4 Dec | 34 | |
+| 22 Dec | 50 | over nine minutes |
+
+The other 27 days were clean, including 17 consecutive clean days 5–21 December.
+
+The 22 December breakdown: `adminstatscustomerusage` 43, `initiatecall` 5,
+`nudgecustomertoacceptquote` 1, `declinecall` 1. **Total user-visible damage in
+30 days: one failed call, over nine minutes.** Nobody noticed at the time —
+which is the real finding, and why §6 still lists alerting as open debt.
 
 What it looks like when it happens: `UNAVAILABLE` on a callable, usually during
-a payment, `textPayload=~"exceeded its quota limit"` in Cloud Logging, and **no
-function log at all** for that invocation. A plain network drop looks the same
-on the client but leaves no server trace.
+a payment, `textPayload=~"exceeded its quota limit"` or `aborted after waiting`
+in Cloud Logging, and **no function log at all** for that invocation. A plain
+network drop looks identical on the client but leaves no server trace.
 
-Depth is nearly free (concurrency 80 per container, so user count barely
-matters). **Breadth is what costs** — how many *different* functions are
-touched in any 15-minute window. That is why functions were consolidated into
-dispatchers, and why instance ceilings were lowered.
+#### Headroom, measured
 
-A quota increase was refused: self-service reported "not eligible at this
-time" and the Basic support plan cannot open a technical case. Remaining
+Over a five-hour window on 24 December: median **2,000 mCPU (10%)**, mean 4,065,
+max 20,000. Fourteen minutes were at or above 90%; **one minute hit 100%**
+(09:27, during a voice call). Idle baseline is 1,000–2,000 mCPU.
+
+#### Raising the quota
+
+A self-service increase was refused twice. As of 24 December the refusal reason
+is **`NOT_ENOUGH_USAGE_HISTORY`**, which is a different reason from the earlier
+"not eligible at this time" — it implies the request may succeed once usage
+accrues. **Re-request it.** It is by far the cheapest fix available and needs no
+code change. The Basic support plan cannot open a technical case; the remaining
 routes are the Sales contact form, Billing support, or upgrading support tier.
 
 ---
@@ -110,48 +177,72 @@ routes are the Sales contact form, Billing support, or upgrading support tier.
 
 ### Firestore trigger consolidation — done
 
-Firestore triggers were merged into per-collection dispatchers, to cut the
-services-per-booking count. Last verified live on both dev and prod in early
-December 2026. The admin panel's 13 stat trackers were likewise collapsed into
-the 3 `adminStats*` functions.
+Firestore triggers were merged into per-collection dispatchers to cut the
+services-per-booking count. The admin panel's 13 stat trackers were likewise
+collapsed into the 3 `adminStats*` functions.
 
 A Firestore wildcard **can occupy a collection segment** (`{coll}/{docId}`),
 which is what made that possible.
 
-### `onTopLevelWritten` — live and proven on DEV, deliberately not in prod
+### `onTopLevelWritten` — CUT OVER IN PRODUCTION AND VERIFIED
+
+**This section was rewritten on 25 December. The previous version said the
+dispatcher was deliberately parked and not in production. That is no longer
+true — it was cut over on 24 December 2026 and verified the same day.**
 
 A single wildcard trigger that replaces six per-collection triggers.
 
-**Dev (`prolper-apps-testing-b4add`) is cut over, as of 21 December 2026.**
-`onTopLevelWritten` is deployed there, the six originals are deleted,
-`config/dispatcher.topLevelEnabled` is `true`, and the probe confirmed all six
-routes fire with the right event narrowing — `businessNotifications` once on
-create despite two writes, `chats` once on update only.
+Production state: `onTopLevelWritten` is deployed to `prolper-apps`, the six
+originals are deleted, and `config/dispatcher.topLevelEnabled` is `true`.
 
-**Production still runs the six originals, on purpose.** `onTopLevelWritten` is
-not deployed to `prolper-apps`, `config/dispatcher` does not exist there, and
-the flag **fails closed**, so even an accidental deploy routes nothing. The
-prod cutover deletes six working triggers on a system that stays online for
-months unmaintained, to buy quota headroom a wound-down product will not use.
+**Verified end to end on a real booking**, `BK-212061095773`, 24 December
+08:48:40–09:26:35 UTC:
 
-Full runbook, including why the deploy order matters and how to roll back:
+| Check | Result |
+|---|---|
+| Distinct services in the exact booking window | **22** (805 log rows, not truncated) |
+| Six deleted dispatchers — any still firing? | **None.** `ontoplevelwritten` absorbed all 434 executions |
+| Did every route fire? | **All six**: `businessUsers` 50, `bookings` 35, `chats` 21, `businessNotifications` 12, `jobFeed` 5, `ratings` 2 |
+| Severity | 423 INFO, 1 ERROR (Meta CAPI, see §6), 4 blank |
+| Quota refusals in the window | **Zero** |
+| Provider counter drift (`repair-provider-stats.mjs`, dry run, re-run after the booking) | 42 providers, **0 would change** |
+
+Like-for-like, the same flow pre-cutover used 27 services. So the cutover
+delivered **27 → 22, five fewer**, as predicted.
+
+**Do not compare 22 against the "expected 16" figure in older notes.** That
+projection counted a narrower scope and the mismatch is a scope difference, not
+a regression. The 27 → 22 comparison is the honest one.
+
+Full runbook, including deploy order and rollback:
 `prolper_business_app/docs/TOP_LEVEL_DISPATCHER.md`.
 
-It was parked because the product was wound down. Its justification was
-headroom against the 20-service cap, which a closing project does not need.
+### A duplicate wildcard nobody has merged yet
+
+`admin-panel/functions/src/index.ts:172` declares:
+
+```ts
+export const adminStatsTopLevel = onDocumentWritten("{coll}/{docId}", ...)
+```
+
+That is **the same document path as `onTopLevelWritten`**. Both fire on every
+top-level write — 206 and 319 executions respectively on the same writes. They
+live in different repos and different codebases, which is why it went unnoticed.
+
+Merging them is a real saving and is listed in §6. It is safe work — both are
+Firestore triggers, so no client is coupled to them.
 
 ### `nudgeCustomerToAcceptQuote` — LIVE, and the code comment is wrong
 
 `functions/src/customer-functions.ts` carries a comment saying this function is
-"NOT DEPLOYED, ON PURPOSE". **That comment is out of date — the function was
-deployed and running as of early December 2026**, with its scheduler job
-`firebase-schedule-nudgeCustomerToAcceptQuote-us-central1`.
+"NOT DEPLOYED, ON PURPOSE". **That comment is out of date — the function is
+deployed and running**, with its scheduler job
+`firebase-schedule-nudgeCustomerToAcceptQuote-us-central1`. It appeared in the
+22 December quota refusals, which is independent confirmation that it runs.
 
-It had not yet sent anything only because no estimate had sat unanswered for
-an hour in the observed window. `config/nudges` had `enabled: true` and
-`maxNudges: 2`. If customers should not receive automated nudges during or
-after the wind-down, **delete the function and its scheduler job**. Trust the
-deployed state, not the comment.
+`config/nudges` had `enabled: true` and `maxNudges: 2`. If customers should not
+receive automated nudges, **delete the function and its scheduler job**. Trust
+the deployed state, not the comment.
 
 ### Fan-out — deliberately on the legacy path
 
@@ -170,10 +261,11 @@ the fastest way to fix something and the fastest way to break it.
 
 | Document | Effect |
 |---|---|
-| `services/services_manifest` | **The single source of truth for which services exist and which are bookable.** The admin panel's Disable button writes `enabled` here. The customer app, the website and See More all follow it. |
+| `services/services_manifest` | **The single source of truth for which services exist and which are bookable.** The admin panel's Disable button writes `enabled` here. The customer app, the website and See More all follow it. As of 25 December it holds 139 services with **1 enabled: cleaning**. |
 | `appContents/customerSuggestions` | The customer home row. Rebuilt automatically by `syncCustomerSuggestions` when a manifest entry's `enabled` changes. Do not hand-edit. |
-| `config/app_settings` → `business_app.feature_flags.min_release_serial` | Forces old **business app** builds to update. Per-platform overrides exist because iOS review lags Android. |
-| `config/dispatcher` → `topLevelEnabled` | The parked wildcard dispatcher's cutover flag. Absent in production. Fails **closed**. |
+| `config/app_settings` → `<app>.feature_flags.min_release_serial` | **Hard** update gate — blocks the app until the user updates. Exists for `business_app` and, since 23 December, `customer_app`. Per-platform overrides (`_ios`, `_android`) exist because iOS review lags Android. |
+| `config/app_settings` → `<app>.feature_flags.recommended_release_serial` | **Soft** update prompt — offers an update, does not block. Added 25 December. Same per-platform overrides. See §5. |
+| `config/dispatcher` → `topLevelEnabled` | The wildcard dispatcher's cutover flag. **Now `true` in production.** Fails **closed**, so clearing it rolls back. |
 | `config/nudges` | `enabled`, `maxNudges` for the nudge schedulers. Fails **open** — absence means on. |
 | `config/fanout` → `mode` | Provider fan-out strategy. Absent in production = legacy. |
 | `config/payments` | Live `depositRate` and `platformFeeRate`. The code fallbacks in `getPaymentConfig` are 0.10 and 0.10; the live values may differ. |
@@ -185,86 +277,247 @@ open. That was deliberate — before a cutover, failing open double-processes.
 
 ## 5. Constraints that are not obvious from the code
 
-**The customer app cannot be force-updated.** The business app has an
-`UpdateGate` comparing `kReleaseSerial` (`lib/app_release.dart`, currently 1)
-against `min_release_serial`. The customer app has only a `MaintenanceGate` —
-**no UpdateGate, no release serial**. A callable is invoked *by name* from the
-client, so **no customer-facing callable can ever be renamed, merged or
-deleted**: old installs would call a name that no longer exists, forever.
+### Updates: what can and cannot be forced
+
+**This replaces the 18 December text, which said the customer app could not be
+force-updated at all.**
+
+Both apps now have an `UpdateGate` comparing `kReleaseSerial` against
+`min_release_serial`. Current serials: **customer app 1**
+(`lib/app_release.dart:24`), **business app 2** (`lib/app_release.dart:26`).
+
+Both also have a **soft** path, added 25 December: `SoftUpdatePrompt`
+(`lib/widgets/soft_update_prompt.dart`) compares against
+`recommended_release_serial` and *offers* an update instead of blocking. It
+shows only when the user is signed in, is not already hard-blocked, and has not
+already answered for that serial (remembered in `SharedPreferences` under
+`soft_update_answered_serial`). The two gates are mutually exclusive by design
+and there are 14 tests covering that in `test/soft_update_serial_test.dart`.
+
+**But the gate does not help with installs that predate it.** As of 25 December
+the gated customer build is **not live on any store**, so existing installs have
+no gate in them and cannot be forced off. Until a gated build has shipped and
+old installs have drained:
+
+> **No customer-facing callable can be renamed, merged or deleted.** A callable
+> is invoked *by name* from the client; an old install would call a name that no
+> longer exists, forever.
+
 Firestore *triggers* are exempt — they fire by document path, so they can be
-consolidated freely with no app release. That asymmetry is why trigger work
-went ahead and callable work did not.
+consolidated freely with no app release. **That asymmetry is the single reason
+trigger work went ahead and callable work did not.** It is also why the
+33-callables-into-6 consolidation was deliberately **not** started: it is a
+multi-week migration whose tail depends on users updating.
 
-**Agora on iOS must come from CocoaPods, never Swift Package Manager.** Both
-apps depend on `agora_rtc_engine: ^6.3.2`. SPM ships the wrong Agora SDK build
-and calls break in distribution builds — this reached production once and was
-fixed on 2 July 2026. There is a note in the customer app's `pubspec.yaml`
-about it.
+### The region is not as movable as it looks
 
-**Line endings are mixed** in `prolper_website`, `prolper_customer_app` and
-`prolper_business_app/functions`. A scripted edit that writes LF over a CRLF
-file turns a three-line change into a whole-file diff. Check before editing:
-`grep -c $'\r' <file>`.
+An attractive-sounding fix is to split functions across regions, since the quota
+has `dimensions: ["region"]`. It is mostly blocked, and this was checked
+properly:
 
-**The website's service list is baked at build time.**
+- **Firestore triggers are pinned to the database location.** Firestore is
+  `nam5`; all 15 Eventarc Firestore triggers are in `nam5` and cannot be moved
+  to an arbitrary region.
+- **27 callable call sites across both apps use the default region.**
+  `FirebaseFunctions.instance` defaults to `us-central1`; 6 more name it
+  explicitly. Moving a callable breaks installed apps — same reason as above.
+- **8 `onRequest` webhook URLs embed the region**, including `stripeWebhook`,
+  `stripeConnectWebhook` and `stripeConnectWebhookV2`. Moving one means
+  re-registering it with Stripe.
+
+Only the **5 `onSchedule` functions** are safely movable. That is about five
+slots of relief, not twenty. Plan accordingly.
+
+### Android release builds can package weeks-old Dart code
+
+**This one shipped a production bug.** Gradle's `mergeNativeLibs` can reuse a
+stale `libapp.so`: Android APKs shipped 2-December Dart code for three weeks
+while the Flutter source was current. iOS is unaffected.
+
+**Always `flutter clean` before a release build, and verify the artifact by
+string** rather than trusting the build log. `scripts/build_release.sh` does
+this check — use it instead of a bare `flutter build`.
+
+### The Places key is compile-time — rotate it BEFORE you build
+
+`GOOGLE_PLACES_KEY` is read via `String.fromEnvironment` (e.g.
+`lib/widgets/map_picker_screen.dart:94`) and injected by `--dart-define` in
+`scripts/build_release.sh:47`. **It is baked into the binary.**
+
+So rotating the key *after* an upload leaves the shipped app with a dead key and
+**address search fails silently** — `String.fromEnvironment` defaults to `""` and
+the Places API simply returns nothing. The script's header comment records this
+exact failure having happened. The order is always: **rotate → build → upload.**
+
+**This matters to whoever rotates the key, which as of 25 December is not the
+outgoing engineer.** A rotation without a matching release breaks address search
+for every installed user, with no server-side fix available.
+
+### Agora on iOS must come from CocoaPods, never SPM
+
+Both apps depend on `agora_rtc_engine: ^6.3.2`. SPM ships the wrong Agora SDK
+build and **calls break in distribution builds** — this reached production once
+and was fixed on 2 July 2026. There is a note in the customer app's
+`pubspec.yaml` about it.
+
+### Line endings are mixed
+
+In `prolper_website`, `prolper_customer_app` and `prolper_business_app/functions`.
+A scripted edit that writes LF over a CRLF file turns a three-line change into a
+whole-file diff. Check before editing: `grep -c $'\r' <file>`.
+`lib/Others/AppSettings.dart` (customer) and `lib/settings/Appsettings.dart`
+(business) are both CRLF — these are edited often, so they bite often.
+
+### The website's service list is baked at build time
+
 `src/data/serviceStatus.generated.js` is a snapshot of the manifest, used so
 pre-rendered pages are correct on first paint; `useServiceStatus()` then
 corrects it live in the browser. **Disabling a service in Firestore does not
 change the pre-rendered HTML until someone runs `npm run gen:service-status`
 and redeploys.** `npm run build:prod` does it as part of the chain.
 
-**The website's icon font is subsetted and the checker reads comments.**
+### The website's icon font is subsetted and the checker reads comments
+
 `gen-icon-css.mjs` scans `src/` for `bi-*` tokens and fails the build if one is
-missing from the subset — including tokens that appear only inside a code
-comment. Check what exists before using a new icon:
+missing from the subset — **including tokens that appear only inside a code
+comment**. Check what exists before using a new icon:
 `grep -o 'bi-[a-z0-9-]*' src/styles/icons.generated.css | sort -u`
 
-**The website still overclaims the catalogue in hardcoded copy.**
-`src/data/siteContent.js` has a hardcoded `SERVICES` array that does not follow
-the manifest, and `About.jsx`, `serviceSearch.js` and `data/faqAnswers.js`
-derive from it. Four services were bookable at the end; that copy says more.
+### The website is cleaning-only, and one line controls it
 
-**Every website change must be recorded in `SITE-CHANGES.md`, in the same
-commit.** That file also carries hard-won lessons — read it before editing the
-site.
+**This replaces the 18 December note saying the site overclaims the catalogue.**
+That was fixed on 25 December. `SERVICES` in `src/data/siteContent.js` is now a
+single entry, and `SERVICE_CONTENT`, `ALL_SERVICE_IDS`, `relatedServices()`, the
+routes, the sitemap, `llms.txt` and the prerender list all derive from it — so
+**that one array is the whole switch**. Routes fell from ~100 to 15.
 
-**The `businessUsers` list rule is open in production ON PURPOSE. Do not
-close it.** The live ruleset serves
-`allow list: if isAuthed() || request.query.limit <= 1`, deployed 4 December
-2026 alongside a login fix. It looks like a loose end and it is not: **closing
-it breaks login for every user on a build already installed.** The fix ships in
-the app, and the customer app cannot be force-updated (see above), so there is
-no way to clear those builds. The rule can only be closed after an app release
-has gone out and old installs have drained — which, with the product wound
-down, means not at all. Leave it.
+The eight withdrawn services have **16 permanent redirects** in `firebase.json`
+(`/service/<id>` and `/service/<id>/**` → `/services`). If a service returns,
+remove its redirects or its new pages will 301 away.
 
-**Both Flutter repos gitignore `*.md`.** `prolper_business_app/.gitignore`
-(line 57) and `prolper_customer_app/.gitignore` (line 55) both ignore every
-markdown file. The documentation under `docs/` is tracked only because it was
-force-added. **Any new note you write in those repos will be silently dropped
-by `git add`** — use `git add -f`, and check `git status` actually shows it.
-This file was added that way.
+Two testimonials in `REVIEWS` are still stock and are labelled "Cleaning"
+without naming a trade in their text. **Three others were deleted rather than
+reworded**, because retargeting a sentence attributed to a named customer
+invents a testimonial that person never gave. Keep that rule.
 
-**Functions lint is not enforced on deploy.** `firebase.json`'s predeploy runs
-`npm run build` (tsc) only, not `eslint`. The functions codebase carries a
-large pre-existing lint backlog; a clean `tsc` is the real gate.
+### Contact details have one source of truth, and a build check
+
+`src/data/contact.js` holds the email, phone (display, E.164 and schema.org
+forms) and location. The number changed to **(647) 460-0115** on 25 December.
+
+`index.html` cannot import a JS constant, so it carries the only remaining
+duplicate — guarded by `scripts/check-contact.mjs`, wired into `build:prod`.
+It fails the build if `index.html` drifts from `contact.js`, **or if the retired
+number reappears from an old branch**. It has been negative-tested.
+
+### Every website change must be recorded in `SITE-CHANGES.md`, in the same commit
+
+That file also carries hard-won lessons — read it before editing the site.
+
+### The `businessUsers` list rule is open in production ON PURPOSE
+
+The live ruleset serves `allow list: if isAuthed() || request.query.limit <= 1`,
+deployed 4 December 2026 alongside a login fix. It looks like a loose end and it
+is not: **closing it breaks login for every user on a build already installed.**
+
+It can only be closed once a fixed build has shipped and old installs have
+drained. **This is now unblocked in principle** — the apps have update gates —
+but it still needs the gated builds live on the stores first. Track it as
+depending on that, not as free to close.
+
+### Both Flutter repos gitignore `*.md`
+
+`prolper_business_app/.gitignore` line 57 and `prolper_customer_app/.gitignore`
+line 55 both ignore every markdown file; only `README.md` and `docs/*.md` are
+re-included. **A new note at the repo root will be silently dropped by
+`git add`** — use `git add -f`, and check `git status` actually shows it. This
+file is tracked that way.
+
+### Functions lint is not enforced on deploy
+
+`firebase.json`'s predeploy runs `npm run build` (tsc) only, not `eslint`. The
+functions codebase carries a large pre-existing lint backlog; a clean `tsc` is
+the real gate.
+
+### Pre-existing test failure
+
+`prolper_customer_app/test/widget_test.dart` — "Counter increments smoke test" —
+**fails, and failed before any of the December work**. Confirmed by stashing.
+Do not treat it as a regression you caused. The same applies to the
+`AppSettings.dart` filename lint and six `main.dart` infos.
 
 ---
 
-## 6. Open debt at wind-down
+## 6. Open debt
 
-Nothing below was resolved. Listed worst first.
+Nothing below is resolved. Worst first.
 
-1. **`GOOGLE_PLACES_KEY` is in git history** (commit `0996eb0`) and was never
-   rotated. It is readable by anyone who gets the repository. Rotate it in
-   Google Cloud Console, or restrict it by referrer/IP, before the repo
-   changes hands.
-2. **The `playstoretesting@prolper.com` account has a weak, widely-known
+### Credentials that must be rotated
+
+**These were handed over rather than rotated.** None of the values are recorded
+in this file; see `prolper_business_app/docs/API_KEYS_AND_CLIENT_SECRETS.md`.
+
+1. **`GOOGLE_PLACES_KEY` is in git history** (commit `0996eb0`) and was also
+   exposed in a chat transcript, so it must be treated as public. Rotate it in
+   the Google Cloud console — **and read the compile-time warning in §5 first,
+   or you will silently break address search in every shipped app.** Restricting
+   it by referrer/IP is a partial mitigation that needs no release.
+2. **A Firebase App Check debug token for production `prolper-apps` was
+   exposed.** It is currently **unregistered**, which is the safe state.
+   **Do not register it.** If it ever was registered, remove it.
+3. **The `playstoretesting@prolper.com` account has a weak, widely-known
    password** and was never changed. Rotate or delete the account.
-3. **`nudgeCustomerToAcceptQuote` is live** despite its comment (see §3).
-4. **No quota alert was ever configured.** An alert at 80% of
-   `cpu_allocation` (16,000 mCPU) would have given warning before both outages.
-5. **`getProviderStats` has a known caching problem** that was never fixed.
+
+### Correctness
+
+4. **Meta CAPI has never recorded a single server-side Purchase conversion.**
+   Root-caused on 24 December. The secret `META_CUSTOMER_APP_ID`
+   (`functions/src/index.ts:48`) holds the **Facebook App ID**, not a dataset id
+   — the same value ships publicly as `facebook_app_id` in
+   `android/app/src/main/res/values/strings.xml:5` and `FacebookAppID` in
+   `ios/Runner/Info.plist:109`. It is read into `capiDataset`, passed as
+   `datasetId`, and interpolated into
+   `https://graph.facebook.com/${GRAPH_VERSION}/${e.datasetId}/events`
+   (`meta-capi.ts:148`) — which is the **pixel/dataset** endpoint. Meta replies
+   `400 GraphMethodException, code 100, subcode 33`.
+
+   **The fix is to supply the real Events Manager Dataset/Pixel ID.** It was
+   deliberately not guessed. Note the failure was *silent* until 24 December
+   (secrets were undeclared, so `.value()` returned empty and a guard
+   short-circuited) — 7 log lines that day, zero in the preceding 14. It sits
+   inside `Promise.allSettled`, so it is attribution-only and breaks nothing
+   else. Marketing spend has been optimised against no conversion data.
+
+5. **No quota alert has ever been configured.** This is the highest-value
+   remaining item **and it matters most now that nobody is watching.** Alert on
+   `cpu_allocation` above 80% (16,000 mCPU) and on any `aborted after waiting`
+   log line. Route it somewhere that still has a reader. The 22 December
+   incident lasted nine minutes and was found only by going looking.
+
+6. **`getProviderStats` has a known caching problem** that was never fixed.
+
+### Capacity work
+
+7. **`cpu: 0.5` on the ~10 background functions** and a region split for the 5
+   `onSchedule` functions. Low risk, reversible by redeploy, worth roughly
+   5–7 slots. **Read the concurrency trap in §2 before touching any callable.**
+8. **Merge the duplicate `{coll}/{docId}` wildcard** (§3). Safe — triggers only.
+9. **Re-request the quota increase.** Now failing with
+   `NOT_ENOUGH_USAGE_HISTORY` rather than a flat refusal, so it may succeed.
+10. **Grouping the 33 callables into ~6** is the big structural win and was
+    **deliberately left unstarted**. It requires gated builds live on both
+    stores, then a migration period that depends on users updating. Starting it
+    without someone to finish it leaves half the traffic on old names and half
+    on new, which is worse than not starting. Do it only with an owner who will
+    see it through.
+
+### Content
+
+11. Replace the two remaining stock testimonials with real cleaning reviews
+    (§5).
+12. Confirm whether (647) 460-0115 also needs updating on the Google Business
+    Profile, the store listings and email signatures — the repos are done, the
+    outside world is not.
 
 ---
 
@@ -274,7 +527,7 @@ In `prolper_business_app/docs/`:
 
 | File | Covers |
 |---|---|
-| `TOP_LEVEL_DISPATCHER.md` | The parked wildcard dispatcher, cutover and rollback |
+| `TOP_LEVEL_DISPATCHER.md` | The wildcard dispatcher: cutover, verification, rollback |
 | `FANOUT_GEOHASH_ROLLOUT.md` | Provider fan-out modes and why legacy is still on |
 | `FIRESTORE_SECURITY_RULES.md` | Rules design |
 | `API_KEYS_AND_CLIENT_SECRETS.md` | Which keys exist and where they live |
@@ -287,16 +540,60 @@ In `prolper_website/`: `SITE-CHANGES.md` (change log **and** lessons),
 
 ---
 
-## 8. If you are restarting this
+## 8. If you are picking this up
 
 The quickest orientation, in order:
 
 1. Read `services/services_manifest` in Firestore. It tells you what the
    product currently offers better than any code does.
-2. Read §2 of this file before running any deploy command.
-3. Run `firebase functions:list --project prolper-apps` and compare it against
-   the 56 exported functions in `prolper_business_app/functions/src` plus the
-   3 in `admin-panel/functions/src`. Anything deployed that is not in source is
+2. Read §2 of this file before running any deploy command. The quota explains
+   most of the architecture, and the deploy trap will take production down.
+3. Read §5 on updates before touching any callable name.
+4. Run `firebase functions:list --project prolper-apps` and compare it against
+   the exported functions in `prolper_business_app/functions/src` plus the 3 in
+   `admin-panel/functions/src`. Anything deployed that is not in source is
    either an extension, a Stripe webhook, or drift.
-4. Assume the 20-container cap is still in force until you have checked the
-   quota yourself.
+5. Check the quota yourself before assuming any number in §2 still holds.
+
+---
+
+## 9. If it is broken right now
+
+**Symptom: callables failing with `UNAVAILABLE`, often during payment, with no
+function log for the invocation.**
+
+That is the quota (§2). Check it:
+
+```
+gcloud logging read 'textPayload=~"exceeded its quota limit" OR textPayload=~"aborted after waiting"' \
+  --project prolper-apps --freshness=1h --limit=200
+```
+
+Beware: `--limit=N` **silently truncates**, and returning exactly N rows is the
+tell. Raise the limit and re-run before concluding anything from a count.
+
+Mitigations, cheapest first: re-request the quota increase (§6.9); apply
+`cpu: 0.5` to the background functions only (§6.7); lower `maxInstances` on
+whatever is burning slots.
+
+**Symptom: top-level Firestore triggers misbehaving, or double-processing.**
+
+Roll the dispatcher back by setting `config/dispatcher.topLevelEnabled` to
+`false` in Firestore. **No deploy needed — it fails closed.** Then follow
+`docs/TOP_LEVEL_DISPATCHER.md` to redeploy the six originals if you need them
+back. Verification queries that were actually used are in that runbook.
+
+**Symptom: address search returns nothing in a shipped app.**
+
+The Places key was rotated after the build. See §5 — the key is compiled in. You
+need a new build with the new key; there is no server-side fix.
+
+**Symptom: an Android build appears to ignore your Dart changes.**
+
+Stale `libapp.so` (§5). `flutter clean`, rebuild with
+`scripts/build_release.sh`, and verify by string.
+
+**Symptom: the admin panel's `adminStats*` functions have disappeared.**
+
+Someone ran a blanket functions deploy from `prolper_business_app`. See §2.
+Redeploy them from the admin panel repo, scoped to the `admin-stats` codebase.
