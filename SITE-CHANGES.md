@@ -211,6 +211,32 @@ constant, are checked by a new `npm run check:contact` wired into
 itself did not change — it was already correct from the narrowing commit — but
 the content behind those URLs did, and `lastmod` is how a crawler is told so.
 
+**The narrowing was incomplete, and the live site proved it.** Checking
+www.prolper.com after the deploy found it still advertising eight withdrawn
+trades. Four static places never derived from `SERVICES` and nothing read them:
+
+| Place | What it said |
+|---|---|
+| `index.html` `<title>` | "Book Local Pros in Mississauga \| **Handyman, Cleaning, Painting**" |
+| `index.html` `og:description` | "handyman, cleaning, painting, pet care and more" |
+| `index.html` `keywords` meta | nine withdrawn trades plus their long-tail terms |
+| `index.html` `hasOfferCatalog` | eight schema.org Offers, one of them Cleaning |
+| `public/site.webmanifest` | "Handyman, cleaning, painting, pet care, tutoring and more" |
+
+The title is the worst of these — it is what Google shows in results. The
+manifest description is what a visitor sees when installing the site as an app.
+
+The offer catalog now lists the five property types from the app home screen
+(condo/apartment, house, rental, office, commercial) rather than a single bare
+"Cleaning".
+
+`scripts/check-contact.mjs` now fails the build on any withdrawn trade appearing
+in `index.html` or `site.webmanifest`, negative-tested in both directions. It
+deliberately does **not** check the JS bundle: `serviceSearch.js` and
+`faqAnswers.js` must name those trades so search can answer "we no longer offer
+handyman" rather than drawing a blank. Finding the words in `dist/assets` is
+correct; finding them in a static file is not.
+
 **`HANDOVER.md` was substantially revised** the same day, in all four repos at
 once (it is one file, kept byte-identical). It had said the top-level dispatcher
 was parked and not in production, and that the customer app could not be

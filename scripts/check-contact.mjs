@@ -1,6 +1,7 @@
 /* ──────────────────────────────────────────────────────────
-   Fails the build if index.html's contact details have drifted from
-   src/data/contact.js.
+   Fails the build if index.html's hardcoded content has drifted from the
+   data modules: the contact details in src/data/contact.js, and the service
+   catalogue in src/data/siteContent.js.
 
    Why this exists: the phone number lived in three places behind nothing but
    a code comment saying "if one changes, change all three". In December 2026
@@ -10,6 +11,18 @@
 
    Run by `npm run build:prod`. To change a number, edit src/data/contact.js
    and index.html together — this will tell you if you forgot the second one.
+
+   The service check was added on 25 December 2026 after exactly that failure.
+   The site was narrowed to Cleaning: SERVICES, the RICH blocks, the search
+   aliases, the FAQs, the routes, the sitemap and 16 redirects were all done,
+   every script passed, and the site shipped — still advertising eight
+   withdrawn trades to crawlers, because index.html carries its own `keywords`
+   meta and its own schema.org hasOfferCatalog, and neither derives from
+   SERVICES. Nothing checked them, so nothing caught it.
+
+   The lesson generalises: index.html is the one file that cannot import a JS
+   constant, so every hardcoded thing in it needs a check here or it will
+   silently outlive the change that was supposed to update it.
    ────────────────────────────────────────────────────────── */
 import { readFileSync } from "node:fs";
 import { EMAIL, PHONE_SCHEMA } from "../src/data/contact.js";
@@ -48,6 +61,43 @@ for (const old of RETIRED) {
   }
 }
 
+/* Withdrawn trades must not appear anywhere in index.html — not in the
+   keywords meta, not in the offer catalog, not in a stray comment. Listed
+   literally rather than derived from SERVICES, for the same reason the retired
+   phone number is: the point is to catch a value that should no longer exist,
+   and deriving the check from the same source as the content would make it
+   pass whenever the content is wrong in both places at once. */
+const WITHDRAWN_TRADES = [
+  "handyman", "painting", "pest control", "pest-control",
+  "car detailing", "car-detailing", "dog grooming", "pet care", "pet-care",
+  "tutor", "cpa", "fitness coach", "fitness-coach", "personal trainer",
+];
+/* index.html AND site.webmanifest. The manifest was missed in the December
+   narrowing for the same reason index.html was: it is static, nothing derives
+   it from SERVICES, and no script read it. Its description is what a visitor
+   sees when installing the site as an app.
+
+   Deliberately NOT checked: the JS bundle. serviceSearch.js and faqAnswers.js
+   must name the withdrawn trades so the search can answer "we no longer offer
+   handyman" instead of drawing a blank. Finding those words in dist/assets is
+   correct; finding them in a static file is not. */
+const manifest = readFileSync(
+  new URL("../public/site.webmanifest", import.meta.url),
+  "utf8"
+);
+for (const [label, body] of [["index.html", html], ["site.webmanifest", manifest]]) {
+  const haystack = body.toLowerCase();
+  for (const trade of WITHDRAWN_TRADES) {
+    if (haystack.includes(trade)) {
+      problems.push(
+        `${label} still mentions the withdrawn service "${trade}" — ` +
+          "check the title, the keywords/og/twitter metas, the schema.org " +
+          "hasOfferCatalog and the manifest description"
+      );
+    }
+  }
+}
+
 if (problems.length) {
   console.error("✗ contact details out of sync:");
   for (const p of problems) console.error("   - " + p);
@@ -56,7 +106,7 @@ if (problems.length) {
 }
 
 console.log(
-  `✓ contact details in sync — ${phones.length} telephone, ` +
+  `✓ index.html in sync — ${phones.length} telephone, ` +
     `${emails.length} email entr${emails.length === 1 ? "y" : "ies"} ` +
-    `match src/data/contact.js`
+    `match src/data/contact.js; no withdrawn services present`
 );
