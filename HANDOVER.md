@@ -137,9 +137,24 @@ So `cpu: 0.5` silently forces **concurrency to 1**. Combined with
 down from 240. On a user-facing callable that is far worse than the quota
 pressure it relieves.
 
-`cpu: 0.5` is correct **only** for low-traffic background work — the five
-`adminStats*` functions and the five `onSchedule` functions, roughly ten in all.
-Never on a callable on the booking, payment or call path.
+**The test is not "background or user-facing."** It is **"does this function
+rely on concurrency to absorb bursts?"** If it does, `cpu: 0.5` costs more quota
+than it saves.
+
+`adminStatsTopLevel` is the clearest example. It matches every two-segment
+document path in the database — 206 executions in one 38-minute booking window.
+At `cpu: 1` and concurrency 80, a single container absorbs a whole burst of
+writes for 1 vCPU. At concurrency 1, each event needs its own container, so the
+same burst claims up to `maxInstances` of them: **more quota, not less**, plus
+events queued behind Eventarc retries.
+
+So `cpu: 0.5` is correct only where concurrency was never doing any work —
+in practice, **scheduled jobs**: the five `onSchedule` functions in
+`prolper_business_app` and `adminStatsNightlyReconcile` in the admin panel. All
+six carry it as of 25 December.
+
+For a busy trigger, **lower `maxInstances` instead**. That bounds the worst case
+without destroying the concurrency that makes one container efficient.
 
 #### What the quota actually cost, measured over 30 days
 
@@ -505,16 +520,16 @@ in this file; see `prolper_business_app/docs/API_KEYS_AND_CLIENT_SECRETS.md`.
 
 ### Capacity work
 
-7. **`cpu: 0.5` on the admin panel's 5 `adminStats*` functions.** The five
-   `onSchedule` functions in `prolper_business_app` were done on 25 December
-   (`BACKGROUND_CPU` in `functions/src/runtime-options.ts`); the admin panel
-   deploys from another repo and needs its own copy of the constant. **Read
-   the concurrency trap in §2 first — this is safe on scheduled jobs and
-   actively harmful on callables.**
-8. **A region split for the 5 `onSchedule` functions**, worth ~5 more slots.
+7. **A region split for the 5 `onSchedule` functions**, worth ~2.5 slots.
    Changing a function's region deletes and recreates it, and recreates its
    Cloud Scheduler job, so do it deliberately rather than as a side effect of
-   another deploy.
+   another deploy. These are the only functions safely movable — see §5.
+
+   *(The CPU work itself is done: all six scheduled jobs across the two
+   codebases run at `cpu: 0.5` as of 25 December. Do not extend it to the
+   `adminStats*` triggers — §2 explains why that would cost quota rather than
+   save it. An earlier revision of this file recommended exactly that, and
+   was wrong.)*
 8. **Merge the duplicate `{coll}/{docId}` wildcard** (§3). Safe — triggers only.
 9. **Re-request the quota increase.** Now failing with
    `NOT_ENOUGH_USAGE_HISTORY` rather than a flat refusal, so it may succeed.
