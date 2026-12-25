@@ -27,3 +27,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase's local deploy cache. Regenerated on every `firebase deploy`, so
+# tracking it left the repo dirty after each one -- noise that trains you to
+# ignore `git status`, which is the last habit you want around a repo where a
+# stray functions deploy can prune another repo's functions.
+.firebase/
