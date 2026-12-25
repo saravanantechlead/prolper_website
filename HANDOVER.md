@@ -261,23 +261,36 @@ Corrected 25 December 2026:
 
 `PAYMENT_MAX_INSTANCES` is now **4** — still 320 concurrent requests per
 function at concurrency 80, far beyond any traffic seen here. And
-`PAYMENT_MIN_INSTANCES = 1` puts a **warm container** on `acceptEstimate` and
-`createPaymentIntent`, because a container that is already running cannot be
-refused a cold start. That refusal is the documented 4 December failure: an
-estimate acceptance returned `UNAVAILABLE` *after* the customer's deposit had
-been charged. No ceiling prevents that; only a warm instance does.
+`WARM_MIN_INSTANCES = 1` puts a **warm container** on three functions, because
+a container that is already running cannot be refused a cold start. No ceiling,
+at any value, achieves that.
+
+**Each of the three earned it by failing in production:**
+
+| Function | When it failed | What the user saw |
+|---|---|---|
+| `acceptEstimate`, `createPaymentIntent` | 4 Dec 2026 | `UNAVAILABLE` *after* the deposit had been charged |
+| `initiateCall` | 22 Dec 2026, 20:21 UTC | Refused a container 5×, then "aborted after waiting"; a provider's call never reached the server |
+
+`customerInitiateCall` succeeded in that same 22 December window. Be precise
+about what that shows: it was **not configured warm** — it has no
+`minInstances` either — it simply happened to hold a live container from recent
+traffic. Same quota pressure, same minute, opposite outcome, and the only
+difference was whether a container already existed. That is the argument for
+making warmth deliberate rather than leaving it to whoever called last.
 
 **Two costs, stated so nobody is surprised:**
 
-- 2 vCPU of 20 held continuously. Baseline moves from roughly 2 to 4. Median
+- 3 vCPU of 20 held continuously. Baseline moves from roughly 2 to 5. Median
   utilisation was 10%, so this spends headroom that was sitting idle — which is
   the point of doing it.
-- **Min instances bill continuously**, roughly $10–30/month for the two. If
+- **Min instances bill continuously**, roughly $15–45/month for the three. If
   someone auditing spend finds unexplained always-on Cloud Run cost, this is it.
 
-Do not extend `minInstances` to more functions without re-checking the quota.
-Each one is another vCPU permanently gone from 20, and past some point the warm
-containers starve the cold ones they were meant to protect.
+**Do not extend `minInstances` further without re-measuring.** Each one is
+another vCPU permanently gone from 20, and past a handful the warm containers
+starve the cold starts they exist to protect. The bar is "this function's cold
+start has demonstrably failed a user", not "this function seems important".
 
 #### What the quota actually cost, measured over 30 days
 
