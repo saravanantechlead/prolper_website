@@ -89,6 +89,20 @@ against `prolper-apps`.** From either repo it prunes the other repo's
 functions, because the CLI deletes deployed functions it does not find in the
 source it was given. Always deploy named functions, or scope to a codebase.
 
+**Deploy named functions from the REPO ROOT, never from `functions/`.** The CLI
+finds `firebase.json` by walking up, so the predeploy runs and `tsc` succeeds
+and everything looks fine — but `"source": "functions"` resolves relative to the
+current directory, so from inside `functions/` it looks for `functions/functions`,
+discovers nothing, and fails with:
+
+```
+Error: No function matches given --only filters. Aborting deployment.
+```
+
+That message points nowhere near the cause and reads like a bad function name.
+It aborts before touching anything, so production is safe — but check your `pwd`
+before you go hunting for a typo in the filter.
+
 Also never delete these, they are not in either repo's source:
 
 - `ext-firestore-send-email-processqueue` — a Firebase Extension (its install
