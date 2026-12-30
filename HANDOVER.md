@@ -593,6 +593,36 @@ duplicate — guarded by `scripts/check-contact.mjs`, wired into `build:prod`.
 It fails the build if `index.html` drifts from `contact.js`, **or if the retired
 number reappears from an old branch**. It has been negative-tested.
 
+### The domain is www-only, and the apex is a redirect
+
+`https://www.prolper.com` is the real site. The bare `prolper.com` serves
+nothing of its own — it exists purely to 301 to `www`.
+
+Everything is www-canonical: `og:url`, `twitter:image`, the canonical tag and
+all 16 sitemap URLs point at `https://www.prolper.com`, and there is **not one**
+bare-apex reference anywhere in source. Keep it that way. If you ever make the
+apex serve content instead of redirecting, you create duplicate content across
+two hostnames and split the ranking.
+
+**History, because the leftovers are confusing.** The apex was originally wired
+to a site called `prolper-client` in an old staging project, `quickfindapp-eaae2`.
+That project no longer exists — the API answers `project doesn't exist` and
+`prolper-client.web.app` returns 404. When the site moved to `prolper-apps`,
+**only `www` came across.** The apex was left pointing at Firebase by DNS but
+registered to nothing, so Firebase answered it with its fallback
+`CN=firebaseapp.com` certificate and every browser refused to open
+`prolper.com` with a certificate-name mismatch. Found 30 December 2026; it had
+been failing for an unknown length of time, because nothing queryable records
+when that staging project was deleted.
+
+The name `prolper-client` survives in `.firebaserc` as a **deploy-target alias**
+that now maps to the site `prolper-apps`. That is why it still looks live. It is
+not a site; do not go looking for one.
+
+The apex was registered on `prolper-apps` as a redirect-only custom domain
+(`redirectTarget: www.prolper.com`) on 30 December 2026. **It does not finish
+provisioning until one DNS record is changed at the registrar** — see §9.
+
 ### Every website change must be recorded in `SITE-CHANGES.md`, in the same commit
 
 That file also carries hard-won lessons — read it before editing the site.
@@ -790,3 +820,34 @@ Stale `libapp.so` (§5). `flutter clean`, rebuild with
 
 Someone ran a blanket functions deploy from `prolper_business_app`. See §2.
 Redeploy them from the admin panel repo, scoped to the `admin-stats` codebase.
+
+**Symptom: `prolper.com` will not open, but `www.prolper.com` works.**
+
+A certificate-name mismatch on the apex, not an outage — the server is up and
+answering, it just has no certificate for that name. Confirm with:
+
+```
+echo | openssl s_client -connect 199.36.158.100:443 -servername prolper.com 2>&1 | grep subject=
+```
+
+`CN=firebaseapp.com` means Firebase does not recognise the hostname and is
+serving its fallback cert. The apex IS registered as a redirect (§5), but
+Firebase reports `OWNERSHIP_MISSING` until **one TXT record changes at the
+registrar** (GoDaddy; nameservers `ns63`/`ns64.domaincontrol.com`), on host `@`:
+
+- **remove** `hosting-site=prolper-client` — claims the apex for the deleted staging site
+- **add** `hosting-site=prolper-apps`
+
+Leave the `A` record alone: `199.36.158.100` is already exactly what Firebase
+expects. Keep both `google-site-verification` records and the SPF record. Then
+watch it with:
+
+```
+curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "x-goog-user-project: prolper-apps" \
+  "https://firebasehosting.googleapis.com/v1beta1/projects/prolper-apps/sites/prolper-apps/customDomains/prolper.com"
+```
+
+Done when `ownershipState` is `OWNERSHIP_ACTIVE` and `cert.state` is
+`CERT_ACTIVE`. Until then the ACME challenge returns 404, which is expected and
+not a separate fault.

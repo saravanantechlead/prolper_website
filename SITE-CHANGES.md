@@ -299,6 +299,31 @@ machine-readable one would have been the same mistake in a new place.
 **Not done, and it matters:** nothing notifies anyone when the form is
 submitted. See item 25.
 
+**`prolper.com` was found broken, and the apex is now a redirect.** The bare
+domain had been failing to open in any browser; `www.prolper.com` was fine
+throughout. Not an outage — a certificate-name mismatch. Firebase Hosting on
+`prolper-apps` had exactly one custom domain registered, `www.prolper.com`,
+while DNS still pointed the apex at Firebase's `199.36.158.100`. Requests
+arrived, no site claimed the hostname, and Firebase answered with its fallback
+`CN=firebaseapp.com` certificate.
+
+The cause was a leftover from a project that no longer exists. The apex's
+ownership record still read `hosting-site=prolper-client` — a site in the old
+staging project `quickfindapp-eaae2`, which is gone (`prolper-client.web.app`
+returns 404). When the site moved to `prolper-apps`, only `www` came across.
+How long it had been broken cannot be established; nothing queryable records
+when that staging project was deleted.
+
+`prolper.com` was registered on `prolper-apps` as a **redirect-only** custom
+domain (`redirectTarget: www.prolper.com`) rather than a second serving domain,
+because the whole site is www-canonical — all 16 sitemap URLs, every `og:url`
+and every canonical tag — and serving both hostnames would split the ranking.
+
+**It is not fixed yet.** Firebase reports `OWNERSHIP_MISSING` until one TXT
+record changes at GoDaddy, on host `@`: remove `hosting-site=prolper-client`,
+add `hosting-site=prolper-apps`. The `A` record is already correct. See item 26
+and `HANDOVER.md` §9.
+
 ---
 
 ## 3. What is live now
@@ -409,6 +434,7 @@ This is expected. `lastmod` comes from the latest commit, so commit the regenera
 | 22 | ~~**Pest Control is bookable but has no page**~~ | — | **Closed 25 Dec 2026.** Pest Control was withdrawn; it is in `NOT_OFFERED` again. |
 | 23 | ~~**`NOT_OFFERED` blocks the one service we do sell**~~ | — | **Closed 25 Dec 2026.** `"pest control"` belongs in `NOT_OFFERED` again now that nothing routes it. The rule that settles both directions is written at the list: add on withdrawal, remove on launch, never the other way round. |
 | 25 | **Nothing is notified when the contact form is submitted** | Dev | **Opened 30 Dec 2026, and now the only written channel.** `ContactSection` writes to the `contacts` collection; the admin panel reads it (`liveSources.ts:155`) and `adminStatsTopLevel` indexes it — but there is no trigger, so an enquiry is seen only if somebody opens the admin panel and looks. Newsletter signups *do* get one (`onNewsletterSubscribed` queues into the `mail` collection for the Trigger Email extension); contacts never did. It mattered less while the email was on the site. It is a ~40-line `onDocumentCreated("contacts/{id}")` copied from that pattern, and it needs a functions deploy. |
+| 26 | **`prolper.com` does not open; only `www.prolper.com` works** | Prolper (registrar access) | **Opened 30 Dec 2026. User-facing and live.** The apex is registered on `prolper-apps` as a redirect to `www`, but provisioning is blocked on one DNS change at GoDaddy, host `@`: **remove** `hosting-site=prolper-client` (claims the apex for a deleted staging site), **add** `hosting-site=prolper-apps`. Leave the `A` record alone. Done when the Hosting API reports `ownershipState: OWNERSHIP_ACTIVE` and `cert.state: CERT_ACTIVE`; until then the ACME challenge 404s, which is expected. Commands in `HANDOVER.md` §9. |
 | 24 | ~~**Only 3 hero phrases are live**~~ | — | **Closed 25 Dec 2026.** `AUTOTYPE_QUERIES` is six cleaning phrases, each verified to resolve against `matchServices()`. |
 
 **Decisions recorded 16 Sept** (sent to MindHawks in the audit response, `~/Desktop/Prolper/Prolper-Audit-Response.pdf`)
@@ -506,3 +532,13 @@ It was three weeks stale and listed four enabled services when the manifest had
 one. Nothing breaks visibly — pre-rendered pages just describe a catalogue that
 no longer exists. `npm run gen:service-status` is in `build:prod`, so a real
 production build fixes it; a plain `vite build` does not.
+
+**A working `www` hides a broken apex.**
+Every check this repo makes — `check-dist.mjs`, `check-contact.mjs`, the
+canonical and `og:url` assertions, and every manual "is it live" fetch — uses
+`https://www.prolper.com`, because that is what the site declares itself to be.
+All of them passed while the domain most people actually type would not open at
+all. Being rigorously www-canonical is correct for SEO and it is exactly what
+made the apex invisible. Fetch the bare domain too, and check the certificate
+subject rather than just the status code: a fallback cert fails TLS before any
+HTTP status exists to look at.
