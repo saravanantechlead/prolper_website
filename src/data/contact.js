@@ -16,7 +16,17 @@
    the only duplicate left, and it is checked by `npm run check:contact`.
    ────────────────────────────────────────────────────────── */
 
-export const EMAIL = "contact@prolper.com";
+/* EMAIL was removed on 30 December 2026, at Shirish's request: "in place of
+   email (contact us), just the form to be submitted."
+
+   contact@prolper.com is still a real company address -- the apps and the
+   Trigger Email extension both use it -- but the WEBSITE must not display it
+   or link to it anywhere. Written enquiries go through the form in
+   <ContactSection />, which writes to the `contacts` collection.
+
+   Do not re-add a constant here to "make it available". The absence is the
+   point, and scripts/check-contact.mjs fails the build if the address
+   reappears in index.html. */
 
 /** Human-readable, for display. */
 export const PHONE_DISPLAY = "(647) 460-0115";

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Swal from "sweetalert2";
 import "./ContactSection.css";
-import { EMAIL, PHONE_DISPLAY, LOCATION } from "../../data/contact.js";
+import { PHONE_DISPLAY, LOCATION } from "../../data/contact.js";
 
 const ContactSection = () => {
   const [name, setName] = useState("");
@@ -64,10 +64,6 @@ const ContactSection = () => {
               with your account, the Prolper team is ready to assist.
             </p>
             <div className="nh-contact-info">
-              <div className="nh-contact-row">
-                <div className="nh-contact-row-icon"><i className="bi bi-envelope-fill"></i></div>
-                <span>{EMAIL}</span>
-              </div>
               <div className="nh-contact-row">
                 <div className="nh-contact-row-icon"><i className="bi bi-telephone-fill"></i></div>
                 <span>{PHONE_DISPLAY}</span>

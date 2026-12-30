@@ -204,7 +204,7 @@ const LegalPage = () => {
             <div className="lp-footer-links-col">
               <h6 className="lp-footer-col-title">Company</h6>
               <Link to="/" className="lp-footer-link">Home</Link>
-              <a href="mailto:contact@prolper.com" className="lp-footer-link">contact@prolper.com</a>
+              <Link to="/contact" className="lp-footer-link">Contact us</Link>
               <span className="lp-footer-link-text">Guelph, Ontario, Canada</span>
             </div>
           </div>

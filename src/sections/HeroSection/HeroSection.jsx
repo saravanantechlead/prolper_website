@@ -47,7 +47,7 @@ const HeroSection = () => {
 
       <div className="nh-hero-inner">
         <h1 className="nh-hero-title">
-          Find your <span className="nh-teal">Pro&nbsp;Helper</span>, booked when you need it.
+          Find your local <span className="nh-teal">cleaner</span>, booked when you need it.
         </h1>
 
         <ServiceSearch showChips={false} />

@@ -10,10 +10,13 @@ const SITE = "https://www.prolper.com";
 
 /* Re-exported from data/contact.js, which is now the single source of truth.
    They stay exported here so any existing import of
-   `{ EMAIL, PHONE_DISPLAY, PHONE_E164 } from "pages/Contact/Contact"` keeps
-   working; new code should import from data/contact.js directly. */
-import { EMAIL, PHONE_DISPLAY, PHONE_E164 } from "../../data/contact.js";
-export { EMAIL, PHONE_DISPLAY, PHONE_E164 } from "../../data/contact.js";
+   `{ PHONE_DISPLAY, PHONE_E164 } from "pages/Contact/Contact"` keeps
+   working; new code should import from data/contact.js directly.
+
+   EMAIL is deliberately absent — see data/contact.js. The site takes written
+   enquiries through the form in <ContactSection />, not over email. */
+import { PHONE_DISPLAY, PHONE_E164 } from "../../data/contact.js";
+export { PHONE_DISPLAY, PHONE_E164 } from "../../data/contact.js";
 
 /* /contact — the audit asked for a real page rather than only an anchor into
  * the home page's contact section. The form itself is <ContactSection />, not
@@ -64,10 +67,10 @@ const Contact = () => (
 
     <section className="ct-cards-sec">
       <div className="ct-cards">
-        <a className="ct-card" href={`mailto:${EMAIL}`}>
-          <span className="ct-card-icon"><i className="bi bi-envelope-fill"></i></span>
-          <span className="ct-card-label">Email us</span>
-          <span className="ct-card-value">{EMAIL}</span>
+        <a className="ct-card" href="#contact-section">
+          <span className="ct-card-icon"><i className="bi bi-chat-dots-fill"></i></span>
+          <span className="ct-card-label">Message us</span>
+          <span className="ct-card-value">Use the form below</span>
         </a>
         <a className="ct-card" href={`tel:${PHONE_E164}`}>
           <span className="ct-card-icon"><i className="bi bi-telephone-fill"></i></span>

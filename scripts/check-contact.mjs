@@ -25,7 +25,7 @@
    silently outlive the change that was supposed to update it.
    ────────────────────────────────────────────────────────── */
 import { readFileSync } from "node:fs";
-import { EMAIL, PHONE_SCHEMA } from "../src/data/contact.js";
+import { PHONE_SCHEMA } from "../src/data/contact.js";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
@@ -46,10 +46,27 @@ for (const p of phones) {
     problems.push(`index.html telephone "${p}" !== contact.js PHONE_SCHEMA "${PHONE_SCHEMA}"`);
   }
 }
+/* The email is no longer allowed ANYWHERE in index.html. It used to be checked
+   for equality against contact.js EMAIL; on 30 December 2026 the address came
+   off the website entirely (Shirish: "in place of email (contact us), just the
+   form to be submitted"), so the rule inverted — any occurrence is now a
+   failure, not a mismatch.
+
+   This is the same shape as the RETIRED phone check below, and for the same
+   reason: the thing being guarded is a value that should no longer exist, so
+   the check cannot be derived from the content it is checking. */
 for (const e of emails) {
-  if (e !== EMAIL) {
-    problems.push(`index.html email "${e}" !== contact.js EMAIL "${EMAIL}"`);
-  }
+  problems.push(
+    `index.html still carries an "email" property ("${e}") — the website ` +
+      "takes written enquiries through the contact form only. Remove it from " +
+      "the schema.org Organization and ContactPoint blocks."
+  );
+}
+if (/mailto:/i.test(html)) {
+  problems.push('index.html contains a "mailto:" link — use /contact instead.');
+}
+if (/contact@prolper\.com/i.test(html)) {
+  problems.push("index.html mentions contact@prolper.com — it must not appear on the website.");
 }
 
 /* The old number, hardcoded, so a copy-paste from an archived file or an old
@@ -106,7 +123,7 @@ if (problems.length) {
 }
 
 console.log(
-  `✓ index.html in sync — ${phones.length} telephone, ` +
-    `${emails.length} email entr${emails.length === 1 ? "y" : "ies"} ` +
-    `match src/data/contact.js; no withdrawn services present`
+  `✓ index.html in sync — ${phones.length} telephone entr` +
+    `${phones.length === 1 ? "y" : "ies"} match src/data/contact.js; ` +
+    "no email address, no withdrawn services present"
 );

@@ -247,6 +247,60 @@ values appear in it, deliberately.
 
 ---
 
+### Tuesday 30 December 2026 — hero copy, and the email comes off the site
+
+**The hero headline now names the service.** It read *"Find your Pro Helper,
+booked when you need it."* and now reads *"Find your local cleaner, booked when
+you need it."* Requested by Shirish, who had offered a choice on 25 December —
+*"the hero section too be on cleaner or leave it as is"* — and then settled it:
+*"Everything would be just cleaning related on website, apps, play store and
+iOS."*
+
+One line, deliberately. The search box below it was already cleaning-only
+(`POPULAR` and `AUTOTYPE_QUERIES` were retrained on 25 December), so the
+headline was the last generic thing in the hero. "Pro Helper" survives where it
+is a proper noun — the *Pro Helper Terms of Use* is a contract title and is not
+copy.
+
+**The email address was removed from the website.** Shirish: *"in place of
+email (contact us), just the form to be submitted."* It was in six places, and
+only two of them were the ones anybody would have thought of:
+
+| Place | Was | Now |
+|---|---|---|
+| `Contact.jsx` | "Email us" card, `mailto:` | "Message us → Use the form below", anchors to the form |
+| `ContactSection.jsx` | an email row in the details list | row removed; phone and location remain |
+| `Privacy.jsx` footer | `contact@prolper.com` link | `Contact us` → `/contact` |
+| `LegalPage.jsx` footer | `contact@prolper.com` link | `Contact us` → `/contact` |
+| `index.html` Organization schema | `"email"` property | removed |
+| `index.html` ContactPoint schema | `"email"` property | removed |
+
+The two legal-page footers were **not** simply deleted. A privacy policy with
+no route to a human is an app-store review risk, so both now link to
+`/contact`, which is the form. The policy body never carried a contact clause —
+checked before touching it.
+
+`EMAIL` is gone from `src/data/contact.js` rather than left exported and
+unused. A dead constant labelled "do not use" is still an invitation; the
+comment that replaces it says where written enquiries go instead.
+
+**`check-contact.mjs` inverted its email rule.** It used to assert that every
+`"email"` in `index.html` matched `contact.js`. There is no longer a constant
+to match, so any occurrence — plus any `mailto:` and any literal
+`contact@prolper.com` — now fails the build. Negative-tested in both
+directions: planting the property back produced two failures, restoring it
+passed.
+
+This is the 25 December lesson applied without being bitten first. The schema
+blocks are exactly the kind of static, non-derived content that outlived the
+cleaning narrowing by a whole deploy. Removing the visible email and leaving a
+machine-readable one would have been the same mistake in a new place.
+
+**Not done, and it matters:** nothing notifies anyone when the form is
+submitted. See item 25.
+
+---
+
 ## 3. What is live now
 
 **Pages**
@@ -255,7 +309,7 @@ values appear in it, deliberately.
 |---|---|
 | `/` | Updated title; 152-character description |
 | `/about` | Rebuilt from the app's content |
-| `/contact` | New; phone and email are tappable |
+| `/contact` | New; the phone is tappable. Written enquiries go through the form — the email was removed 30 Dec 2026 |
 | `/locations` | New; 19 cities and 6 Mississauga neighbourhoods, 8 services on each card |
 | `/blog` | New; empty and hidden from search until a post exists |
 | `/services`, `/become-a-provider` | Descriptions shortened |
@@ -354,6 +408,7 @@ This is expected. `lastmod` comes from the latest commit, so commit the regenera
 | 21 | ~~**5 of the 8 services on the site cannot be booked**~~ | — | **Closed 25 Dec 2026** by the cleaning-only narrowing. The site now offers exactly what the manifest enables: one service. |
 | 22 | ~~**Pest Control is bookable but has no page**~~ | — | **Closed 25 Dec 2026.** Pest Control was withdrawn; it is in `NOT_OFFERED` again. |
 | 23 | ~~**`NOT_OFFERED` blocks the one service we do sell**~~ | — | **Closed 25 Dec 2026.** `"pest control"` belongs in `NOT_OFFERED` again now that nothing routes it. The rule that settles both directions is written at the list: add on withdrawal, remove on launch, never the other way round. |
+| 25 | **Nothing is notified when the contact form is submitted** | Dev | **Opened 30 Dec 2026, and now the only written channel.** `ContactSection` writes to the `contacts` collection; the admin panel reads it (`liveSources.ts:155`) and `adminStatsTopLevel` indexes it — but there is no trigger, so an enquiry is seen only if somebody opens the admin panel and looks. Newsletter signups *do* get one (`onNewsletterSubscribed` queues into the `mail` collection for the Trigger Email extension); contacts never did. It mattered less while the email was on the site. It is a ~40-line `onDocumentCreated("contacts/{id}")` copied from that pattern, and it needs a functions deploy. |
 | 24 | ~~**Only 3 hero phrases are live**~~ | — | **Closed 25 Dec 2026.** `AUTOTYPE_QUERIES` is six cleaning phrases, each verified to resolve against `matchServices()`. |
 
 **Decisions recorded 16 Sept** (sent to MindHawks in the audit response, `~/Desktop/Prolper/Prolper-Audit-Response.pdf`)
